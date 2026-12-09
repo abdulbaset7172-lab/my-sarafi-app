@@ -1,5 +1,4 @@
-
-Name: Build Sarafi APK
+name: Build Sarafi APK
 
 on:
   workflow_dispatch:
