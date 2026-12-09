@@ -1,4 +1,5 @@
-name: Build Sarafi APK
+
+Name: Build Sarafi APK
 
 on:
   workflow_dispatch:
@@ -101,7 +102,10 @@ jobs:
           cat << 'EOF' > app/src/main/java/com/sarafi/app/MainActivity.java
           package com.sarafi.app;
 
+          import android.content.Intent;
+          import android.net.Uri;
           import android.os.Bundle;
+          import android.webkit.WebResourceRequest;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
@@ -115,7 +119,29 @@ jobs:
               WebSettings settings = webView.getSettings();
               settings.setJavaScriptEnabled(true);
               settings.setDomStorageEnabled(true);
-              webView.setWebViewClient(new WebViewClient());
+              webView.setWebViewClient(new WebViewClient() {
+                private boolean handleCustomUrl(String url) {
+                  if (url != null && url.startsWith("tel:")) {
+                    Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse(url));
+                    startActivity(intent);
+                    return true;
+                  }
+                  return false;
+                }
+
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                  return handleCustomUrl(url);
+                }
+
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                  if (request != null && request.getUrl() != null) {
+                    return handleCustomUrl(request.getUrl().toString());
+                  }
+                  return false;
+                }
+              });
               webView.loadUrl("file:///android_asset/index.html");
               setContentView(webView);
             }
