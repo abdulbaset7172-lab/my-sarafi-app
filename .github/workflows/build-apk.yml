@@ -18,9 +18,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Create WebView Android Project
         run: |
           mkdir -p app/src/main/java/com/sarafi/app app/src/main/res/layout app/src/main/res/values app/src/main/assets
@@ -94,7 +91,6 @@ jobs:
               <activity android:name=".MainActivity" android:exported="true">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN" />
-                  <category android:name="android:name" />
                   <category android:name="android.intent.category.LAUNCHER" />
                 </intent-filter>
               </activity>
@@ -136,4 +132,3 @@ jobs:
         with:
           name: sarafi-app-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-
