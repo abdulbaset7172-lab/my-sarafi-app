@@ -294,7 +294,7 @@ tfoot td{font-weight:700;background:var(--stripe)}
         <div class="cr-field">
           <div class="cr-lbl-row"><span class="cr-lbl">👤 نام مشتری</span></div>
           <div class="cr-input-box combo">
-            <button type="button" class="cr-icon-btn" onclick="crOpenContactModal()" title="انتخاب از مخاطبین گوشی یا لیست">📱</button>
+            <button type="button" class="cr-icon-btn" onclick="crDirectContacts()" title="انتخاب مستقیم از مخاطبین گوشی">📱</button>
             <input type="text" id="crCustomerName" autocomplete="off" placeholder="انتخاب از مخاطبین یا نام مشتری..." onfocus="crDropOpen=true;crRenderDrop()" oninput="crDropOpen=true;crRenderDrop()">
             <div id="crNameList" class="combo-list" style="display:none"></div>
           </div>
@@ -2425,23 +2425,55 @@ function crApplyPickedContact(name,tel){
   }
 }
 
-function crPickFromDeviceContacts(){
-  var note=document.getElementById('crContactNote');
+function onContactPicked(name,phone){
+  var cleanTel=crSanitizeAfghanMobileNumber(phone||'');
+  var cleanName=String(name||'').trim();
+  if(cleanTel){
+    var exists=S.crContacts.some(function(ct){return ct.tel===cleanTel&&ct.name===(cleanName||'بدون نام');});
+    if(!exists){
+      S.crContacts.unshift({name:cleanName||'بدون نام',tel:cleanTel});
+      save();
+    }
+  }
+  crApplyPickedContact(cleanName,cleanTel||phone);
+  crCloseContactModal();
+  showToast('مخاطب انتخاب شد ✔');
+}
+
+function crDirectContacts(){
+  if(window.AndroidBridge&&typeof window.AndroidBridge.pickContact==='function'){
+    window.AndroidBridge.pickContact();
+    return;
+  }
   if(typeof navigator!=='undefined'&&navigator.contacts&&typeof navigator.contacts.select==='function'){
     navigator.contacts.select(['name','tel'],{multiple:false}).then(function(picked){
       if(Array.isArray(picked)&&picked.length>0){
         var c=picked[0]||{};
         var pName=Array.isArray(c.name)?(c.name[0]||''):(c.name||'');
         var pTel=Array.isArray(c.tel)?(c.tel[0]||''):(c.tel||'');
-        if(pTel){
-          var cleanTel=crSanitizeAfghanMobileNumber(pTel);
-          if(cleanTel){
-            S.crContacts.unshift({name:pName||'بدون نام',tel:cleanTel});
-            save();
-          }
-          crApplyPickedContact(pName,cleanTel||pTel);
-          crCloseContactModal();
-        }
+        onContactPicked(pName,pTel);
+      }
+    }).catch(function(){
+      crOpenContactModal();
+    });
+    return;
+  }
+  crOpenContactModal();
+}
+
+function crPickFromDeviceContacts(){
+  var note=document.getElementById('crContactNote');
+  if(window.AndroidBridge&&typeof window.AndroidBridge.pickContact==='function'){
+    window.AndroidBridge.pickContact();
+    return;
+  }
+  if(typeof navigator!=='undefined'&&navigator.contacts&&typeof navigator.contacts.select==='function'){
+    navigator.contacts.select(['name','tel'],{multiple:false}).then(function(picked){
+      if(Array.isArray(picked)&&picked.length>0){
+        var c=picked[0]||{};
+        var pName=Array.isArray(c.name)?(c.name[0]||''):(c.name||'');
+        var pTel=Array.isArray(c.tel)?(c.tel[0]||''):(c.tel||'');
+        onContactPicked(pName,pTel);
       }
     }).catch(function(){
       if(note)note.textContent='دسترسی به دفترچه تلفن گوشی در این مرورگر مجاز نشد؛ از لیست زیر انتخاب کنید:';
@@ -2572,4 +2604,4 @@ function render(){
 })();
 </script>
 </body>
-  </html>
+</html>
