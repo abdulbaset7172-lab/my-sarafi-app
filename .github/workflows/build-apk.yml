@@ -23,15 +23,7 @@ jobs:
           mkdir -p app/src/main/java/com/sarafi/app app/src/main/res/layout app/src/main/res/values app/src/main/assets
           cp index.html app/src/main/assets/index.html
 
-          keytool -genkeypair -v \
-            -keystore app/sarafi-release.keystore \
-            -alias sarafi_key \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass sarafi123456 \
-            -keypass sarafi123456 \
-            -dname "CN=Sarafi App, OU=Sarafi, O=Sarafi, L=Nimroz, S=Nimroz, C=AF"
+          cp sarafi-release.keystore app/sarafi-release.keystore
 
           cat << 'EOF' > settings.gradle
           include ':app'
