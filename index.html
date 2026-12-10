@@ -291,6 +291,7 @@ tfoot td{font-weight:700;background:var(--stripe)}
     <div class="hdr-title">
       <strong>سیستم حسابداری صرافی و کردیت</strong>
       <span class="hdr-date" id="crAfghanDate"></span>
+      <span class="hdr-date" id="syncBadge" style="display:none"></span>
     </div>
     <div class="hdr-actions">
       <button type="button" class="hdr-btn" onclick="crOpenSettings()" title="تنظیمات و فرمول‌های کردیت">⚙️ تنظیمات</button>
@@ -674,7 +675,7 @@ var SUPABASE_URL='https://ihttwdcystdzqiirhiab.supabase.co';
 var SUPABASE_PUBLISHABLE_KEY='sb_publishable_BEHtYY1ESq5A9XvNewlZgQ_WDSVytF_';
 var CLOUD_TABLE='user_data'; // اگر نام جدول شما فرق دارد فقط همین را عوض کنید
 var cloudClient=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudAgain=false;
-var cloudUserId=null,cloudStamp=null,cloudPulling=false,authBusy=false,cloudLastError='';
+var cloudUserId=null,cloudStamp=null,cloudPulling=false,authBusy=false,cloudLastError='',cloudChannel=null;
 var legacySarafiData=null;
 function emptySarafiData(){return {cust:[],ent:[],rep:[],nid:1,cashAfn:'',cashKal:'',cashTmn:'',cashTmnBank:'',cashCr:'',rt:'',rtBank:'',rk:'',cr:[],crContacts:[],crSettings:crDefaultSettings(),showCapDetails:false};}
 try{var legacyRaw=localStorage.getItem('sarrafi2');if(legacyRaw)legacySarafiData=JSON.parse(legacyRaw);}catch(e){}
@@ -712,6 +713,53 @@ function authErrText(m){
 function cloudDirtyKey(uid){return 'sarrafi2_dirty_'+uid;}
 function cloudIsDirty(uid){try{return !!uid&&localStorage.getItem(cloudDirtyKey(uid))==='1';}catch(e){return false;}}
 function cloudSetDirty(v){try{if(!cloudUserId)return;if(v)localStorage.setItem(cloudDirtyKey(cloudUserId),'1');else localStorage.removeItem(cloudDirtyKey(cloudUserId));}catch(e){}}
+
+// پنجره‌ی تأیید داخل خود برنامه (confirm مرورگر در اپ اندروید کار نمی‌کند)
+function appConfirm(msg){
+ return new Promise(function(resolve){
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Vazirmatn",Tahoma,sans-serif;direction:rtl';
+  var box=document.createElement('div');
+  box.style.cssText='background:#fff;color:#182238;border-radius:14px;padding:18px;max-width:340px;width:100%;box-shadow:0 12px 40px #0006';
+  var t=document.createElement('div');
+  t.style.cssText='font-size:13px;line-height:1.9;white-space:pre-wrap;margin-bottom:14px';t.textContent=msg;
+  var row=document.createElement('div');row.style.cssText='display:flex;gap:8px';
+  function mk(label,bg,fg,val){
+   var b=document.createElement('button');b.type='button';b.textContent=label;
+   b.style.cssText='flex:1;padding:10px;border:0;border-radius:9px;font:700 13px "Vazirmatn",Tahoma,sans-serif;background:'+bg+';color:'+fg;
+   b.onclick=function(){ov.remove();resolve(val);};return b;
+  }
+  row.appendChild(mk('تأیید','#21498d','#fff',true));
+  row.appendChild(mk('انصراف','#eaf0fb','#193264',false));
+  box.appendChild(t);box.appendChild(row);ov.appendChild(box);document.body.appendChild(ov);
+ });
+}
+// دریافت لحظه‌ای تغییرات (Realtime) از ابر
+function cloudUnsubscribe(){try{if(cloudChannel&&cloudClient)cloudClient.removeChannel(cloudChannel);}catch(e){}cloudChannel=null;}
+function cloudSubscribe(){
+ cloudUnsubscribe();
+ if(!cloudClient||!cloudUserId)return;
+ try{
+  cloudChannel=cloudClient.channel('ud-'+cloudUserId)
+   .on('postgres_changes',{event:'*',schema:'public',table:CLOUD_TABLE,filter:'user_id=eq.'+cloudUserId},function(){cloudPull();})
+   .subscribe();
+ }catch(e){}
+}
+// بررسی سبک: فقط زمان آخرین تغییر را می‌پرسد و اگر عوض شده بود اطلاعات را می‌گیرد
+async function cloudPoll(){
+ if(!cloudReady||!cloudClient||!cloudUserId||cloudBusy||cloudPulling||cloudTimer||cloudIsDirty(cloudUserId))return;
+ try{
+  var q=await cloudClient.from(CLOUD_TABLE).select('updated_at').eq('user_id',cloudUserId).maybeSingle();
+  if(q.error||!q.data)return;
+  if(q.data.updated_at&&q.data.updated_at!==cloudStamp)cloudPull();
+ }catch(e){}
+}
+function syncBadge(state){
+ var el=document.getElementById('syncBadge');if(!el)return;
+ if(!state){el.style.display='none';return;}
+ var map={saving:['⏳ در حال ذخیره...','#fde047'],ok:['☁️ همگام‌سازی شد ✔','#86efac'],fail:['⚠️ ذخیره ابری نشد؛ دوباره تلاش می‌شود','#fca5a5'],offline:['📴 آفلاین؛ بعداً همگام می‌شود','#fca5a5']};
+ var m=map[state];el.textContent=m[0];el.style.color=m[1];el.style.display='block';
+}
 function authMessage(t){var el=document.getElementById('authStatus');if(el)el.textContent=t;}
 function authSetBusy(b){authBusy=b;['authSignIn','authSignUp'].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=b;});}
 function authShow(){document.getElementById('authGate').hidden=false;document.getElementById('authLogoutBtn').style.display='none';cloudReady=false;}
@@ -776,13 +824,13 @@ async function authLoadUser(user){
    var ok=await cloudSyncNow();
    if(!ok)throw new Error(cloudLastError||'ذخیره ابری انجام نشد');
   }
-  authHide(user);render();switchTab('credit');
+  authHide(user);render();switchTab('credit');cloudSubscribe();syncBadge('ok');
   authMessage('');showToast('حساب متصل شد و اطلاعات همگام‌سازی شد ✔');
  }catch(e){
   var msg=String((e&&e.message)||e);
   if(localData&&/Failed to fetch|NetworkError|Load failed|network/i.test(msg)){
    S=authNormalize(localData);try{localStorage.setItem('sarrafi2',JSON.stringify(S));}catch(x){}
-   cloudReady=true;authHide(user);render();switchTab('credit');authMessage('');
+   cloudReady=true;authHide(user);render();switchTab('credit');authMessage('');cloudSubscribe();
    showToast('حالت آفلاین؛ با وصل شدن اینترنت همگام می‌شود');return;
   }
   cloudReady=false;authShow();
@@ -791,19 +839,19 @@ async function authLoadUser(user){
 }
 // پاک‌کردن اطلاعات از صفحه و حافظه فعال بعد از خروج
 function authCleanup(){
- clearTimeout(cloudTimer);cloudTimer=null;
+ syncBadge(null);cloudUnsubscribe();clearTimeout(cloudTimer);cloudTimer=null;
  cloudReady=false;cloudUserId=null;cloudStamp=null;
  S=emptySarafiData();try{localStorage.setItem('sarrafi2',JSON.stringify(S));}catch(e){}
  try{render();}catch(e){}
 }
 async function authSignOut(){
  if(!cloudClient)return;
- if(!confirm('از حساب کاربری خارج می‌شوید؟'))return;
+ if(!(await appConfirm('از حساب کاربری خارج می‌شوید؟')))return;
  var uid=cloudUserId;
  try{if(uid)localStorage.setItem('sarrafi2_user_'+uid,JSON.stringify(S));}catch(e){}
  var ok=await cloudSyncNow();
  if(!ok&&cloudIsDirty(uid)){
-  if(!confirm('تغییرات اخیر هنوز در فضای ابری ذخیره نشده‌اند (اینترنت یا خطا).\nاین تغییرات روی همین دستگاه نگه داشته می‌شوند و بعد از ورود دوباره ارسال می‌شوند.\nخارج شوید؟'))return;
+  if(!(await appConfirm('تغییرات اخیر هنوز در فضای ابری ذخیره نشده‌اند (اینترنت یا خطا).\nاین تغییرات روی همین دستگاه نگه داشته می‌شوند و بعد از ورود دوباره ارسال می‌شوند.\nخارج شوید؟')))return;
  }
  cloudReady=false;
  try{await cloudClient.auth.signOut({scope:'local'});}catch(e){}
@@ -821,17 +869,18 @@ async function cloudSyncNow(){
   var r=await cloudClient.from(CLOUD_TABLE).upsert({user_id:cloudUserId,data:data,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select('updated_at').maybeSingle();
   if(r.error)throw r.error;
   if(r.data&&r.data.updated_at)cloudStamp=r.data.updated_at;
-  if(!cloudAgain&&!cloudTimer)cloudSetDirty(false);
+  if(!cloudAgain&&!cloudTimer){cloudSetDirty(false);syncBadge('ok');}
   ok=true;
  }catch(e){
   cloudLastError=authErrText(e&&e.message||e);
+  syncBadge((typeof navigator!=='undefined'&&navigator.onLine===false)?'offline':'fail');
   showToast('ذخیره ابری انجام نشد؛ اطلاعات روی گوشی محفوظ است و دوباره تلاش می‌شود.');
   if(!cloudTimer&&cloudReady)cloudTimer=setTimeout(function(){cloudTimer=null;cloudSyncNow();},15000);
  }
  finally{cloudBusy=false;if(cloudAgain){cloudAgain=false;cloudSyncNow();}}
  return ok;
 }
-function scheduleCloudSync(){if(!cloudReady)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(function(){cloudTimer=null;cloudSyncNow();},900);}
+function scheduleCloudSync(){if(!cloudReady)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(function(){cloudTimer=null;cloudSyncNow();},300);}
 // دریافت تغییرات دستگاه‌های دیگر (فقط وقتی تغییر ارسال‌نشده‌ای روی این دستگاه نیست)
 async function cloudPull(){
  if(!cloudReady||!cloudClient||!cloudUserId||cloudBusy||cloudPulling||cloudTimer||cloudIsDirty(cloudUserId))return;
@@ -843,7 +892,7 @@ async function cloudPull(){
   if(q.data.updated_at&&q.data.updated_at!==cloudStamp){
    S=authNormalize(q.data.data);cloudStamp=q.data.updated_at;
    try{localStorage.setItem('sarrafi2',JSON.stringify(S));localStorage.setItem('sarrafi2_user_'+cloudUserId,JSON.stringify(S));}catch(e){}
-   render();showToast('اطلاعات جدید از حساب شما دریافت شد ✔');
+   render();syncBadge('ok');showToast('اطلاعات جدید از حساب شما دریافت شد ✔');
   }
  }catch(e){}
  finally{cloudPulling=false;}
@@ -858,15 +907,15 @@ async function bootCloudAuth(){
    if(ev==='SIGNED_OUT'&&cloudReady){authCleanup();authShow();authMessage('نشست شما پایان یافت. دوباره وارد شوید.');}
   });
   document.addEventListener('visibilitychange',function(){
-   if(document.hidden){if(cloudTimer)cloudSyncNow();}else cloudPull();
+   if(document.hidden){if(cloudTimer)cloudSyncNow();}else{cloudPull();if(cloudReady&&!cloudChannel)cloudSubscribe();}
   });
   window.addEventListener('pagehide',function(){if(cloudTimer)cloudSyncNow();});
   window.addEventListener('online',function(){if(cloudReady&&cloudIsDirty(cloudUserId))cloudSyncNow().then(cloudPull);else cloudPull();});
   setInterval(function(){
    if(document.hidden)return;
    var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
-   cloudPull();
-  },60000);
+   cloudPoll();
+  },6000);
   var r=await cloudClient.auth.getSession();
   if(r.error)throw r.error;
   if(r.data.session)await authLoadUser(r.data.session.user);else{authShow();authMessage('برای شروع وارد حساب شوید یا حساب جدید بسازید.');}
@@ -878,6 +927,7 @@ function save(){
   if(cloudReady&&cloudUserId){
     try{localStorage.setItem('sarrafi2_user_'+cloudUserId,JSON.stringify(S));}catch(e){}
     cloudSetDirty(true);
+    syncBadge('saving');
     scheduleCloudSync();
   }
 }
@@ -1123,7 +1173,7 @@ function closeSendTxModal(){
 function formatTotalBalanceLine(bVal, rVal, curLabel){
   var diff=num(bVal)-num(rVal);
   var absVal=fmt(Math.abs(diff));
-  if(diff<0){
+  if(diff>0){
     return 'جمع کل قرض شما '+absVal+' '+curLabel;
   }
   return 'جمع کل طلب شما '+absVal+' '+curLabel;
@@ -1754,6 +1804,13 @@ function calcCapital(){
     + (rtBank ? (tmnBankVal / rtBank) : 0);
 }
 
+function creditProfitTotal(){
+  var t=0;
+  (S.cr||[]).forEach(function(r){t+=num(r.profit);});
+  return Math.round(t*1000)/1000;
+}
+function displayCapital(){return calcCapital()+creditProfitTotal();}
+
 function lastSavedCap(){
   var rows=S.rep||[];
   if(!rows.length)return null;
@@ -2079,7 +2136,7 @@ function updateNetBoxes(){
     else el.classList.remove('neg');
   });
   var capEl=document.getElementById('cap-val');
-  if(capEl)capEl.textContent=fmt(calcCapital());
+  if(capEl)capEl.textContent=fmt(displayCapital());
   updateGLBoxes();
 }
 
@@ -2098,7 +2155,7 @@ function clearRateOnFocus(el,k){
     hint.textContent='اعشاری: 0';
   }
   var capEl=document.getElementById('cap-val');
-  if(capEl)capEl.textContent=fmt(calcCapital());
+  if(capEl)capEl.textContent=fmt(displayCapital());
   updateGLBoxes();
 }
 
@@ -2110,7 +2167,7 @@ function setRate(k,v){
     hint.textContent='اعشاری: '+fmt(parseKaldarRate(S.rk));
   }
   var capEl=document.getElementById('cap-val');
-  if(capEl)capEl.textContent=fmt(calcCapital());
+  if(capEl)capEl.textContent=fmt(displayCapital());
   updateGLBoxes();
 }
 
@@ -2188,7 +2245,7 @@ function renderRep(){
             '<div class="k l">مجموع ضرر<b id="loss-val">'+fmt(L)+'</b></div>'+
             '<div class="k">خالص<b id="net-gl-val">'+fmt(netToday)+'</b></div>'+
           '</div>'+
-          '<div class="k cap-card">سرمایه اصلی (معادل افغانی)<b id="cap-val">'+fmt(calcCapital())+'</b></div>'+
+          '<div class="k cap-card">سرمایه اصلی (معادل افغانی)<b id="cap-val">'+fmt(displayCapital())+'</b></div>'+
         '</div>'+
       '</div>'+
     '</div>';
