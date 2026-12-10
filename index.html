@@ -259,9 +259,32 @@ tfoot td{font-weight:700;background:var(--stripe)}
 
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 14px;font-size:10.5px;font-weight:700;z-index:300;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#authGate{position:fixed;inset:0;z-index:10000;background:linear-gradient(145deg,#10234b,#244d91);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Vazirmatn",Tahoma,sans-serif}
+#authGate[hidden]{display:none!important}
+.auth-card{width:100%;max-width:390px;background:#fff;color:#182238;border-radius:18px;padding:20px;box-shadow:0 15px 50px #0005}
+.auth-card h2{margin:0 0 6px;font-size:18px;color:#193264}.auth-help{font-size:11px;color:#5e6c88;line-height:1.8;margin-bottom:14px}
+.auth-field{display:block;width:100%;padding:12px;margin:8px 0;border:1px solid #cdd8eb;border-radius:9px;font:13px "Vazirmatn",Tahoma,sans-serif;direction:ltr;text-align:left}
+.auth-action{width:100%;padding:11px;border:0;border-radius:9px;background:#21498d;color:white;font:700 13px "Vazirmatn",Tahoma,sans-serif;margin-top:8px}
+.auth-secondary{background:#eaf0fb;color:#193264}.auth-status{font-size:11px;line-height:1.8;margin-top:12px;color:#193264;white-space:pre-wrap}
+
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+
+<div id="authGate">
+ <div class="auth-card">
+  <h2>ورود به سیستم صرافی</h2>
+  <div class="auth-help">برای حفاظت از اطلاعات، با ایمیل و رمز اختصاصی خود وارد شوید. برای حساب جدید، ثبت‌نام کنید؛ لینک تأیید به ایمیل شما ارسال می‌شود.</div>
+  <input id="authEmail" class="auth-field" type="email" autocomplete="email" placeholder="Email address">
+  <input id="authPassword" class="auth-field" type="password" autocomplete="current-password" placeholder="Password (حداقل ۶ حرف)">
+  <button id="authSignIn" class="auth-action" type="button" onclick="authSignIn()">ورود به حساب</button>
+  <button id="authSignUp" class="auth-action auth-secondary" type="button" onclick="authSignUp()">ساخت حساب جدید</button>
+  <div id="authStatus" class="auth-status">اتصال امن به فضای ابری</div>
+ </div>
+</div>
+
 
 <div class="top-shell">
   <header>
@@ -271,6 +294,7 @@ tfoot td{font-weight:700;background:var(--stripe)}
     </div>
     <div class="hdr-actions">
       <button type="button" class="hdr-btn" onclick="crOpenSettings()" title="تنظیمات و فرمول‌های کردیت">⚙️ تنظیمات</button>
+      <button type="button" class="hdr-btn" id="authLogoutBtn" onclick="authSignOut()" style="display:none">خروج</button>
       <button type="button" class="hdr-btn" id="themeToggleBtn" onclick="toggleTheme()" title="تغییر ظاهر روشن/تاریک">🌙</button>
     </div>
   </header>
@@ -645,8 +669,217 @@ if(!S.ent){
 }
 delete S.tx;
 
+// Supabase authentication and per-user cloud storage
+var SUPABASE_URL='https://ihttwdcystdzqiirhiab.supabase.co';
+var SUPABASE_PUBLISHABLE_KEY='sb_publishable_BEHtYY1ESq5A9XvNewlZgQ_WDSVytF_';
+var CLOUD_TABLE='user_data'; // اگر نام جدول شما فرق دارد فقط همین را عوض کنید
+var cloudClient=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudAgain=false;
+var cloudUserId=null,cloudStamp=null,cloudPulling=false,authBusy=false,cloudLastError='';
+var legacySarafiData=null;
+function emptySarafiData(){return {cust:[],ent:[],rep:[],nid:1,cashAfn:'',cashKal:'',cashTmn:'',cashTmnBank:'',cashCr:'',rt:'',rtBank:'',rk:'',cr:[],crContacts:[],crSettings:crDefaultSettings(),showCapDetails:false};}
+try{var legacyRaw=localStorage.getItem('sarrafi2');if(legacyRaw)legacySarafiData=JSON.parse(legacyRaw);}catch(e){}
+
+// تکمیل فیلدهای ناقص داده‌ای که از ابر یا حافظه می‌آید (مثل ابتدای برنامه)
+function authNormalize(d){
+ if(!d||typeof d!=='object')return emptySarafiData();
+ if(!d.ent){d.ent=[];(d.tx||[]).forEach(function(x){d.ent.push({c:x.c,b:x.t==='b'?x.a:0,r:x.t==='r'?x.a:0,cur:x.cur,d:x.d,date:x.date});});}
+ delete d.tx;
+ var base=emptySarafiData();
+ Object.keys(base).forEach(function(k){if(d[k]==null)d[k]=base[k];});
+ ['cust','ent','rep','cr','crContacts'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});
+ if(!d.nid)d.nid=1;
+ if(typeof d.showCapDetails!=='boolean')d.showCapDetails=false;
+ var defS=crDefaultSettings();
+ if(!d.crSettings||typeof d.crSettings!=='object')d.crSettings=defS;
+ else{
+  if(!d.crSettings.pin)d.crSettings.pin=defS.pin;
+  d.crSettings.roshan=Object.assign({},defS.roshan,d.crSettings.roshan||{});
+  d.crSettings.etisalat=Object.assign({},defS.etisalat,d.crSettings.etisalat||{});
+  d.crSettings.other=Object.assign({},defS.other,d.crSettings.other||{});
+ }
+ return d;
+}
+function authErrText(m){
+ m=String(m||'');
+ if(/Invalid login credentials/i.test(m))return 'ایمیل یا رمز عبور اشتباه است.';
+ if(/Email not confirmed/i.test(m))return 'ایمیل هنوز تأیید نشده؛ لینک تأیید را در ایمیل خود باز کنید.';
+ if(/already registered|already been registered/i.test(m))return 'این ایمیل قبلاً ثبت شده؛ از «ورود به حساب» استفاده کنید.';
+ if(/rate limit|too many/i.test(m))return 'تعداد درخواست زیاد است؛ چند دقیقه بعد دوباره تلاش کنید.';
+ if(/Failed to fetch|NetworkError|Load failed|network/i.test(m))return 'اتصال اینترنت برقرار نیست.';
+ if(/Password should be|weak/i.test(m))return 'رمز عبور ضعیف است (حداقل ۶ حرف).';
+ return m;
+}
+function cloudDirtyKey(uid){return 'sarrafi2_dirty_'+uid;}
+function cloudIsDirty(uid){try{return !!uid&&localStorage.getItem(cloudDirtyKey(uid))==='1';}catch(e){return false;}}
+function cloudSetDirty(v){try{if(!cloudUserId)return;if(v)localStorage.setItem(cloudDirtyKey(cloudUserId),'1');else localStorage.removeItem(cloudDirtyKey(cloudUserId));}catch(e){}}
+function authMessage(t){var el=document.getElementById('authStatus');if(el)el.textContent=t;}
+function authSetBusy(b){authBusy=b;['authSignIn','authSignUp'].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=b;});}
+function authShow(){document.getElementById('authGate').hidden=false;document.getElementById('authLogoutBtn').style.display='none';cloudReady=false;}
+function authHide(user){document.getElementById('authGate').hidden=true;document.getElementById('authLogoutBtn').style.display='inline-flex';document.getElementById('authLogoutBtn').title=user.email||'حساب کاربری';var p=document.getElementById('authPassword');if(p)p.value='';}
+function authEmailValue(){return (document.getElementById('authEmail').value||'').trim();}
+function authPasswordValue(){return document.getElementById('authPassword').value||'';}
+async function authSignUp(){
+ if(authBusy)return;
+ if(!cloudClient){authMessage('اتصال ابری آماده نیست. اینترنت را بررسی کنید.');return;}
+ var email=authEmailValue(),password=authPasswordValue();
+ if(!email||!password){authMessage('ایمیل و رمز عبور را وارد کنید.');return;}
+ if(password.length<6){authMessage('رمز عبور باید حداقل ۶ حرف باشد.');return;}
+ authSetBusy(true);authMessage('در حال ساخت حساب...');
+ try{
+  var opts={};
+  if(/^https?:/i.test(location.protocol))opts.emailRedirectTo=location.href.split('#')[0].split('?')[0];
+  var r=await cloudClient.auth.signUp({email:email,password:password,options:opts});
+  if(r.error){authMessage('خطا: '+authErrText(r.error.message));return;}
+  if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){authMessage('این ایمیل قبلاً ثبت شده؛ از «ورود به حساب» استفاده کنید.');return;}
+  if(r.data.session){await authLoadUser(r.data.user);}
+  else{authMessage('حساب ساخته شد. ایمیل خود را باز کنید و روی لینک تأیید بزنید؛ سپس به این برنامه برگردید و وارد شوید.');}
+ }catch(e){authMessage('خطا: '+authErrText(e&&e.message||e));}
+ finally{authSetBusy(false);}
+}
+async function authSignIn(){
+ if(authBusy)return;
+ if(!cloudClient){authMessage('اتصال ابری آماده نیست. اینترنت را بررسی کنید.');return;}
+ var email=authEmailValue(),password=authPasswordValue();
+ if(!email||!password){authMessage('ایمیل و رمز عبور را وارد کنید.');return;}
+ authSetBusy(true);authMessage('در حال ورود...');
+ try{
+  var r=await cloudClient.auth.signInWithPassword({email:email,password:password});
+  if(r.error){authMessage('ورود ناموفق: '+authErrText(r.error.message));return;}
+  await authLoadUser(r.data.user);
+ }catch(e){authMessage('ورود ناموفق: '+authErrText(e&&e.message||e));}
+ finally{authSetBusy(false);}
+}
+async function authLoadUser(user){
+ authMessage('در حال دریافت اطلاعات حساب...');cloudReady=false;cloudUserId=user.id;cloudStamp=null;
+ var localKey='sarrafi2_user_'+user.id,localData=null;
+ try{var lr=localStorage.getItem(localKey);if(lr)localData=JSON.parse(lr);}catch(e){}
+ try{
+  var q=await cloudClient.from(CLOUD_TABLE).select('data,updated_at').eq('user_id',user.id).maybeSingle();
+  if(q.error)throw q.error;
+  var pushAfter=false;
+  if(q.data&&q.data.data){
+   cloudStamp=q.data.updated_at||null;
+   if(localData&&cloudIsDirty(user.id)){S=authNormalize(localData);pushAfter=true;} // تغییرات ارسال‌نشده روی همین دستگاه مقدم است
+   else S=authNormalize(q.data.data);
+  }else{
+   if(localData)S=authNormalize(localData);
+   else if(legacySarafiData&&!localStorage.getItem('sarrafi2_legacy_migrated'))S=authNormalize(legacySarafiData);
+   else S=emptySarafiData();
+   pushAfter=true;
+  }
+  if(legacySarafiData&&!localStorage.getItem('sarrafi2_legacy_migrated'))localStorage.setItem('sarrafi2_legacy_migrated','1');
+  localStorage.setItem(localKey,JSON.stringify(S));
+  localStorage.setItem('sarrafi2',JSON.stringify(S));
+  cloudReady=true;
+  if(pushAfter){
+   cloudSetDirty(true);
+   var ok=await cloudSyncNow();
+   if(!ok)throw new Error(cloudLastError||'ذخیره ابری انجام نشد');
+  }
+  authHide(user);render();switchTab('credit');
+  authMessage('');showToast('حساب متصل شد و اطلاعات همگام‌سازی شد ✔');
+ }catch(e){
+  var msg=String((e&&e.message)||e);
+  if(localData&&/Failed to fetch|NetworkError|Load failed|network/i.test(msg)){
+   S=authNormalize(localData);try{localStorage.setItem('sarrafi2',JSON.stringify(S));}catch(x){}
+   cloudReady=true;authHide(user);render();switchTab('credit');authMessage('');
+   showToast('حالت آفلاین؛ با وصل شدن اینترنت همگام می‌شود');return;
+  }
+  cloudReady=false;authShow();
+  authMessage('خطا در دریافت یا ذخیره ابری: '+authErrText(msg)+'\nجدول '+CLOUD_TABLE+' و دسترسی‌های آن (RLS) را بررسی کنید.');
+ }
+}
+// پاک‌کردن اطلاعات از صفحه و حافظه فعال بعد از خروج
+function authCleanup(){
+ clearTimeout(cloudTimer);cloudTimer=null;
+ cloudReady=false;cloudUserId=null;cloudStamp=null;
+ S=emptySarafiData();try{localStorage.setItem('sarrafi2',JSON.stringify(S));}catch(e){}
+ try{render();}catch(e){}
+}
+async function authSignOut(){
+ if(!cloudClient)return;
+ if(!confirm('از حساب کاربری خارج می‌شوید؟'))return;
+ var uid=cloudUserId;
+ try{if(uid)localStorage.setItem('sarrafi2_user_'+uid,JSON.stringify(S));}catch(e){}
+ var ok=await cloudSyncNow();
+ if(!ok&&cloudIsDirty(uid)){
+  if(!confirm('تغییرات اخیر هنوز در فضای ابری ذخیره نشده‌اند (اینترنت یا خطا).\nاین تغییرات روی همین دستگاه نگه داشته می‌شوند و بعد از ورود دوباره ارسال می‌شوند.\nخارج شوید؟'))return;
+ }
+ cloudReady=false;
+ try{await cloudClient.auth.signOut({scope:'local'});}catch(e){}
+ authCleanup();
+ authShow();authMessage('از حساب خارج شدید. برای ادامه وارد حساب شوید.');
+}
+async function cloudSyncNow(){
+ if(!cloudReady||!cloudClient||!cloudUserId)return true;
+ if(cloudBusy){cloudAgain=true;return false;}
+ clearTimeout(cloudTimer);cloudTimer=null;
+ cloudBusy=true;var ok=false;
+ try{
+  var data=JSON.parse(JSON.stringify(S));
+  try{localStorage.setItem('sarrafi2_user_'+cloudUserId,JSON.stringify(data));}catch(e){}
+  var r=await cloudClient.from(CLOUD_TABLE).upsert({user_id:cloudUserId,data:data,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select('updated_at').maybeSingle();
+  if(r.error)throw r.error;
+  if(r.data&&r.data.updated_at)cloudStamp=r.data.updated_at;
+  if(!cloudAgain&&!cloudTimer)cloudSetDirty(false);
+  ok=true;
+ }catch(e){
+  cloudLastError=authErrText(e&&e.message||e);
+  showToast('ذخیره ابری انجام نشد؛ اطلاعات روی گوشی محفوظ است و دوباره تلاش می‌شود.');
+  if(!cloudTimer&&cloudReady)cloudTimer=setTimeout(function(){cloudTimer=null;cloudSyncNow();},15000);
+ }
+ finally{cloudBusy=false;if(cloudAgain){cloudAgain=false;cloudSyncNow();}}
+ return ok;
+}
+function scheduleCloudSync(){if(!cloudReady)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(function(){cloudTimer=null;cloudSyncNow();},900);}
+// دریافت تغییرات دستگاه‌های دیگر (فقط وقتی تغییر ارسال‌نشده‌ای روی این دستگاه نیست)
+async function cloudPull(){
+ if(!cloudReady||!cloudClient||!cloudUserId||cloudBusy||cloudPulling||cloudTimer||cloudIsDirty(cloudUserId))return;
+ cloudPulling=true;
+ try{
+  var q=await cloudClient.from(CLOUD_TABLE).select('data,updated_at').eq('user_id',cloudUserId).maybeSingle();
+  if(q.error||!q.data||!q.data.data)return;
+  if(cloudBusy||cloudTimer||cloudIsDirty(cloudUserId))return;
+  if(q.data.updated_at&&q.data.updated_at!==cloudStamp){
+   S=authNormalize(q.data.data);cloudStamp=q.data.updated_at;
+   try{localStorage.setItem('sarrafi2',JSON.stringify(S));localStorage.setItem('sarrafi2_user_'+cloudUserId,JSON.stringify(S));}catch(e){}
+   render();showToast('اطلاعات جدید از حساب شما دریافت شد ✔');
+  }
+ }catch(e){}
+ finally{cloudPulling=false;}
+}
+async function bootCloudAuth(){
+ try{
+  if(!window.supabase||!window.supabase.createClient)throw new Error('کتابخانه اتصال ابری بارگذاری نشد. اینترنت را بررسی کنید.');
+  cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  ['authEmail','authPassword'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('keydown',function(ev){if(ev.key==='Enter')authSignIn();});});
+  // اگر نشست منقضی شد یا از جای دیگر خارج شد
+  cloudClient.auth.onAuthStateChange(function(ev){
+   if(ev==='SIGNED_OUT'&&cloudReady){authCleanup();authShow();authMessage('نشست شما پایان یافت. دوباره وارد شوید.');}
+  });
+  document.addEventListener('visibilitychange',function(){
+   if(document.hidden){if(cloudTimer)cloudSyncNow();}else cloudPull();
+  });
+  window.addEventListener('pagehide',function(){if(cloudTimer)cloudSyncNow();});
+  window.addEventListener('online',function(){if(cloudReady&&cloudIsDirty(cloudUserId))cloudSyncNow().then(cloudPull);else cloudPull();});
+  setInterval(function(){
+   if(document.hidden)return;
+   var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+   cloudPull();
+  },60000);
+  var r=await cloudClient.auth.getSession();
+  if(r.error)throw r.error;
+  if(r.data.session)await authLoadUser(r.data.session.user);else{authShow();authMessage('برای شروع وارد حساب شوید یا حساب جدید بسازید.');}
+ }catch(e){authShow();authMessage('خطا در اتصال: '+authErrText(e&&e.message||e));}
+}
+
 function save(){
   try{localStorage.setItem('sarrafi2',JSON.stringify(S))}catch(e){}
+  if(cloudReady&&cloudUserId){
+    try{localStorage.setItem('sarrafi2_user_'+cloudUserId,JSON.stringify(S));}catch(e){}
+    cloudSetDirty(true);
+    scheduleCloudSync();
+  }
 }
 
 function switchTab(name){
@@ -2601,6 +2834,7 @@ function render(){
   crRenderAfghanDate();
   crSetPaymentType('قرض');
   render();
+  bootCloudAuth();
 })();
 </script>
 </body>
