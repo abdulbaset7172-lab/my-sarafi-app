@@ -106,6 +106,7 @@ jobs:
             <uses-permission android:name="android.permission.READ_CONTACTS" />
             <application
               android:label="@string/app_name"
+              android:icon="@mipmap/ic_launcher"
               android:usesCleartextTraffic="true"
               android:theme="@style/Theme.AppCompat.Light.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true">
@@ -217,6 +218,27 @@ jobs:
           EOF
 
           gradle wrapper --gradle-version 8.4
+
+      - name: Add app icon
+        run: |
+          sudo apt-get update -y > /dev/null
+          sudo apt-get install -y imagemagick > /dev/null
+          RES=app/src/main/res
+          for spec in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
+            d=${spec%%:*}; rest=${spec#*:}; l=${rest%%:*}; a=${rest#*:}
+            mkdir -p $RES/mipmap-$d
+            convert icon-1024.png -resize ${l}x${l} $RES/mipmap-$d/ic_launcher.png
+            convert icon-foreground-1024.png -resize ${a}x${a} $RES/mipmap-$d/ic_launcher_foreground.png
+            convert icon-background-1024.png -resize ${a}x${a} $RES/mipmap-$d/ic_launcher_background.png
+          done
+          mkdir -p $RES/mipmap-anydpi-v26
+          cat << 'EOF' > $RES/mipmap-anydpi-v26/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@mipmap/ic_launcher_background"/>
+            <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
 
       - name: Build APK
         run: ./gradlew assembleRelease
