@@ -213,15 +213,25 @@ jobs:
 
       - name: Add app icon
         run: |
+          FULL=$(ls icon-1024*.png 2>/dev/null | head -n 1 || true)
+          FG=$(ls icon-foreground*.png 2>/dev/null | head -n 1 || true)
+          BG=$(ls icon-background*.png 2>/dev/null | head -n 1 || true)
+          echo "Files in repo root:"; ls
+          if [ -z "$FULL" ] || [ -z "$FG" ] || [ -z "$BG" ]; then
+            echo "::warning::Icon files not found. Building with the default icon."
+            sed -i '/android:icon=/d' app/src/main/AndroidManifest.xml
+            exit 0
+          fi
+          echo "Using icons: $FULL | $FG | $BG"
           sudo apt-get update -y > /dev/null
           sudo apt-get install -y imagemagick > /dev/null
           RES=app/src/main/res
           for spec in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
             d=${spec%%:*}; rest=${spec#*:}; l=${rest%%:*}; a=${rest#*:}
             mkdir -p $RES/mipmap-$d
-            convert icon-1024.png -resize ${l}x${l} $RES/mipmap-$d/ic_launcher.png
-            convert icon-foreground-1024.png -resize ${a}x${a} $RES/mipmap-$d/ic_launcher_foreground.png
-            convert icon-background-1024.png -resize ${a}x${a} $RES/mipmap-$d/ic_launcher_background.png
+            convert "$FULL" -resize ${l}x${l} $RES/mipmap-$d/ic_launcher.png
+            convert "$FG" -resize ${a}x${a} $RES/mipmap-$d/ic_launcher_foreground.png
+            convert "$BG" -resize ${a}x${a} $RES/mipmap-$d/ic_launcher_background.png
           done
           mkdir -p $RES/mipmap-anydpi-v26
           cat << 'EOF' > $RES/mipmap-anydpi-v26/ic_launcher.xml
