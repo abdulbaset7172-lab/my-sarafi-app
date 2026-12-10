@@ -268,17 +268,37 @@ tfoot td{font-weight:700;background:var(--stripe)}
 .auth-action{width:100%;padding:11px;border:0;border-radius:9px;background:#21498d;color:white;font:700 13px "Vazirmatn",Tahoma,sans-serif;margin-top:8px}
 .auth-secondary{background:#eaf0fb;color:#193264}.auth-status{font-size:11px;line-height:1.8;margin-top:12px;color:#193264;white-space:pre-wrap}
 
+.auth-pw{position:relative}
+.auth-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;line-height:1;padding:6px 8px;cursor:pointer;color:#5e6c88}
+.auth-pw .auth-field{padding-right:44px}
+#bioLock{position:fixed;inset:0;z-index:10050;background:linear-gradient(145deg,#10234b,#244d91);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Vazirmatn",Tahoma,sans-serif}
+#bioLock[hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+
+<div id="bioLock" hidden>
+ <div class="auth-card" style="text-align:center">
+  <div style="font-size:46px">🔒</div>
+  <h2>برنامه قفل است</h2>
+  <div class="auth-help">برای ورود، اثر انگشت خود را تأیید کنید.</div>
+  <button type="button" class="auth-action" onclick="bioUnlock()">🔓 باز کردن با اثر انگشت</button>
+  <button type="button" class="auth-action auth-secondary" onclick="bioForgot()">اثر انگشت کار نمی‌کند؟ خروج از حساب</button>
+  <div id="bioLockStatus" class="auth-status"></div>
+ </div>
+</div>
+<script>try{if(localStorage.getItem('sarafi_bio_lock')==='1'&&window.AndroidBridge&&typeof AndroidBridge.bioStatus==='function'){document.getElementById('bioLock').hidden=false;}}catch(e){}</script>
 
 <div id="authGate">
  <div class="auth-card">
   <h2>ورود به سیستم صرافی</h2>
   <div class="auth-help">برای حفاظت از اطلاعات، با ایمیل و رمز اختصاصی خود وارد شوید. برای حساب جدید، ثبت‌نام کنید؛ لینک تأیید به ایمیل شما ارسال می‌شود.</div>
   <input id="authEmail" class="auth-field" type="email" autocomplete="email" placeholder="Email address">
-  <input id="authPassword" class="auth-field" type="password" autocomplete="current-password" placeholder="Password (حداقل ۶ حرف)">
+  <div class="auth-pw">
+   <input id="authPassword" class="auth-field" type="password" autocomplete="current-password" placeholder="Password (حداقل ۶ حرف)">
+   <button type="button" class="auth-eye" onclick="togglePw('authPassword',this)" title="نمایش رمز">👁</button>
+  </div>
   <button id="authSignIn" class="auth-action" type="button" onclick="authSignIn()">ورود به حساب</button>
   <button id="authSignUp" class="auth-action auth-secondary" type="button" onclick="authSignUp()">ساخت حساب جدید</button>
   <div id="authStatus" class="auth-status">اتصال امن به فضای ابری</div>
@@ -592,6 +612,15 @@ tfoot td{font-weight:700;background:var(--stripe)}
       <button type="button" class="go sec" onclick="crResetSettings()">بازگردانی پیش‌فرض</button>
       <button type="button" class="go" style="background:#15803d" onclick="crSaveSettings()">💾 ذخیره تنظیمات</button>
     </div>
+    <div class="cr-set-box">
+      <h3>🔐 حساب کاربری و امنیت</h3>
+      <div id="accEmail" style="font-size:10px;color:var(--mut);direction:ltr;text-align:left"></div>
+      <div class="auth-pw"><input type="password" id="accNewPw" class="cr-set-inp" style="direction:ltr;padding-right:40px" placeholder="رمز جدید (حداقل ۶ حرف)" autocomplete="new-password"><button type="button" class="auth-eye" onclick="togglePw('accNewPw',this)">👁</button></div>
+      <div class="auth-pw"><input type="password" id="accNewPw2" class="cr-set-inp" style="direction:ltr;padding-right:40px" placeholder="تکرار رمز جدید" autocomplete="new-password"><button type="button" class="auth-eye" onclick="togglePw('accNewPw2',this)">👁</button></div>
+      <button type="button" class="go" id="accPwBtn" onclick="authChangePassword()">🔑 تغییر رمز ورود</button>
+      <label style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:700"><span>🔒 قفل برنامه با اثر انگشت</span><input type="checkbox" id="bioToggle" onchange="bioToggle(this)" style="width:20px;height:20px"></label>
+      <div id="bioHint" style="font-size:9.5px;color:var(--mut)"></div>
+    </div>
   </div>
 </div>
 
@@ -707,6 +736,7 @@ function authErrText(m){
  if(/already registered|already been registered/i.test(m))return 'این ایمیل قبلاً ثبت شده؛ از «ورود به حساب» استفاده کنید.';
  if(/rate limit|too many/i.test(m))return 'تعداد درخواست زیاد است؛ چند دقیقه بعد دوباره تلاش کنید.';
  if(/Failed to fetch|NetworkError|Load failed|network/i.test(m))return 'اتصال اینترنت برقرار نیست.';
+ if(/different from the old/i.test(m))return 'رمز جدید باید با رمز قبلی فرق داشته باشد.';
  if(/Password should be|weak/i.test(m))return 'رمز عبور ضعیف است (حداقل ۶ حرف).';
  return m;
 }
@@ -718,7 +748,7 @@ function cloudSetDirty(v){try{if(!cloudUserId)return;if(v)localStorage.setItem(c
 function appConfirm(msg){
  return new Promise(function(resolve){
   var ov=document.createElement('div');
-  ov.style.cssText='position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Vazirmatn",Tahoma,sans-serif;direction:rtl';
+  ov.style.cssText='position:fixed;inset:0;z-index:10100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Vazirmatn",Tahoma,sans-serif;direction:rtl';
   var box=document.createElement('div');
   box.style.cssText='background:#fff;color:#182238;border-radius:14px;padding:18px;max-width:340px;width:100%;box-shadow:0 12px 40px #0006';
   var t=document.createElement('div');
@@ -760,6 +790,101 @@ function syncBadge(state){
  var map={saving:['⏳ در حال ذخیره...','#fde047'],ok:['☁️ همگام‌سازی شد ✔','#86efac'],fail:['⚠️ ذخیره ابری نشد؛ دوباره تلاش می‌شود','#fca5a5'],offline:['📴 آفلاین؛ بعداً همگام می‌شود','#fca5a5']};
  var m=map[state];el.textContent=m[0];el.style.color=m[1];el.style.display='block';
 }
+
+// ===== نمایش/پنهان‌کردن رمز =====
+function togglePw(id,btn){
+ var el=document.getElementById(id);if(!el)return;
+ var show=el.type==='password';
+ el.type=show?'text':'password';
+ if(btn){btn.textContent=show?'🙈':'👁';}
+}
+// ===== تغییر رمز ورود =====
+var cloudUserEmail='';
+async function authChangePassword(){
+ if(!cloudClient||!cloudUserId){crShowAlert('ابتدا وارد حساب شوید.','تغییر رمز');return;}
+ var p1=document.getElementById('accNewPw').value||'',p2=document.getElementById('accNewPw2').value||'';
+ if(p1.length<6){crShowAlert('رمز جدید باید حداقل ۶ حرف باشد.','تغییر رمز');return;}
+ if(p1!==p2){crShowAlert('تکرار رمز با رمز جدید یکی نیست.','تغییر رمز');return;}
+ var btn=document.getElementById('accPwBtn');if(btn)btn.disabled=true;
+ try{
+  var r=await cloudClient.auth.updateUser({password:p1});
+  if(r.error)throw r.error;
+  document.getElementById('accNewPw').value='';document.getElementById('accNewPw2').value='';
+  crShowAlert('رمز ورود با موفقیت تغییر کرد ✔\nاز این به بعد با رمز جدید وارد شوید.','تغییر رمز');
+ }catch(e){
+  var m=String((e&&e.message)||e);
+  if(/reauth|recent|nonce/i.test(m))m='برای امنیت، یک بار از حساب خارج شوید و دوباره وارد شوید، بعد رمز را عوض کنید.';
+  else m=authErrText(m);
+  crShowAlert('رمز تغییر نکرد: '+m,'تغییر رمز');
+ }
+ finally{if(btn)btn.disabled=false;}
+}
+// ===== قفل اثر انگشت (فقط داخل برنامه اندروید) =====
+var BIO_KEY='sarafi_bio_lock',bioCallback=null,bioBusy=false,bioHiddenAt=0;
+function bioAvail(){return !!(window.AndroidBridge&&typeof window.AndroidBridge.bioStatus==='function');}
+function bioEnabled(){try{return localStorage.getItem(BIO_KEY)==='1';}catch(e){return false;}}
+window.onBiometricResult=function(ok,msg){var cb=bioCallback;bioCallback=null;if(cb)cb(!!ok,msg||'');};
+function bioAsk(cb){
+ if(!bioAvail()){cb(false,'نسخه جدید برنامه لازم است');return;}
+ bioCallback=cb;
+ try{window.AndroidBridge.bioAuthenticate();}catch(e){bioCallback=null;cb(false,'خطا در اثر انگشت');}
+}
+function bioUnlock(){
+ if(bioBusy)return;
+ var st=document.getElementById('bioLockStatus');
+ bioBusy=true;if(st)st.textContent='اثر انگشت را روی حسگر بگذارید...';
+ bioAsk(function(ok,msg){
+  bioBusy=false;
+  if(ok){document.getElementById('bioLock').hidden=true;if(st)st.textContent='';}
+  else if(st){st.textContent='تأیید نشد: '+(msg||'دوباره امتحان کنید');}
+ });
+}
+async function bioForgot(){
+ if(!(await appConfirm('قفل اثر انگشت غیرفعال می‌شود و از حساب خارج می‌شوید.\nبرای ورود دوباره، ایمیل و رمز لازم است. ادامه؟')))return;
+ try{localStorage.removeItem(BIO_KEY);}catch(e){}
+ try{if(cloudUserId)localStorage.setItem('sarafi2_user_'+cloudUserId,JSON.stringify(S));}catch(e){}
+ cloudReady=false;
+ try{if(cloudClient)await cloudClient.auth.signOut({scope:'local'});}catch(e){}
+ authCleanup();
+ document.getElementById('bioLock').hidden=true;
+ authShow();authMessage('قفل غیرفعال شد. با ایمیل و رمز وارد شوید.');
+}
+function bioToggle(cb){
+ var want=cb.checked;
+ if(!bioAvail()){cb.checked=!want;crShowAlert('این قابلیت فقط در نسخه جدید برنامه اندروید کار می‌کند.','اثر انگشت');return;}
+ if(want){
+  var st='';try{st=window.AndroidBridge.bioStatus();}catch(e){}
+  if(st!=='ok'){
+   cb.checked=false;
+   crShowAlert(st==='none_enrolled'?'در تنظیمات گوشی هنوز اثر انگشت ثبت نشده. اول اثر انگشت را در گوشی ثبت کنید.':'این گوشی از اثر انگشت پشتیبانی نمی‌کند یا در دسترس نیست.','اثر انگشت');
+   return;
+  }
+ }
+ bioBusy=true;
+ bioAsk(function(ok){
+  bioBusy=false;
+  if(ok){
+   try{if(want)localStorage.setItem(BIO_KEY,'1');else localStorage.removeItem(BIO_KEY);}catch(e){}
+   crShowAlert(want?'قفل اثر انگشت فعال شد ✔\nاز این به بعد برای باز کردن برنامه اثر انگشت می‌خواهد.':'قفل اثر انگشت غیرفعال شد.','اثر انگشت');
+  }else{cb.checked=!want;}
+ });
+}
+function accInit(){
+ var e=document.getElementById('accEmail');if(e)e.textContent=cloudUserEmail?('حساب: '+cloudUserEmail):'';
+ ['accNewPw','accNewPw2'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';el.type='password';}});
+ var cb=document.getElementById('bioToggle'),h=document.getElementById('bioHint');
+ if(cb){cb.checked=bioEnabled()&&bioAvail();cb.disabled=!bioAvail();}
+ if(h)h.textContent=bioAvail()?'با فعال‌شدن، هر بار که برنامه را باز می‌کنی (یا بعد از ۳۰ ثانیه بیرون‌بودن) اثر انگشت می‌خواهد.':'این قابلیت فقط در نسخه جدید برنامه اندروید فعال است.';
+}
+function bioInit(){
+ if(!document.getElementById('bioLock').hidden)setTimeout(bioUnlock,400);
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden){if(!bioBusy)bioHiddenAt=Date.now();}
+  else if(bioEnabled()&&bioAvail()&&!bioBusy&&bioHiddenAt&&Date.now()-bioHiddenAt>30000){
+   bioHiddenAt=0;document.getElementById('bioLock').hidden=false;bioUnlock();
+  }
+ });
+}
 function authMessage(t){var el=document.getElementById('authStatus');if(el)el.textContent=t;}
 function authSetBusy(b){authBusy=b;['authSignIn','authSignUp'].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=b;});}
 function authShow(){document.getElementById('authGate').hidden=false;document.getElementById('authLogoutBtn').style.display='none';cloudReady=false;}
@@ -798,7 +923,7 @@ async function authSignIn(){
  finally{authSetBusy(false);}
 }
 async function authLoadUser(user){
- authMessage('در حال دریافت اطلاعات حساب...');cloudReady=false;cloudUserId=user.id;cloudStamp=null;
+ authMessage('در حال دریافت اطلاعات حساب...');cloudReady=false;cloudUserId=user.id;cloudUserEmail=user.email||'';cloudStamp=null;
  var localKey='sarrafi2_user_'+user.id,localData=null;
  try{var lr=localStorage.getItem(localKey);if(lr)localData=JSON.parse(lr);}catch(e){}
  try{
@@ -898,6 +1023,7 @@ async function cloudPull(){
  finally{cloudPulling=false;}
 }
 async function bootCloudAuth(){
+ try{bioInit();}catch(e){}
  try{
   if(!window.supabase||!window.supabase.createClient)throw new Error('کتابخانه اتصال ابری بارگذاری نشد. اینترنت را بررسی کنید.');
   cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
@@ -1173,6 +1299,9 @@ function closeSendTxModal(){
 function formatTotalBalanceLine(bVal, rVal, curLabel){
   var diff=num(bVal)-num(rVal);
   var absVal=fmt(Math.abs(diff));
+  if(Math.round(diff*1000)/1000===0){
+    return 'جمع کل حساب شما 0 '+curLabel;
+  }
   if(diff>0){
     return 'جمع کل قرض شما '+absVal+' '+curLabel;
   }
@@ -1767,6 +1896,10 @@ function confirmDelEnt(){
     return;
   }
   var targetCustId=S.ent[pendIdx].c;
+  var delName=cname(targetCustId);
+  var delCrIds={};
+  S.ent.forEach(function(x){if(x.c===targetCustId&&x.crId!=null)delCrIds[x.crId]=1;});
+  S.cr=(S.cr||[]).filter(function(r){return !delCrIds[r.id]&&r.name!==delName;});
   S.ent=S.ent.filter(function(x){return x.c!==targetCustId;});
   S.cust=S.cust.filter(function(c){return c.id!==targetCustId;});
   if(selectedCustId===targetCustId)selectedCustId=null;
@@ -2575,14 +2708,32 @@ function crToggleRecordType(id){
   showToast('نوع پرداخت به‌روزرسانی شد ✔');
 }
 
-function crDeleteRecord(id){
-  if(!confirm('آیا این عملیات کردیت (و ثبت مرتبط آن در صرافی) حذف شود؟'))return;
-  S.cr=S.cr.filter(function(item){return item.id!==id;});
-  S.ent=S.ent.filter(function(x){return x.crId!==id;});
-  S.cust=S.cust.filter(function(x){return S.ent.some(function(y){return y.c===x.id;});});
+async function crDeleteRecord(id){
+  var rec=(S.cr||[]).find(function(r){return r.id===id;});
+  if(!rec)return;
+  var link=S.ent.find(function(x){return x.crId===id;});
+  var cObj=link?S.cust.find(function(c){return c.id===link.c;}):S.cust.find(function(c){return c.n===rec.name;});
+  var general=!cObj||cObj.n==='مشتری عمومی';
+  if(general){
+    if(!(await appConfirm('آیا این عملیات کردیت (و ثبت مرتبط آن در صرافی) حذف شود؟')))return;
+    S.cr=S.cr.filter(function(item){return item.id!==id;});
+    S.ent=S.ent.filter(function(x){return x.crId!==id;});
+    S.cust=S.cust.filter(function(x){return S.ent.some(function(y){return y.c===x.id;});});
+  }else{
+    var crIds={};
+    S.ent.forEach(function(x){if(x.c===cObj.id&&x.crId!=null)crIds[x.crId]=1;});
+    crIds[id]=1;
+    var nEnt=S.ent.filter(function(x){return x.c===cObj.id;}).length;
+    var nCr=S.cr.filter(function(r){return crIds[r.id]||r.name===cObj.n;}).length;
+    if(!(await appConfirm('با حذف این مورد، حساب کامل «'+cObj.n+'» حذف می‌شود:\n• '+nEnt+' ردیف در جدول صرافی\n• '+nCr+' سابقه در بخش کردیت\nادامه می‌دهید؟')))return;
+    S.cr=S.cr.filter(function(r){return !crIds[r.id]&&r.name!==cObj.n;});
+    S.ent=S.ent.filter(function(x){return x.c!==cObj.id;});
+    S.cust=S.cust.filter(function(c){return c.id!==cObj.id;});
+    if(selectedCustId===cObj.id)selectedCustId=null;
+  }
   save();
   render();
-  showToast('سابقه کردیت حذف شد');
+  showToast('سابقه کردیت و حساب مرتبط حذف شد');
 }
 
 function crRender(){
@@ -2835,6 +2986,7 @@ function crOpenSettings(){
   document.getElementById('crSetOtherPrefix').value=st.other.prefix;
   document.getElementById('crSetOtherPct').value=st.other.percent;
   document.getElementById('crSetOtherSrv').value=st.other.service;
+  try{accInit();}catch(e){}
   document.getElementById('crSettingsModal').classList.add('open');
 }
 
