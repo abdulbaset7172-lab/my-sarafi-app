@@ -2561,13 +2561,62 @@ function addEnt(){
   showToast('تراکنش در حساب صرافی ثبت شد ✔');
 }
 
-function delEnt(i){
-  if(!S.ent[i])return;
-  pend='e'+i;
-  pendIdx=i;
-  renderEnt();
-  renderAllBox();
-  renderCustDetail();
+// پنجره‌ی کوچک تأیید حذف یک تراکنش (برای صرافی و کردیت)
+function txConfirmDelete(){
+  return new Promise(function(resolve){
+    var ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:10100;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Vazirmatn",Tahoma,sans-serif;direction:rtl';
+    var box=document.createElement('div');
+    box.style.cssText='background:#fff;color:#182238;border-radius:12px;padding:14px;max-width:290px;width:100%;box-shadow:0 10px 30px #0005';
+    var t=document.createElement('div');
+    t.style.cssText='font-size:13px;font-weight:700;margin-bottom:6px';
+    t.textContent='حذف تراکنش؟';
+    var m=document.createElement('div');
+    m.style.cssText='font-size:11px;line-height:1.9;color:#44506b;margin-bottom:12px';
+    m.appendChild(document.createTextNode('آیا از حذف این تراکنش از کردیت و صرافی مطمئن هستید؟'));
+    m.appendChild(document.createElement('br'));
+    m.appendChild(document.createTextNode('فقط همین تراکنش حذف می‌شود و سایر سوابق مشتری محفوظ می‌ماند.'));
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;gap:8px';
+    function mk(label,bg,fg,val){
+      var bt=document.createElement('button');bt.type='button';bt.textContent=label;
+      bt.style.cssText='flex:1;padding:9px 6px;border:0;border-radius:9px;font:700 12px "Vazirmatn",Tahoma,sans-serif;background:'+bg+';color:'+fg;
+      bt.onclick=function(){ov.remove();resolve(val);};
+      return bt;
+    }
+    row.appendChild(mk('انصراف','#eaf0fb','#193264',false));
+    row.appendChild(mk('تأیید حذف','#b91c1c','#fff',true));
+    box.appendChild(t);box.appendChild(m);box.appendChild(row);
+    ov.appendChild(box);document.body.appendChild(ov);
+  });
+}
+
+// حذف دقیق یک تراکنش: فقط همان ردیف صرافی و (اگر از کردیت ثبت شده) همان سابقه‌ی کردیت
+function txDeleteEnt(ent){
+  if(!ent)return;
+  var custId=ent.c,crId=ent.crId;
+  S.ent=S.ent.filter(function(x){return x!==ent;});
+  if(crId!=null){
+    S.ent=S.ent.filter(function(x){return x.crId!==crId;});
+    S.cr=(S.cr||[]).filter(function(r){return r.id!==crId;});
+  }
+  if(custId!=null&&!S.ent.some(function(x){return x.c===custId;})){
+    S.cust=S.cust.filter(function(c){return c.id!==custId;});
+    if(selectedCustId===custId)selectedCustId=null;
+  }
+}
+
+async function delEnt(i){
+  var ent=S.ent[i];
+  if(!ent)return;
+  if(!(await txConfirmDelete()))return;
+  if(S.ent.indexOf(ent)<0)return;
+  txDeleteEnt(ent);
+  pend='';
+  pendIdx=null;
+  save();
+  render();
+  showToast('تراکنش حذف شد');
 }
 
 function confirmDelEnt(){
@@ -2575,14 +2624,7 @@ function confirmDelEnt(){
     cancelDelEnt();
     return;
   }
-  var targetCustId=S.ent[pendIdx].c;
-  var delName=cname(targetCustId);
-  var delCrIds={};
-  S.ent.forEach(function(x){if(x.c===targetCustId&&x.crId!=null)delCrIds[x.crId]=1;});
-  S.cr=(S.cr||[]).filter(function(r){return !delCrIds[r.id]&&r.name!==delName;});
-  S.ent=S.ent.filter(function(x){return x.c!==targetCustId;});
-  S.cust=S.cust.filter(function(c){return c.id!==targetCustId;});
-  if(selectedCustId===targetCustId)selectedCustId=null;
+  txDeleteEnt(S.ent[pendIdx]);
   pend='';
   pendIdx=null;
   save();
@@ -3411,29 +3453,16 @@ function crToggleRecordType(id){
 async function crDeleteRecord(id){
   var rec=(S.cr||[]).find(function(r){return r.id===id;});
   if(!rec)return;
-  var link=S.ent.find(function(x){return x.crId===id;});
-  var cObj=link?S.cust.find(function(c){return c.id===link.c;}):S.cust.find(function(c){return c.n===rec.name;});
-  var general=!cObj||cObj.n==='مشتری عمومی';
-  if(general){
-    if(!(await appConfirm('آیا این عملیات کردیت (و ثبت مرتبط آن در صرافی) حذف شود؟')))return;
-    S.cr=S.cr.filter(function(item){return item.id!==id;});
-    S.ent=S.ent.filter(function(x){return x.crId!==id;});
-    S.cust=S.cust.filter(function(x){return S.ent.some(function(y){return y.c===x.id;});});
+  if(!(await txConfirmDelete()))return;
+  var linked=S.ent.filter(function(x){return x.crId===id;});
+  if(linked.length){
+    linked.forEach(function(e){txDeleteEnt(e);});
   }else{
-    var crIds={};
-    S.ent.forEach(function(x){if(x.c===cObj.id&&x.crId!=null)crIds[x.crId]=1;});
-    crIds[id]=1;
-    var nEnt=S.ent.filter(function(x){return x.c===cObj.id;}).length;
-    var nCr=S.cr.filter(function(r){return crIds[r.id]||r.name===cObj.n;}).length;
-    if(!(await appConfirm('با حذف این مورد، حساب کامل «'+cObj.n+'» حذف می‌شود:\n• '+nEnt+' ردیف در جدول صرافی\n• '+nCr+' سابقه در بخش کردیت\nادامه می‌دهید؟')))return;
-    S.cr=S.cr.filter(function(r){return !crIds[r.id]&&r.name!==cObj.n;});
-    S.ent=S.ent.filter(function(x){return x.c!==cObj.id;});
-    S.cust=S.cust.filter(function(c){return c.id!==cObj.id;});
-    if(selectedCustId===cObj.id)selectedCustId=null;
+    S.cr=(S.cr||[]).filter(function(r){return r.id!==id;});
   }
   save();
   render();
-  showToast('سابقه کردیت و حساب مرتبط حذف شد');
+  showToast('تراکنش حذف شد');
 }
 
 function crRender(){
