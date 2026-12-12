@@ -147,6 +147,8 @@ jobs:
           import java.nio.charset.StandardCharsets;
           import java.util.List;
           import org.json.JSONObject;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
 
           public class MainActivity extends AppCompatActivity {
             private static final int REQUEST_PICK_CONTACT = 1001;
@@ -354,6 +356,32 @@ jobs:
                 });
               }
               @JavascriptInterface
+              public void shareText(String text) {
+                final String t = text;
+                runOnUiThread(() -> {
+                  try {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_TEXT, t);
+                    startActivity(Intent.createChooser(send, "ارسال با"));
+                  } catch (Exception ignored) {
+                  }
+                });
+              }
+
+              @JavascriptInterface
+              public boolean copyText(String text) {
+                final String t = text;
+                runOnUiThread(() -> {
+                  try {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(ClipData.newPlainText("sarafi", t));
+                  } catch (Exception ignored) {
+                  }
+                });
+                return true;
+              }
+              @JavascriptInterface
               public String bioStatus() {
                 int r = BiometricManager.from(MainActivity.this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK);
                 if (r == BiometricManager.BIOMETRIC_SUCCESS) return "ok";
@@ -437,3 +465,4 @@ jobs:
         with:
           name: sarafi-app-apk
           path: app/build/outputs/apk/release/app-release.apk
+
