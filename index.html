@@ -37,12 +37,11 @@ body{margin:0;background:var(--bg);color:var(--tx);font:400 10.5px/1.5 "Vazirmat
 
 .top-shell{position:sticky;top:0;z-index:40;background:linear-gradient(135deg,#142850 0%,#234a94 55%,#1b3c7a 100%);color:#fff;box-shadow:0 3px 14px rgba(15,28,60,.28)}
 header{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hdr-right{display:flex;align-items:center;gap:6px;min-width:0}
-.hdr-right strong{font-size:11.5px;font-weight:700;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hdr-title{display:flex;flex-direction:column;align-items:flex-end;text-align:left;gap:1px;flex-shrink:0}
-.hdr-date{font-size:9.5px;color:#fde047;font-weight:600;white-space:nowrap}
-.hdr-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
-.hdr-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:4px 8px;font:700 11px/1.2 "Vazirmatn",Tahoma,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.hdr-title{display:flex;flex-direction:column;gap:1px}
+.hdr-title strong{font-size:12.5px;font-weight:700;letter-spacing:.1px}
+.hdr-date{font-size:9.5px;color:#fde047;font-weight:600}
+.hdr-actions{display:flex;align-items:center;gap:5px}
+.hdr-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:4px 8px;font:700 10px/1.2 "Vazirmatn",Tahoma,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
 .hdr-btn:active{transform:scale(.97)}
 
 .tab-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 8px 8px}
@@ -121,15 +120,6 @@ header{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;display:flex;al
 .cr-act-btn.snd{background:var(--tint-blue);color:var(--blue);border-color:var(--blue)}
 .cr-act-btn.del{background:var(--lossbg);color:var(--loss);border-color:var(--loss)}
 
-.cust-search-wrap{position:relative;margin-bottom:7px}
-.cust-search-inp{width:100%;padding:6px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--fld);color:var(--tx);font:600 10px/1.4 "Vazirmatn",Tahoma,sans-serif}
-.cust-search-inp:focus{outline:1.5px solid var(--th)}
-.cust-search-res{position:absolute;top:100%;right:0;left:0;margin-top:3px;background:var(--card);border:1px solid var(--bd);border-radius:8px;max-height:175px;overflow-y:auto;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.16)}
-.cust-search-item{padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--bd);cursor:pointer;font-size:10px;font-weight:700}
-.cust-search-item:first-child{border-top:0}
-.cust-search-item:hover{background:var(--stripe)}
-.cust-search-empty{padding:9px;text-align:center;color:var(--mut);font-size:9.5px}
-
 .f{width:100%;padding:3px 2px;border:1px solid var(--bd);border-radius:5px;background:var(--fld);color:var(--tx);font:inherit;font-size:9px}
 .f:focus{outline:1.5px solid var(--th)}
 .msg{background:var(--lossbg);color:var(--loss);padding:6px 8px;border-radius:8px;margin-bottom:6px;font-size:10px;font-weight:700}
@@ -139,8 +129,6 @@ tr.del-row td{background:var(--lossbg)!important;color:var(--loss)!important;fon
 .c-no{border:1px solid var(--bd);border-radius:4px;background:var(--card);color:var(--tx);padding:1px 7px;font:700 8.5px/1.25 "Vazirmatn",Tahoma,sans-serif;cursor:pointer}
 .saved-note{background:var(--gainbg);color:var(--gain);padding:6px 8px;border-radius:8px;margin-top:6px;font-size:10px;font-weight:700;text-align:center}
 .sc{overflow-x:auto;border:1px solid var(--bd);border-radius:8px}
-.all-table-sc{height:168px;overflow-y:auto;overflow-x:auto;border:1px solid var(--bd);border-radius:8px}
-.all-table-sc thead th{position:sticky;top:0;z-index:2}
 table{border-collapse:collapse;width:100%}
 th{background:var(--th);color:var(--tht);font-size:8px;padding:3px 1px;white-space:normal;line-height:1.25;text-align:center}
 td{border-top:1px solid var(--bd);padding:2px 1px;text-align:center;white-space:normal;word-break:break-word;font-size:8.5px}
@@ -172,7 +160,6 @@ tfoot td{font-weight:700;background:var(--stripe)}
 .act-menu-btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:3px 7px;font:700 11px/1 "Vazirmatn",Tahoma,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .act-menu-btn:active{transform:scale(.95)}
 .row-opt-btn{width:100%;border:0;border-radius:9px;padding:10px 12px;font:700 11px/1.3 "Vazirmatn",Tahoma,sans-serif;cursor:pointer;text-align:center}
-.row-opt-btn.edit{background:linear-gradient(135deg,#1d3b75,#2d5bb5);color:#fff}
 .row-opt-btn.send{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff}
 .row-opt-btn.del{background:var(--lossbg);color:var(--loss);border:1px solid var(--loss)}
 
@@ -188,10 +175,7 @@ tfoot td{font-weight:700;background:var(--stripe)}
 .et select.t{width:100%;border:0;background:transparent;color:inherit;font:inherit;font-size:8px;text-align:center;padding:2px 0}
 .all-box{margin-top:8px}
 
-.snd-preview-wrap{position:relative}
-.snd-copy-btn{position:absolute;top:6px;left:6px;width:24px;height:24px;border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:2;opacity:.85}
-.snd-copy-btn:active{transform:scale(.94)}
-.snd-preview-box{background:var(--fld);border:1.5px solid var(--bd);border-radius:10px;padding:9px 9px 9px 36px;font-size:10px;line-height:1.65;white-space:pre-line;color:var(--tx)}
+.snd-preview-box{background:var(--fld);border:1.5px solid var(--bd);border-radius:10px;padding:9px;font-size:10px;line-height:1.65;white-space:pre-line;color:var(--tx)}
 .snd-check-row{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;cursor:pointer;background:var(--stripe);border:1px solid var(--bd);border-radius:8px;padding:7px 9px}
 .snd-check-row input{width:15px;height:15px;accent-color:var(--blue);cursor:pointer}
 .snd-send-amber{width:100%;border:0;border-radius:10px;padding:10px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font:700 11.5px/1.3 "Vazirmatn",Tahoma,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(22,163,74,.3)}
@@ -268,9 +252,8 @@ tfoot td{font-weight:700;background:var(--stripe)}
 .cr-contact-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 8px;border-radius:7px;background:var(--stripe);cursor:pointer;font-size:10.5px;font-weight:700}
 .cr-contact-tel{direction:ltr;color:var(--blue)}
 .cr-set-box{border:1px solid var(--bd);border-radius:9px;padding:8px;background:var(--stripe);display:flex;flex-direction:column;gap:6px}
-.cr-set-box h3{margin:0;font-size:10.5px;color:var(--blue);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cr-set-box h3{margin:0;font-size:10.5px;color:var(--blue)}
 .cr-set-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
-.cr-set-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .cr-set-inp{width:100%;padding:5px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--fld);color:var(--tx);font:700 10px/1.3 "Vazirmatn",Tahoma,sans-serif}
 .cr-mini-lbl{font-size:9px;color:var(--mut);font-weight:700;display:block;margin-bottom:2px}
 
@@ -291,6 +274,28 @@ tfoot td{font-weight:700;background:var(--stripe)}
 #bioLock{position:fixed;inset:0;z-index:10050;background:linear-gradient(145deg,#10234b,#244d91);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Vazirmatn",Tahoma,sans-serif}
 #bioLock[hidden]{display:none!important}
 
+header{gap:6px}
+.hdr-actions{flex:none}
+.hdr-ico{font-size:15px;padding:5px 10px;line-height:1}
+.hdr-title{flex:1;align-items:center;text-align:center;min-width:0}
+.hdr-title strong{font-size:11px;line-height:1.4}
+.hdr-left{display:flex;flex-direction:column;align-items:flex-end;text-align:left;gap:1px;flex:none}
+.all-scroll{max-height:236px;overflow-y:auto}
+.all-scroll thead th{position:sticky;top:0;z-index:2;background:var(--th);color:#fff}
+.cust-search{position:relative;margin-bottom:8px}
+.cust-search-inp{width:100%;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--fld);color:var(--tx);font:600 10.5px "Vazirmatn",Tahoma,sans-serif}
+.cust-search-res{position:absolute;right:0;left:0;top:100%;z-index:30;max-height:210px;overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:9px;box-shadow:0 8px 20px rgba(0,0,0,.25);margin-top:3px}
+.cust-search-item{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--bd);font-size:10.5px;cursor:pointer;color:var(--tx)}
+.snd-preview-wrap{position:relative}
+.snd-preview-wrap .snd-preview-box{padding-left:32px}
+.snd-copy-ico{position:absolute;top:5px;left:5px;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.8;padding:0}
+.snd-copy-ico:active{background:var(--tint-blue)}
+.cr-net-pill.custom{background:#ede9fe;color:#6d28d9;border:1px solid #a78bfa}
+:root[data-theme="dark"] .cr-net-pill.custom{background:#2e1f5e;color:#c4b5fd;border-color:#7c3aed}
+#authRecover{position:fixed;inset:0;z-index:10002;background:linear-gradient(145deg,#10234b,#244d91);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Vazirmatn",Tahoma,sans-serif}
+#authRecover[hidden]{display:none!important}
+.auth-link{background:none!important;color:#21498d!important;font-weight:600!important;font-size:12px!important;text-decoration:underline;margin-top:4px!important}
+
 .rep-acc-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--tint-blue);color:var(--blue);font:700 11px "Vazirmatn",Tahoma,sans-serif;cursor:pointer}
 .rep-acc-head .chev{font-size:13px;transition:transform .2s}
 .rep-acc-head.open .chev{transform:rotate(180deg)}
@@ -300,9 +305,8 @@ tfoot td{font-weight:700;background:var(--stripe)}
 .set-view{display:none;flex-direction:column;gap:9px}
 .set-radio{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--stripe);font-size:11.5px;font-weight:700;cursor:pointer}
 .set-radio input{width:18px;height:18px}
-.cd-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
-.cd-name{flex:1;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--tint-blue);color:var(--blue);font-weight:700;font-size:11px;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
-.cd-edit-nm{border:1px solid var(--bd);background:var(--card);color:var(--blue);border-radius:6px;padding:2px 6px;font:700 10px "Vazirmatn",Tahoma,sans-serif;cursor:pointer}
+.cd-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cd-name{flex:1;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--tint-blue);color:var(--blue);font-weight:700;font-size:11px;text-align:center}
 .cd-sel{padding:7px 8px;border:1px solid var(--bd);border-radius:9px;background:var(--fld);color:var(--tx);font:700 10.5px "Vazirmatn",Tahoma,sans-serif}
 .cd-table-wrap{max-height:42vh;overflow-y:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .cd-table{width:100%;border-collapse:collapse;font-size:10px}
@@ -347,21 +351,43 @@ tfoot td{font-weight:700;background:var(--stripe)}
   </div>
   <button id="authSignIn" class="auth-action" type="button" onclick="authSignIn()">ورود به حساب</button>
   <button id="authSignUp" class="auth-action auth-secondary" type="button" onclick="authSignUp()">ساخت حساب جدید</button>
+  <button type="button" class="auth-action auth-secondary auth-link" onclick="recOpen()">رمز عبور را فراموش کرده‌ام</button>
   <div id="authStatus" class="auth-status">اتصال امن به فضای ابری</div>
  </div>
 </div>
 
 
+<div id="authRecover" hidden>
+ <div class="auth-card">
+  <h2>بازیابی رمز عبور</h2>
+  <div id="recStep1">
+   <div class="auth-help">ایمیل ثبت‌شده‌ات را بنویس؛ یک کد بازیابی به همان ایمیل ارسال می‌شود.</div>
+   <input id="recEmail" class="auth-field" type="email" autocomplete="email" placeholder="Email address">
+   <button type="button" class="auth-action" onclick="recSendCode()">ارسال کد بازیابی</button>
+  </div>
+  <div id="recStep2" style="display:none">
+   <div class="auth-help">کد را از ایمیلت وارد کن و رمز جدید بنویس.</div>
+   <input id="recCode" class="auth-field" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="کد بازیابی" style="text-align:center;letter-spacing:4px">
+   <div class="auth-pw"><input id="recPw" class="auth-field" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۶ حرف)"><button type="button" class="auth-eye" onclick="togglePw('recPw',this)">👁</button></div>
+   <div class="auth-pw"><input id="recPw2" class="auth-field" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button type="button" class="auth-eye" onclick="togglePw('recPw2',this)">👁</button></div>
+   <button type="button" class="auth-action" onclick="recConfirm()">تغییر رمز</button>
+   <button type="button" class="auth-action auth-secondary" onclick="recSendCode()">ارسال دوباره کد</button>
+  </div>
+  <button type="button" class="auth-action auth-secondary" onclick="recClose()">بازگشت به ورود</button>
+  <div id="recStatus" class="auth-status"></div>
+ </div>
+</div>
+
 <div class="top-shell">
   <header>
-    <div class="hdr-right">
-      <div class="hdr-actions">
-        <button type="button" class="hdr-btn" onclick="crOpenSettings()" title="تنظیمات">⚙️</button>
-        <button type="button" class="hdr-btn" id="themeToggleBtn" onclick="toggleTheme()" title="تغییر ظاهر روشن/تاریک">🌙</button>
-      </div>
-      <strong>سیستم حسابداری صرافی و کردیت</strong>
+    <div class="hdr-actions">
+      <button type="button" class="hdr-btn hdr-ico" onclick="crOpenSettings()" title="تنظیمات">⚙️</button>
+      <button type="button" class="hdr-btn hdr-ico" id="themeToggleBtn" onclick="toggleTheme()" title="تغییر ظاهر روشن/تاریک">🌙</button>
     </div>
     <div class="hdr-title">
+      <strong>سیستم حسابداری صرافی و کردیت</strong>
+    </div>
+    <div class="hdr-left">
       <span class="hdr-date" id="crAfghanDate"></span>
       <span class="hdr-date" id="syncBadge" style="display:none"></span>
     </div>
@@ -479,8 +505,8 @@ tfoot td{font-weight:700;background:var(--stripe)}
       <div class="card-title">
         <h2>📒 حساب صرافی</h2>
       </div>
-      <div class="cust-search-wrap">
-        <input type="text" id="custSearchInp" class="cust-search-inp" autocomplete="off" placeholder="🔍 جستجوی مشتری (مثلاً احمد)..." oninput="renderCustSearch()" onfocus="renderCustSearch()">
+      <div class="cust-search">
+        <input id="custSearch" type="search" class="cust-search-inp" placeholder="🔍 جستجوی مشتری (مثلاً احمد)" autocomplete="off" oninput="custSearchInput(this.value)" onfocus="custSearchInput(this.value)">
         <div id="custSearchRes" class="cust-search-res" style="display:none"></div>
       </div>
       <div id="msg"></div>
@@ -529,81 +555,35 @@ tfoot td{font-weight:700;background:var(--stripe)}
 <div class="cr-modal" id="rowActionModal" onclick="if(event.target===this) closeRowActionModal()">
   <div class="cr-sheet">
     <div class="cr-modal-title">
-      <span id="rowActionTitle">انتخاب عملیات</span>
+      <span id="rowActionTitle">ویرایش، ارسال یا حذف؟</span>
       <button type="button" class="close-btn" onclick="closeRowActionModal()">✕</button>
     </div>
     <div id="rowActionInfo" style="font-size:10px;color:var(--mut)"></div>
-    <button type="button" class="row-opt-btn edit" onclick="chooseRowActionEdit()">✏️ ویرایش</button>
+    <button type="button" class="row-opt-btn" style="background:var(--tint-blue);color:var(--blue);border:1px solid var(--blue)" onclick="chooseRowActionEdit()">✏️ ویرایش</button>
     <button type="button" class="row-opt-btn send" onclick="chooseRowActionSend()">📤 ارسال</button>
     <button type="button" class="row-opt-btn del" onclick="chooseRowActionDelete()">🗑 حذف بشه</button>
   </div>
 </div>
 
-<div class="cr-modal" id="editTxModal" onclick="if(event.target===this) closeEditTxModal()">
+<div class="cr-modal" id="editTxModal" onclick="if(event.target===this) closeEditTx()">
   <div class="cr-sheet">
     <div class="cr-modal-title">
-      <span>✏️ ویرایش تراکنش</span>
-      <button type="button" class="close-btn" onclick="closeEditTxModal()">✕</button>
+      <span>✏️ ویرایش مشتری و تراکنش</span>
+      <button type="button" class="close-btn" onclick="closeEditTx()">✕</button>
     </div>
-    <div>
-      <span class="cr-mini-lbl">نام مشتری</span>
-      <input type="text" id="editTxName" class="cr-set-inp">
-    </div>
-    <div class="cr-set-grid-2">
-      <div>
-        <span class="cr-mini-lbl">مبلغ برد</span>
-        <input type="text" id="editTxB" inputmode="decimal" class="cr-set-inp" style="direction:ltr;text-align:center" oninput="this.value=groupedAmount(this.value)">
-      </div>
-      <div>
-        <span class="cr-mini-lbl">مبلغ رسید</span>
-        <input type="text" id="editTxR" inputmode="decimal" class="cr-set-inp" style="direction:ltr;text-align:center" oninput="this.value=groupedAmount(this.value)">
-      </div>
-    </div>
-    <div class="cr-set-grid-2">
-      <div>
-        <span class="cr-mini-lbl">تاریخ تراکنش (مثلاً 1405/09/20)</span>
-        <input type="text" id="editTxDate" class="cr-set-inp" style="direction:ltr;text-align:center">
-      </div>
-      <div>
-        <span class="cr-mini-lbl">ساعت تراکنش (مثلاً 14:30)</span>
-        <input type="text" id="editTxTime" class="cr-set-inp" style="direction:ltr;text-align:center" placeholder="HH:MM">
-      </div>
-    </div>
-    <div class="cr-set-grid-2">
-      <div>
-        <span class="cr-mini-lbl">نوع ارز</span>
-        <select id="editTxCur" class="cr-set-inp">
-          <option value="afn">افغانی</option>
-          <option value="tmn">تومن</option>
-          <option value="tmnBank">تومن بانکی</option>
-          <option value="kal">کالدار</option>
-        </select>
-      </div>
-      <div>
-        <span class="cr-mini-lbl">توضیحات</span>
-        <input type="text" id="editTxDesc" class="cr-set-inp">
-      </div>
+    <div><span class="cr-mini-lbl">نام مشتری</span><input type="text" id="edName" class="cr-set-inp"></div>
+    <div style="font-size:9px;color:var(--mut);margin-top:-4px">تغییر نام، نام همه‌ی تراکنش‌های همین مشتری را عوض می‌کند.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <div><span class="cr-mini-lbl">برد مشتری</span><input type="text" id="edB" class="cr-set-inp" inputmode="decimal" oninput="this.value=groupedAmount(this.value)"></div>
+      <div><span class="cr-mini-lbl">رسید مشتری</span><input type="text" id="edR" class="cr-set-inp" inputmode="decimal" oninput="this.value=groupedAmount(this.value)"></div>
+      <div><span class="cr-mini-lbl">تاریخ (مثل 1405/09/20)</span><input type="text" id="edDate" class="cr-set-inp" style="direction:ltr;text-align:center" inputmode="numeric"></div>
+      <div><span class="cr-mini-lbl">ساعت</span><input type="time" id="edTime" class="cr-set-inp" style="direction:ltr;text-align:center"></div>
+      <div style="grid-column:1/-1"><span class="cr-mini-lbl">نوع ارز</span><select id="edCur" class="cr-set-inp"></select></div>
+      <div style="grid-column:1/-1"><span class="cr-mini-lbl">توضیحات</span><input type="text" id="edDesc" class="cr-set-inp"></div>
     </div>
     <div class="btn-row">
-      <button type="button" class="go sec" onclick="closeEditTxModal()">انصراف</button>
-      <button type="button" class="go" style="background:#15803d" onclick="saveEditTx()">💾 ذخیره تغییرات</button>
-    </div>
-  </div>
-</div>
-
-<div class="cr-modal" id="editCustNameModal" onclick="if(event.target===this) closeEditCustNameModal()">
-  <div class="cr-sheet">
-    <div class="cr-modal-title">
-      <span>✏️ ویرایش نام مشتری</span>
-      <button type="button" class="close-btn" onclick="closeEditCustNameModal()">✕</button>
-    </div>
-    <div>
-      <span class="cr-mini-lbl">نام جدید مشتری</span>
-      <input type="text" id="editCustNameInp" class="cr-set-inp" placeholder="نام مشتری...">
-    </div>
-    <div class="btn-row">
-      <button type="button" class="go sec" onclick="closeEditCustNameModal()">انصراف</button>
-      <button type="button" class="go" style="background:#15803d" onclick="saveEditCustName()">💾 ذخیره نام</button>
+      <button type="button" class="go sec" onclick="closeEditTx()">انصراف</button>
+      <button type="button" class="go" style="background:#15803d" onclick="saveEditTx()">💾 ذخیره ویرایش</button>
     </div>
   </div>
 </div>
@@ -615,20 +595,18 @@ tfoot td{font-weight:700;background:var(--stripe)}
       <button type="button" class="close-btn" onclick="closeSendTxModal()">✕</button>
     </div>
     <div>
-      <span class="cr-mini-lbl">شماره مشتری</span>
+      <span class="cr-mini-lbl">شماره مشتری (واتساپ)</span>
       <input type="tel" id="sendTxPhone" class="cr-set-inp" style="direction:ltr;text-align:left" placeholder="07xxxxxxxx" oninput="refreshSendTxPreview()">
     </div>
     <div class="snd-preview-wrap">
-      <button type="button" class="snd-copy-btn" onclick="copySendTxMessage()" title="کپی متن رسید" aria-label="کپی متن رسید">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-      </button>
+      <button type="button" class="snd-copy-ico" onclick="sendTxCopy()" title="کپی متن رسید" aria-label="کپی متن رسید"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
       <div class="snd-preview-box" id="sendTxPreview"></div>
     </div>
     <label class="snd-check-row">
       <input type="checkbox" id="sendTxIncludeTotal" checked onchange="refreshSendTxPreview()">
       <span>ضمیمه کردن جمع کل حساب مشتری</span>
     </label>
-    <button type="button" class="snd-send-amber" onclick="sendTxViaShare()">📤 ارسال</button>
+    <button type="button" class="snd-send-amber" onclick="sendTxShare()">ارسال</button>
   </div>
 </div>
 
@@ -695,7 +673,7 @@ tfoot td{font-weight:700;background:var(--stripe)}
       <button type="button" class="set-item" onclick="setOpenView('bio')"><span>🔒 قفل اثر انگشت</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" onclick="setOpenView('sim')"><span>📞 سیم‌کارت اجرای کد</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" onclick="setOpenView('backup')"><span>💾 پشتیبان‌گیری و بازیابی</span><span class="chev">‹</span></button>
-      <button type="button" class="set-item" id="authLogoutBtn" onclick="authSignOut()" style="display:none;color:var(--loss);border-color:var(--loss)"><span>🚪 خروج از حساب</span><span class="chev">‹</span></button>
+      <button type="button" class="set-item" style="color:var(--loss);border-color:var(--loss)" onclick="crCloseSettings();authSignOut()"><span>🚪 خروج از حساب</span><span class="chev">‹</span></button>
     </div>
     <div class="set-view" id="setView-credit">
     <div class="cr-set-box">
@@ -738,8 +716,11 @@ tfoot td{font-weight:700;background:var(--stripe)}
         </div>
       </div>
     </div>
-    <div id="crCustomFormulasBox" style="display:flex;flex-direction:column;gap:6px"></div>
-    <button type="button" class="go sec" onclick="crAddCustomFormula()">➕ افزودن فرمول جدید</button>
+    <div class="cr-set-box">
+      <h3>➕ فرمول‌های اضافی (شبکه یا محدوده کد جدید)</h3>
+      <div id="crCustomList"></div>
+      <button type="button" class="go sec" onclick="crCustomAdd()">➕ افزودن فرمول جدید</button>
+    </div>
     <div class="btn-row">
       <button type="button" class="go sec" onclick="crResetSettings()">بازگردانی پیش‌فرض</button>
       <button type="button" class="go" style="background:#15803d" onclick="crSaveSettings()">💾 ذخیره تنظیمات</button>
@@ -818,7 +799,7 @@ V='afn',Q='',pend='',pendIdx=null,M='',capNote='',F={n:'',b:'',r:'',cur:'afn',d:
 showAll=false,selectedCustId=null,dropOpen=false,allFilterMode='all',custDetailFilterMode='recent';
 var CUR={tmn:'تومن',tmnBank:'تومن بانکی',afn:'افغانی',kal:'کالدار'};
 var ALL_CURS=['tmn','tmnBank','afn','kal'];
-var crPaymentType='قرض',crHistoryOpen=false,crDropOpen=false,toastTimer=null,activeSendTxIdx=null,activeSendCrId=null,activeMenuRowIdx=null,activeEditTxIdx=null,activeEditCustId=null;
+var crPaymentType='قرض',crHistoryOpen=false,crDropOpen=false,toastTimer=null,activeSendTxIdx=null,activeSendCrId=null,activeMenuRowIdx=null;
 
 try{
   var raw=localStorage.getItem('sarrafi2');
@@ -858,15 +839,17 @@ if(!S.ent){
 }
 delete S.tx;
 
+// Supabase authentication and per-user cloud storage
 var SUPABASE_URL='https://ihttwdcystdzqiirhiab.supabase.co';
 var SUPABASE_PUBLISHABLE_KEY='sb_publishable_BEHtYY1ESq5A9XvNewlZgQ_WDSVytF_';
-var CLOUD_TABLE='user_data';
+var CLOUD_TABLE='user_data'; // اگر نام جدول شما فرق دارد فقط همین را عوض کنید
 var cloudClient=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudAgain=false;
 var cloudUserId=null,cloudStamp=null,cloudPulling=false,authBusy=false,cloudLastError='',cloudChannel=null;
 var legacySarafiData=null;
 function emptySarafiData(){return {cust:[],ent:[],rep:[],nid:1,cashAfn:'',cashKal:'',cashTmn:'',cashTmnBank:'',cashCr:'',rt:'',rtBank:'',rk:'',cr:[],crContacts:[],crSettings:crDefaultSettings(),showCapDetails:false};}
 try{var legacyRaw=localStorage.getItem('sarrafi2');if(legacyRaw)legacySarafiData=JSON.parse(legacyRaw);}catch(e){}
 
+// تکمیل فیلدهای ناقص داده‌ای که از ابر یا حافظه می‌آید (مثل ابتدای برنامه)
 function authNormalize(d){
  if(!d||typeof d!=='object')return emptySarafiData();
  if(!d.ent){d.ent=[];(d.tx||[]).forEach(function(x){d.ent.push({c:x.c,b:x.t==='b'?x.a:0,r:x.t==='r'?x.a:0,cur:x.cur,d:x.d,date:x.date});});}
@@ -894,6 +877,8 @@ function authErrText(m){
  if(/already registered|already been registered/i.test(m))return 'این ایمیل قبلاً ثبت شده؛ از «ورود به حساب» استفاده کنید.';
  if(/rate limit|too many/i.test(m))return 'تعداد درخواست زیاد است؛ چند دقیقه بعد دوباره تلاش کنید.';
  if(/Failed to fetch|NetworkError|Load failed|network/i.test(m))return 'اتصال اینترنت برقرار نیست.';
+ if(/Token has expired|otp_expired|invalid/i.test(m)&&/token|otp|expired/i.test(m))return 'کد اشتباه است یا منقضی شده؛ دوباره کد بگیر.';
+ if(/security purposes|after \d+ seconds/i.test(m))return 'برای امنیت، چند ثانیه صبر کن و دوباره امتحان کن.';
  if(/different from the old/i.test(m))return 'رمز جدید باید با رمز قبلی فرق داشته باشد.';
  if(/Password should be|weak/i.test(m))return 'رمز عبور ضعیف است (حداقل ۶ حرف).';
  return m;
@@ -902,6 +887,7 @@ function cloudDirtyKey(uid){return 'sarrafi2_dirty_'+uid;}
 function cloudIsDirty(uid){try{return !!uid&&localStorage.getItem(cloudDirtyKey(uid))==='1';}catch(e){return false;}}
 function cloudSetDirty(v){try{if(!cloudUserId)return;if(v)localStorage.setItem(cloudDirtyKey(cloudUserId),'1');else localStorage.removeItem(cloudDirtyKey(cloudUserId));}catch(e){}}
 
+// پنجره‌ی تأیید داخل خود برنامه (confirm مرورگر در اپ اندروید کار نمی‌کند)
 function appConfirm(msg){
  return new Promise(function(resolve){
   var ov=document.createElement('div');
@@ -921,6 +907,7 @@ function appConfirm(msg){
   box.appendChild(t);box.appendChild(row);ov.appendChild(box);document.body.appendChild(ov);
  });
 }
+// دریافت لحظه‌ای تغییرات (Realtime) از ابر
 function cloudUnsubscribe(){try{if(cloudChannel&&cloudClient)cloudClient.removeChannel(cloudChannel);}catch(e){}cloudChannel=null;}
 function cloudSubscribe(){
  cloudUnsubscribe();
@@ -931,6 +918,7 @@ function cloudSubscribe(){
    .subscribe();
  }catch(e){}
 }
+// بررسی سبک: فقط زمان آخرین تغییر را می‌پرسد و اگر عوض شده بود اطلاعات را می‌گیرد
 async function cloudPoll(){
  if(!cloudReady||!cloudClient||!cloudUserId||cloudBusy||cloudPulling||cloudTimer||cloudIsDirty(cloudUserId))return;
  try{
@@ -946,12 +934,14 @@ function syncBadge(state){
  var m=map[state];el.textContent=m[0];el.style.color=m[1];el.style.display='block';
 }
 
+// ===== نمایش/پنهان‌کردن رمز =====
 function togglePw(id,btn){
  var el=document.getElementById(id);if(!el)return;
  var show=el.type==='password';
  el.type=show?'text':'password';
  if(btn){btn.textContent=show?'🙈':'👁';}
 }
+// ===== تغییر رمز ورود =====
 var cloudUserEmail='';
 async function authChangePassword(){
  if(!cloudClient||!cloudUserId){crShowAlert('ابتدا وارد حساب شوید.','تغییر رمز');return;}
@@ -972,6 +962,7 @@ async function authChangePassword(){
  }
  finally{if(btn)btn.disabled=false;}
 }
+// ===== قفل اثر انگشت (فقط داخل برنامه اندروید) =====
 var BIO_KEY='sarafi_bio_lock',bioCallback=null,bioBusy=false,bioHiddenAt=0;
 function bioAvail(){return !!(window.AndroidBridge&&typeof window.AndroidBridge.bioStatus==='function');}
 function bioEnabled(){try{return localStorage.getItem(BIO_KEY)==='1';}catch(e){return false;}}
@@ -1037,6 +1028,7 @@ function bioInit(){
   }
  });
 }
+// ===== انتخاب از چند گزینه (پنجره داخل برنامه) =====
 function appChoose(msg,options){
  return new Promise(function(resolve){
   var ov=document.createElement('div');
@@ -1057,6 +1049,7 @@ function appChoose(msg,options){
  });
 }
 
+// ===== صفحه تنظیمات به‌صورت لیست =====
 var SET_TITLES={credit:'💳 فرمول‌های کردیت',account:'🔐 حساب کاربری و رمز',bio:'🔒 قفل اثر انگشت',sim:'📞 سیم‌کارت اجرای کد',backup:'💾 پشتیبان‌گیری'};
 var setViewNow='menu';
 function setShowMenu(){
@@ -1079,6 +1072,7 @@ function setBack(){
  setShowMenu();
 }
 
+// ===== انتخاب سیم‌کارت برای اجرای کد دستوری =====
 function simAvail(){return !!(window.AndroidBridge&&typeof window.AndroidBridge.dialSim==='function');}
 function simPref(){
  var v='';try{v=localStorage.getItem('sarafi_sim')||'';}catch(e){}
@@ -1099,6 +1093,7 @@ function simDial(raw,sim){
  try{window.AndroidBridge.dialSim(raw,sim);}catch(e){crKeypadDial(raw);}
 }
 
+// ===== پشتیبان‌گیری و بازیابی =====
 function backupFileName(){
  var d=new Date();function p(n){return (n<10?'0':'')+n;}
  return 'sarafi-backup-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';
@@ -1151,6 +1146,7 @@ async function backupApply(text){
  crShowAlert('اطلاعات با موفقیت بازیابی شد ✔','بازیابی');
 }
 
+// ===== گزارش کل: بخش‌های بسته با فلش و اثر انگشت =====
 var repOpen={sum:false,cap:false};
 function repCloseAll(){
  if(repOpen.sum||repOpen.cap){repOpen.sum=false;repOpen.cap=false;try{renderRep();}catch(e){}}
@@ -1173,10 +1169,313 @@ function toggleRepSection(k){
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden)repCloseAll();});
 
+// ===== جست‌وجوی مشتری =====
+function custSearchInput(q){
+  var box=document.getElementById('custSearchRes');
+  if(!box)return;
+  var nq=crNormalizeSearchText(q||'');
+  if(!nq){box.style.display='none';box.innerHTML='';return;}
+  var res=S.cust.filter(function(c){return crNormalizeSearchText(c.n).indexOf(nq)>-1;});
+  res.sort(function(a,b){
+    var as=crNormalizeSearchText(a.n).indexOf(nq)===0?0:1;
+    var bs=crNormalizeSearchText(b.n).indexOf(nq)===0?0:1;
+    return as-bs;
+  });
+  res=res.slice(0,15);
+  if(!res.length){
+    box.innerHTML='<div class="cust-search-item" style="color:var(--mut)">مشتری پیدا نشد</div>';
+    box.style.display='block';
+    return;
+  }
+  box.innerHTML=res.map(function(c){
+    var n=S.ent.filter(function(e){return e.c===c.id;}).length;
+    return '<div class="cust-search-item" onclick="custSearchPick('+c.id+')"><span>'+esc(c.n)+'</span><span style="color:var(--mut)">'+n+' تراکنش</span></div>';
+  }).join('');
+  box.style.display='block';
+}
+function custSearchPick(id){
+  var c=S.cust.filter(function(x){return x.id===id;})[0];
+  if(!c)return;
+  var inp=document.getElementById('custSearch');
+  if(inp)inp.value=c.n;
+  var box=document.getElementById('custSearchRes');
+  if(box)box.style.display='none';
+  custPeriod='all';
+  openCustDetail(id);
+  var w=document.getElementById('cust-detail-wrap');
+  if(w&&w.scrollIntoView)w.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest||!e.target.closest('.cust-search')){
+    var b=document.getElementById('custSearchRes');
+    if(b)b.style.display='none';
+  }
+});
+
+// ===== ویرایش مشتری و تراکنش =====
+var editTxIdx=null;
+function chooseRowActionEdit(){
+  var idx=activeMenuRowIdx;
+  closeRowActionModal();
+  if(idx!=null)openEditTx(idx);
+}
+function openEditTx(idx){
+  var x=S.ent[idx];
+  if(!x)return;
+  editTxIdx=idx;
+  document.getElementById('edName').value=cname(x.c);
+  document.getElementById('edB').value=num(x.b)?groupedAmount(x.b):'';
+  document.getElementById('edR').value=num(x.r)?groupedAmount(x.r):'';
+  var cs=document.getElementById('edCur');
+  cs.innerHTML=ALL_CURS.map(function(c){return '<option value="'+c+'"'+(x.cur===c?' selected':'')+'>'+CUR[c]+'</option>';}).join('');
+  var j=cdParseJ(x.date);
+  document.getElementById('edDate').value=j?(j.y+'/'+cdPad(j.m)+'/'+cdPad(j.d)):String(x.date||'');
+  var tm='';
+  if(x.ts){var t=new Date(x.ts);tm=cdPad(t.getHours())+':'+cdPad(t.getMinutes());}
+  document.getElementById('edTime').value=tm;
+  document.getElementById('edDesc').value=x.d||'';
+  document.getElementById('editTxModal').classList.add('open');
+}
+function closeEditTx(){
+  editTxIdx=null;
+  document.getElementById('editTxModal').classList.remove('open');
+}
+function renameCustomerEverywhere(custId,newName){
+  var c=S.cust.filter(function(x){return x.id===custId;})[0];
+  if(!c)return;
+  var old=c.n;
+  c.n=newName;
+  (S.cr||[]).forEach(function(r){if(r.name===old)r.name=newName;});
+  (S.crContacts||[]).forEach(function(ct){if(ct.name===old)ct.name=newName;});
+}
+function saveEditTx(){
+  var x=S.ent[editTxIdx];
+  if(!x){closeEditTx();return;}
+  var name=(document.getElementById('edName').value||'').trim();
+  var b=num(cleanAmount(document.getElementById('edB').value));
+  var r=num(cleanAmount(document.getElementById('edR').value));
+  var cur=document.getElementById('edCur').value||x.cur;
+  var dateRaw=crNormalizeAsciiDigits(document.getElementById('edDate').value||'').trim();
+  var timeRaw=(document.getElementById('edTime').value||'').trim();
+  var desc=document.getElementById('edDesc').value||'';
+  if(!name){crShowAlert('نام مشتری را بنویس.','ویرایش');return;}
+  var nn=crNormalizeSearchText(name);
+  var dup=S.cust.some(function(c){return c.id!==x.c&&crNormalizeSearchText(c.n)===nn;});
+  if(dup){crShowAlert('این اسم قبلاً برای مشتری دیگری وجود دارد. اسم دیگری انتخاب کن.','نام تکراری');return;}
+  if(!b&&!r){crShowAlert('مبلغ برد یا رسید را بنویس.','ویرایش');return;}
+  if(b<0||r<0){crShowAlert('مبلغ نمی‌تواند منفی باشد.','ویرایش');return;}
+  var m=dateRaw.match(/^(\d{4})\D(\d{1,2})\D(\d{1,2})$/);
+  if(!m){crShowAlert('تاریخ را مثل 1405/09/20 بنویس.','ویرایش');return;}
+  var jy=+m[1],jm=+m[2],jd=+m[3];
+  if(jm<1||jm>12||jd<1||jd>(jm<=6?31:30)){crShowAlert('تاریخ درست نیست.','ویرایش');return;}
+  var hh=null,mi=null;
+  if(timeRaw){
+    var tm=timeRaw.match(/^(\d{1,2}):(\d{2})$/);
+    if(!tm||+tm[1]>23||+tm[2]>59){crShowAlert('ساعت را مثل 14:30 بنویس.','ویرایش');return;}
+    hh=+tm[1];mi=+tm[2];
+  }
+  if(name!==cname(x.c))renameCustomerEverywhere(x.c,name);
+  x.b=b;x.r=r;x.cur=cur;x.d=desc;
+  x.date=jy+'/'+jm+'/'+jd;
+  if(hh!==null){
+    var g=cdJ2G(jy,jm,jd);
+    x.ts=new Date(g[0],g[1]-1,g[2],hh,mi,0).getTime();
+  }else{
+    delete x.ts;
+  }
+  save();
+  closeEditTx();
+  render();
+  showToast('ویرایش ذخیره شد ✔');
+}
+
+// ===== ارسال رسید (اشتراک‌گذاری) و کپی متن =====
+function copyTextSmart(text){
+  if(window.AndroidBridge&&typeof window.AndroidBridge.copyText==='function'){
+    try{if(window.AndroidBridge.copyText(text))return true;}catch(e){}
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text);return true;}
+  }catch(e){}
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    return true;
+  }catch(e){}
+  return false;
+}
+function sendTxShare(){
+  var msg=buildSendTxMessage();
+  if(!msg)return;
+  if(window.AndroidBridge&&typeof window.AndroidBridge.shareText==='function'){
+    try{window.AndroidBridge.shareText(msg);return;}catch(e){}
+  }
+  if(navigator.share){navigator.share({text:msg}).catch(function(){});return;}
+  sendTxViaWhatsapp();
+}
+function sendTxCopy(){
+  var msg=buildSendTxMessage();
+  if(!msg)return;
+  copyTextSmart(msg);
+  closeSendTxModal();
+  showToast('متن رسید کپی شد');
+}
+
+// ===== فرمول‌های اضافی کردیت =====
+var crCustomDraft=[];
+var CR_SERVICES=['حساب پی','ام حواله','اتوماپی','پولم'];
+function crCustomParseRanges(str){
+  var toks=String(crNormalizeAsciiDigits(str||'')).split(/[\s,،;]+/).filter(Boolean);
+  if(!toks.length)return null;
+  var out=[];
+  for(var i=0;i<toks.length;i++){
+    var m=toks[i].match(/^(\d{2,3})(?:-(\d{2,3}))?$/);
+    if(!m)return null;
+    var a=m[1],b=m[2]||m[1];
+    if(a.length!==b.length||+a>+b)return null;
+    out.push([a,b]);
+  }
+  return out;
+}
+function crCustomMatches(cf,digits){
+  var rs=crCustomParseRanges(cf.ranges);
+  if(!rs)return false;
+  for(var i=0;i<rs.length;i++){
+    var len=rs[i][0].length;
+    var p=parseInt(digits.slice(0,len),10);
+    if(!isNaN(p)&&p>=+rs[i][0]&&p<=+rs[i][1])return true;
+  }
+  return false;
+}
+function crCustomRead(){
+  var out=[];
+  for(var i=0;i<crCustomDraft.length;i++){
+    var g=function(id){var el=document.getElementById(id+i);return el?el.value:'';};
+    out.push({
+      id:crCustomDraft[i].id,
+      name:g('crCuName'),
+      ranges:g('crCuRange'),
+      prefix:g('crCuPrefix'),
+      percent:g('crCuPct'),
+      service:g('crCuSrv')||'ام حواله'
+    });
+  }
+  crCustomDraft=out;
+}
+function crCustomRender(){
+  var box=document.getElementById('crCustomList');
+  if(!box)return;
+  if(!crCustomDraft.length){
+    box.innerHTML='<div style="font-size:9.5px;color:var(--mut)">هنوز فرمول اضافی ثبت نشده.</div>';
+    return;
+  }
+  box.innerHTML=crCustomDraft.map(function(cf,i){
+    var opts=CR_SERVICES.map(function(s2){return '<option value="'+s2+'"'+(cf.service===s2?' selected':'')+'>'+s2+'</option>';}).join('');
+    return '<div class="cr-set-box">'+
+      '<h3 style="display:flex;align-items:center;justify-content:space-between"><span>فرمول اضافی '+(i+1)+'</span>'+
+      '<button type="button" class="cr-act-btn del" onclick="crCustomDelete('+i+')">🗑 حذف</button></h3>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+
+        '<div><span class="cr-mini-lbl">نام شبکه</span><input type="text" id="crCuName'+i+'" class="cr-set-inp" value="'+esc(cf.name||'')+'" placeholder="مثلاً سلام"></div>'+
+        '<div><span class="cr-mini-lbl">محدوده کد (مثلاً 750-759)</span><input type="text" id="crCuRange'+i+'" class="cr-set-inp" style="direction:ltr" value="'+esc(cf.ranges||'')+'" placeholder="750-759, 712"></div>'+
+        '<div><span class="cr-mini-lbl">پیش‌کد USSD</span><input type="text" id="crCuPrefix'+i+'" class="cr-set-inp" style="direction:ltr" value="'+esc(cf.prefix||'')+'" placeholder="*711*5*2*"></div>'+
+        '<div><span class="cr-mini-lbl">فیصدی (%)</span><input type="number" step="any" id="crCuPct'+i+'" class="cr-set-inp" value="'+esc(cf.percent===undefined?'':cf.percent)+'"></div>'+
+        '<div style="grid-column:1/-1"><span class="cr-mini-lbl">سرویس</span><select id="crCuSrv'+i+'" class="cr-set-inp">'+opts+'</select></div>'+
+      '</div></div>';
+  }).join('');
+}
+function crCustomAdd(){
+  crCustomRead();
+  crCustomDraft.push({id:Date.now()+'-'+Math.floor(Math.random()*1000),name:'',ranges:'',prefix:'',percent:'',service:'ام حواله'});
+  crCustomRender();
+}
+async function crCustomDelete(i){
+  crCustomRead();
+  var cf=crCustomDraft[i];
+  if(!cf)return;
+  if(!(await appConfirm('این فرمول اضافی حذف شود؟\n'+(cf.name||'بدون نام')+'\nبعد از زدن «ذخیره تنظیمات» نهایی می‌شود.')))return;
+  crCustomDraft.splice(i,1);
+  crCustomRender();
+}
+function crCustomCollect(){
+  crCustomRead();
+  var clean=[];
+  for(var i=0;i<crCustomDraft.length;i++){
+    var cf=crCustomDraft[i];
+    var name=(cf.name||'').trim();
+    var ranges=(cf.ranges||'').trim();
+    var prefix=crNormalizeDialChars(cf.prefix||'').replace(/#/g,'');
+    var pctStr=String(cf.percent===undefined||cf.percent===null?'':cf.percent).trim();
+    if(!name&&!ranges&&!prefix&&!pctStr)continue;
+    var label='فرمول اضافی '+(i+1)+(name?' ('+name+')':'');
+    if(!name){crShowAlert(label+': نام شبکه را بنویس.','فرمول کردیت');return null;}
+    if(!crCustomParseRanges(ranges)){crShowAlert(label+': محدوده کد درست نیست. مثال: 750-759 یا 712 (چند محدوده را با ویرگول جدا کن).','فرمول کردیت');return null;}
+    if(prefix.charAt(0)!=='*'||prefix.length<3){crShowAlert(label+': پیش‌کد USSD باید با * شروع شود، مثل *711*5*2*','فرمول کردیت');return null;}
+    if(prefix.charAt(prefix.length-1)!=='*')prefix+='*';
+    var pct=parseFloat(crNormalizeAsciiDigits(pctStr));
+    if(isNaN(pct)||pct<0){crShowAlert(label+': فیصدی را درست بنویس.','فرمول کردیت');return null;}
+    clean.push({id:cf.id||(Date.now()+'-'+i),name:name,ranges:ranges,prefix:prefix,percent:pct,service:cf.service||'ام حواله'});
+  }
+  return clean;
+}
+
+// ===== بازیابی رمز عبور با کد ایمیل =====
+var recEmailVal='';
+function recOpen(){
+  var e=document.getElementById('authEmail');
+  var re=document.getElementById('recEmail');
+  if(re&&e&&!re.value)re.value=e.value||'';
+  document.getElementById('recStep1').style.display='block';
+  document.getElementById('recStep2').style.display='none';
+  document.getElementById('recStatus').textContent='';
+  document.getElementById('authRecover').hidden=false;
+}
+function recClose(){document.getElementById('authRecover').hidden=true;}
+function recStatus(t){var el=document.getElementById('recStatus');if(el)el.textContent=t;}
+async function recSendCode(){
+  if(authBusy)return;
+  if(!cloudClient){recStatus('اتصال ابری آماده نیست. اینترنت را بررسی کنید.');return;}
+  var email=(document.getElementById('recEmail').value||'').trim();
+  if(!email){recStatus('ایمیل را بنویس.');return;}
+  authSetBusy(true);recStatus('در حال ارسال کد...');
+  try{
+    var r=await cloudClient.auth.resetPasswordForEmail(email);
+    if(r.error){recStatus('خطا: '+authErrText(r.error.message));return;}
+    recEmailVal=email;
+    document.getElementById('recStep1').style.display='none';
+    document.getElementById('recStep2').style.display='block';
+    recStatus('کد بازیابی به ایمیل '+email+' ارسال شد. (پوشه Spam را هم نگاه کن.)');
+  }catch(e){recStatus('خطا: '+authErrText(e&&e.message||e));}
+  finally{authSetBusy(false);}
+}
+async function recConfirm(){
+  if(authBusy)return;
+  if(!cloudClient){recStatus('اتصال ابری آماده نیست.');return;}
+  var code=crNormalizeAsciiDigits(document.getElementById('recCode').value||'').replace(/\D/g,'');
+  var p1=document.getElementById('recPw').value||'',p2=document.getElementById('recPw2').value||'';
+  if(!code){recStatus('کد بازیابی را بنویس.');return;}
+  if(p1.length<6){recStatus('رمز جدید باید حداقل ۶ حرف باشد.');return;}
+  if(p1!==p2){recStatus('تکرار رمز با رمز جدید یکی نیست.');return;}
+  authSetBusy(true);recStatus('در حال بررسی کد...');
+  try{
+    var v=await cloudClient.auth.verifyOtp({email:recEmailVal,token:code,type:'recovery'});
+    if(v.error){recStatus('خطا: '+authErrText(v.error.message));return;}
+    var u=await cloudClient.auth.updateUser({password:p1});
+    if(u.error){recStatus('رمز تغییر نکرد: '+authErrText(u.error.message));return;}
+    try{await cloudClient.auth.signOut({scope:'local'});}catch(e){}
+    ['recCode','recPw','recPw2'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+    var ae=document.getElementById('authEmail');if(ae)ae.value=recEmailVal;
+    var ap=document.getElementById('authPassword');if(ap)ap.value='';
+    recClose();
+    authMessage('رمز با موفقیت تغییر کرد ✔\nحالا با رمز جدید وارد شوید.');
+  }catch(e){recStatus('خطا: '+authErrText(e&&e.message||e));}
+  finally{authSetBusy(false);}
+}
+
 function authMessage(t){var el=document.getElementById('authStatus');if(el)el.textContent=t;}
 function authSetBusy(b){authBusy=b;['authSignIn','authSignUp'].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=b;});}
-function authShow(){document.getElementById('authGate').hidden=false;var lb=document.getElementById('authLogoutBtn');if(lb)lb.style.display='none';cloudReady=false;}
-function authHide(user){document.getElementById('authGate').hidden=true;var lb=document.getElementById('authLogoutBtn');if(lb){lb.style.display='flex';lb.title=user.email||'حساب کاربری';}var p=document.getElementById('authPassword');if(p)p.value='';}
+function authShow(){document.getElementById('authGate').hidden=false;cloudReady=false;}
+function authHide(user){document.getElementById('authGate').hidden=true;var p=document.getElementById('authPassword');if(p)p.value='';}
 function authEmailValue(){return (document.getElementById('authEmail').value||'').trim();}
 function authPasswordValue(){return document.getElementById('authPassword').value||'';}
 async function authSignUp(){
@@ -1220,7 +1519,7 @@ async function authLoadUser(user){
   var pushAfter=false;
   if(q.data&&q.data.data){
    cloudStamp=q.data.updated_at||null;
-   if(localData&&cloudIsDirty(user.id)){S=authNormalize(localData);pushAfter=true;}
+   if(localData&&cloudIsDirty(user.id)){S=authNormalize(localData);pushAfter=true;} // تغییرات ارسال‌نشده روی همین دستگاه مقدم است
    else S=authNormalize(q.data.data);
   }else{
    if(localData)S=authNormalize(localData);
@@ -1250,6 +1549,7 @@ async function authLoadUser(user){
   authMessage('خطا در دریافت یا ذخیره ابری: '+authErrText(msg)+'\nجدول '+CLOUD_TABLE+' و دسترسی‌های آن (RLS) را بررسی کنید.');
  }
 }
+// پاک‌کردن اطلاعات از صفحه و حافظه فعال بعد از خروج
 function authCleanup(){
  syncBadge(null);cloudUnsubscribe();clearTimeout(cloudTimer);cloudTimer=null;
  cloudReady=false;cloudUserId=null;cloudStamp=null;
@@ -1259,7 +1559,6 @@ function authCleanup(){
 async function authSignOut(){
  if(!cloudClient)return;
  if(!(await appConfirm('از حساب کاربری خارج می‌شوید؟')))return;
- try{crCloseSettings();}catch(e){}
  var uid=cloudUserId;
  try{if(uid)localStorage.setItem('sarrafi2_user_'+uid,JSON.stringify(S));}catch(e){}
  var ok=await cloudSyncNow();
@@ -1294,6 +1593,7 @@ async function cloudSyncNow(){
  return ok;
 }
 function scheduleCloudSync(){if(!cloudReady)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(function(){cloudTimer=null;cloudSyncNow();},300);}
+// دریافت تغییرات دستگاه‌های دیگر (فقط وقتی تغییر ارسال‌نشده‌ای روی این دستگاه نیست)
 async function cloudPull(){
  if(!cloudReady||!cloudClient||!cloudUserId||cloudBusy||cloudPulling||cloudTimer||cloudIsDirty(cloudUserId))return;
  cloudPulling=true;
@@ -1315,6 +1615,7 @@ async function bootCloudAuth(){
   if(!window.supabase||!window.supabase.createClient)throw new Error('کتابخانه اتصال ابری بارگذاری نشد. اینترنت را بررسی کنید.');
   cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
   ['authEmail','authPassword'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('keydown',function(ev){if(ev.key==='Enter')authSignIn();});});
+  // اگر نشست منقضی شد یا از جای دیگر خارج شد
   cloudClient.auth.onAuthStateChange(function(ev){
    if(ev==='SIGNED_OUT'&&cloudReady){authCleanup();authShow();authMessage('نشست شما پایان یافت. دوباره وارد شوید.');}
   });
@@ -1355,7 +1656,9 @@ function switchTab(name){
   dropOpen=false;crDropOpen=false;
   renderDrop();crRenderDrop();
   if(name==='customers')fit();
-}function applyTheme(theme){
+}
+
+function applyTheme(theme){
   var btn=document.getElementById('themeToggleBtn');
   if(theme==='dark'){
     document.documentElement.setAttribute('data-theme','dark');
@@ -1497,50 +1800,13 @@ function custPeriodTotals(custId){
   return res;
 }
 
-function renderCustSearch(){
-  var inp=document.getElementById('custSearchInp');
-  var box=document.getElementById('custSearchRes');
-  if(!inp||!box)return;
-  var q=crNormalizeSearchText(inp.value||'');
-  if(!q){box.style.display='none';box.innerHTML='';return;}
-  var matches=(S.cust||[]).filter(function(c){
-    return crNormalizeSearchText(c.n).indexOf(q)!==-1;
-  });
-  if(!matches.length){
-    box.innerHTML='<div class="cust-search-empty">مشتری با این نام یافت نشد.</div>';
-    box.style.display='block';
-    return;
-  }
-  box.innerHTML='';
-  matches.forEach(function(c){
-    var row=document.createElement('div');
-    row.className='cust-search-item';
-    var cnt=S.ent.filter(function(x){return x.c===c.id;}).length;
-    row.innerHTML='<span>👤 '+esc(c.n)+'</span><span style="font-size:9px;color:var(--mut)">'+cnt+' تراکنش</span>';
-    row.onmousedown=function(){selectSearchedCust(c.id,c.n);};
-    box.appendChild(row);
-  });
-  box.style.display='block';
-}
-
-function selectSearchedCust(custId,custName){
-  var inp=document.getElementById('custSearchInp');
-  var box=document.getElementById('custSearchRes');
-  if(inp)inp.value=custName||'';
-  if(box)box.style.display='none';
-  custPeriod='all';
-  openCustDetail(custId);
-  var det=document.getElementById('cust-detail-wrap');
-  if(det&&det.scrollIntoView)det.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-
 function openRowActionModal(idx){
   var x=S.ent[idx];
   if(!x)return;
   activeMenuRowIdx=idx;
   var bVal=num(x.b),rVal=num(x.r);
   var amt=rVal>0 && bVal===0 ? rVal : bVal;
-  document.getElementById('rowActionTitle').textContent='انتخاب عملیات';
+  document.getElementById('rowActionTitle').textContent='ویرایش، ارسال یا حذف؟';
   document.getElementById('rowActionInfo').textContent=cname(x.c)+' — '+fmt(amt)+' '+(CUR[x.cur]||x.cur);
   document.getElementById('rowActionModal').classList.add('open');
 }
@@ -1548,12 +1814,6 @@ function openRowActionModal(idx){
 function closeRowActionModal(){
   activeMenuRowIdx=null;
   document.getElementById('rowActionModal').classList.remove('open');
-}
-
-function chooseRowActionEdit(){
-  var idx=activeMenuRowIdx;
-  closeRowActionModal();
-  if(idx!=null)openEditTxModal(idx);
 }
 
 function chooseRowActionSend(){
@@ -1566,124 +1826,6 @@ function chooseRowActionDelete(){
   var idx=activeMenuRowIdx;
   closeRowActionModal();
   if(idx!=null)delEnt(idx);
-}
-
-function openEditTxModal(idx){
-  var x=S.ent[idx];
-  if(!x)return;
-  activeEditTxIdx=idx;
-  document.getElementById('editTxName').value=cname(x.c);
-  document.getElementById('editTxB').value=groupedAmount(x.b);
-  document.getElementById('editTxR').value=groupedAmount(x.r);
-  document.getElementById('editTxDate').value=crNormalizeAsciiDigits(x.date||today());
-  var tm='';
-  if(x.ts){var dt=new Date(x.ts);tm=cdPad(dt.getHours())+':'+cdPad(dt.getMinutes());}
-  else{var nw=new Date();tm=cdPad(nw.getHours())+':'+cdPad(nw.getMinutes());}
-  document.getElementById('editTxTime').value=tm;
-  document.getElementById('editTxCur').value=x.cur||'afn';
-  document.getElementById('editTxDesc').value=x.d||'';
-  document.getElementById('editTxModal').classList.add('open');
-}
-
-function closeEditTxModal(){
-  activeEditTxIdx=null;
-  document.getElementById('editTxModal').classList.remove('open');
-}
-
-function saveEditTx(){
-  if(activeEditTxIdx==null||!S.ent[activeEditTxIdx]){closeEditTxModal();return;}
-  var x=S.ent[activeEditTxIdx];
-  var newName=(document.getElementById('editTxName').value||'').trim();
-  if(!newName){crShowAlert('نام مشتری را وارد کنید.','خطا');return;}
-  var newB=num(cleanAmount(document.getElementById('editTxB').value));
-  var newR=num(cleanAmount(document.getElementById('editTxR').value));
-  if(!newB&&!newR){crShowAlert('مبلغ برد یا رسید را وارد کنید.','خطا');return;}
-  var newDate=crNormalizeAsciiDigits(document.getElementById('editTxDate').value||'').trim()||today();
-  var newTime=crNormalizeAsciiDigits(document.getElementById('editTxTime').value||'').trim();
-  var newCur=document.getElementById('editTxCur').value||'afn';
-  var newDesc=document.getElementById('editTxDesc').value||'';
-
-  var oldCustId=x.c;
-  var oldName=cname(oldCustId);
-  if(newName!==oldName){
-    var existing=S.cust.filter(function(c){return c.n===newName;})[0];
-    if(existing){
-      x.c=existing.id;
-    }else{
-      var sameCustTxCount=S.ent.filter(function(e){return e.c===oldCustId;}).length;
-      if(sameCustTxCount<=1){
-        var curCust=S.cust.filter(function(c){return c.id===oldCustId;})[0];
-        if(curCust)curCust.n=newName;
-      }else{
-        var nc={id:S.nid++,n:newName};
-        S.cust.push(nc);
-        x.c=nc.id;
-      }
-    }
-    S.cust=S.cust.filter(function(c){return S.ent.some(function(e){return e.c===c.id;});});
-    if(selectedCustId===oldCustId&&!S.ent.some(function(e){return e.c===oldCustId;})){
-      selectedCustId=x.c;
-    }
-  }
-
-  x.b=newB;
-  x.r=newR;
-  x.cur=newCur;
-  x.d=newDesc;
-  x.date=newDate;
-
-  var j=cdParseJ(newDate);
-  var tmMatch=newTime.match(/^(\d{1,2})\D+(\d{1,2})$/);
-  var hh=tmMatch?Math.min(23,Math.max(0,parseInt(tmMatch[1],10))):0;
-  var mm=tmMatch?Math.min(59,Math.max(0,parseInt(tmMatch[2],10))):0;
-  if(j){
-    var g=cdJ2G(j.y,j.m,j.d);
-    x.ts=new Date(g[0],g[1]-1,g[2],hh,mm,0,0).getTime();
-  }else if(tmMatch){
-    var base=x.ts?new Date(x.ts):new Date();
-    base.setHours(hh,mm,0,0);
-    x.ts=base.getTime();
-  }
-
-  closeEditTxModal();
-  save();
-  render();
-  showToast('تراکنش ویرایش شد ✔');
-}
-
-function openEditCustNameModal(custId){
-  var c=S.cust.filter(function(x){return x.id===custId;})[0];
-  if(!c)return;
-  activeEditCustId=custId;
-  document.getElementById('editCustNameInp').value=c.n;
-  document.getElementById('editCustNameModal').classList.add('open');
-}
-
-function closeEditCustNameModal(){
-  activeEditCustId=null;
-  document.getElementById('editCustNameModal').classList.remove('open');
-}
-
-function saveEditCustName(){
-  if(activeEditCustId==null){closeEditCustNameModal();return;}
-  var newName=(document.getElementById('editCustNameInp').value||'').trim();
-  if(!newName){crShowAlert('نام مشتری را وارد کنید.','خطا');return;}
-  var cur=S.cust.filter(function(x){return x.id===activeEditCustId;})[0];
-  if(!cur){closeEditCustNameModal();return;}
-  var oldName=cur.n;
-  var dup=S.cust.filter(function(x){return x.n===newName&&x.id!==activeEditCustId;})[0];
-  if(dup){
-    S.ent.forEach(function(e){if(e.c===activeEditCustId)e.c=dup.id;});
-    S.cust=S.cust.filter(function(x){return x.id!==activeEditCustId;});
-    if(selectedCustId===activeEditCustId)selectedCustId=dup.id;
-  }else{
-    cur.n=newName;
-  }
-  (S.cr||[]).forEach(function(r){if(r.name===oldName)r.name=newName;});
-  closeEditCustNameModal();
-  save();
-  render();
-  showToast('نام مشتری ویرایش شد ✔');
 }
 
 function findCustomerPhone(custId, nameStr){
@@ -1812,49 +1954,16 @@ function formatIntlPhone(raw){
   return clean?'93'+clean:'';
 }
 
-function copyTextFallback(text){
-  var ta=document.createElement('textarea');
-  ta.value=text;
-  ta.setAttribute('readonly','');
-  ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
-  document.body.appendChild(ta);
-  ta.select();
-  ta.setSelectionRange(0,ta.value.length);
-  try{document.execCommand('copy');}catch(e){}
-  ta.remove();
-}
-
-function copySendTxMessage(){
-  var msg=buildSendTxMessage();
-  if(!msg){closeSendTxModal();return;}
-  if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
-    navigator.clipboard.writeText(msg).catch(function(){copyTextFallback(msg);});
-  }else{
-    copyTextFallback(msg);
-  }
-  closeSendTxModal();
-  showToast('متن رسید کپی شد');
-}
-
-function sendTxViaShare(){
+function sendTxViaWhatsapp(){
   var msg=buildSendTxMessage();
   if(!msg)return;
-  if(window.AndroidBridge&&typeof window.AndroidBridge.shareText==='function'){
-    try{window.AndroidBridge.shareText(msg);return;}catch(e){}
-  }
-  if(window.AndroidBridge&&typeof window.AndroidBridge.share==='function'){
-    try{window.AndroidBridge.share(msg);return;}catch(e){}
-  }
-  if(typeof navigator!=='undefined'&&typeof navigator.share==='function'){
-    navigator.share({text:msg}).catch(function(){});
-    return;
-  }
   var rawPhone=document.getElementById('sendTxPhone').value||'';
   var intlPhone=formatIntlPhone(rawPhone);
   var waUrl=intlPhone
     ? 'https://wa.me/'+intlPhone+'?text='+encodeURIComponent(msg)
     : 'https://wa.me/?text='+encodeURIComponent(msg);
   window.open(waUrl,'_blank');
+  showToast('واتساپ باز شد ✔');
 }
 
 function txRowHtml(dispNum,idx,x,editableName){
@@ -1887,7 +1996,7 @@ function txRowHtml(dispNum,idx,x,editableName){
     '<td class="c">'+fmt(Math.abs(num(x.b)-num(x.r)))+'</td>'+
     '<td><select class="t" onchange="updEnt('+idx+',\'cur\',this.value)">'+curOpts(x.cur)+'</select></td>'+
     '<td>'+descCell+'</td>'+
-    '<td><button type="button" class="act-menu-btn" onclick="openRowActionModal('+idx+')" title="انتخاب عملیات">⋮</button></td>'+
+    '<td><button type="button" class="act-menu-btn" onclick="openRowActionModal('+idx+')" title="انتخاب ارسال یا حذف">⋮</button></td>'+
     '</tr>';
 }
 
@@ -1979,10 +2088,6 @@ document.addEventListener('click',function(e){
     crDropOpen=false;
     renderDrop();
     crRenderDrop();
-  }
-  if(!e.target.closest||!e.target.closest('.cust-search-wrap')){
-    var sr=document.getElementById('custSearchRes');
-    if(sr)sr.style.display='none';
   }
 });
 
@@ -2127,7 +2232,7 @@ function latestEntPerCust(){
     var x=S.ent[i];
     if(!seen[x.c]){
       seen[x.c]=true;
-      list.push({idx:i,row:x});
+      list.unshift({idx:i,row:x});
     }
   }
   return list;
@@ -2151,17 +2256,17 @@ function renderAllBox(){
     box.innerHTML='';
     return;
   }
-  var latest=latestEntPerCust();
+  var latest=latestEntPerCust().reverse();
   var filtered=allFilterMode==='recent'?latest.filter(function(item){return customerHasRecentActivity(item.row.c);}):latest;
 
   var h='<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px">'+
-    '<h2 style="margin:0;font-size:10px;color:var(--blue)">جدول اصلی (۴ مشتری آخر — برای بقیه اسکرول کنید)</h2>'+
+    '<h2 style="margin:0;font-size:10px;color:var(--blue)">جدول اصلی (روی نام مشتری بزنید)</h2>'+
     '<div class="filter-pills" style="margin:0">'+
-      '<button type="button" class="f-pill'+(allFilterMode==='all'?' active':'')+'" onclick="setAllFilterMode(\'all\')">📋 همه روزها</button>'+
       '<button type="button" class="f-pill'+(allFilterMode==='recent'?' active':'')+'" onclick="setAllFilterMode(\'recent\')">📅 فقط امروز و دیروز</button>'+
+      '<button type="button" class="f-pill'+(allFilterMode==='all'?' active':'')+'" onclick="setAllFilterMode(\'all\')">📋 همه روزها</button>'+
     '</div>'+
   '</div>'+
-  '<div class="all-table-sc" id="allTableSc"><table class="et"><colgroup>'+
+  '<div class="sc all-scroll"><table class="et"><colgroup>'+
     '<col style="width:6%">'+
     '<col style="width:17.5%">'+
     '<col style="width:14%">'+
@@ -2192,21 +2297,24 @@ function renderAllBox(){
   }
   box.innerHTML=h+'</tbody></table></div>';
   box.style.display='block';
-  var sc=document.getElementById('allTableSc');
-  if(sc){
-    var thead=sc.querySelector('thead');
-    var trs=sc.querySelectorAll('tbody tr');
-    if(thead&&trs.length>4){
-      var exactH=thead.offsetHeight;
-      for(var r=0;r<4;r++)exactH+=trs[r].offsetHeight;
-      if(exactH>80)sc.style.height=exactH+'px';
-    }
-    sc.scrollTop=0;
-  }
   fit();
+  limitAllRows();
+}
+// ارتفاع جدول اصلی را طوری ثابت می‌کند که فقط ۴ مشتری اول دیده شود؛ بقیه با اسکرول
+function limitAllRows(){
+  var sc=document.querySelector('#all-wrap .all-scroll');
+  if(!sc)return;
+  sc.style.maxHeight='';
+  var trs=sc.querySelectorAll('tbody tr');
+  if(trs.length<=4)return;
+  var head=sc.querySelector('thead');
+  var h=head?head.offsetHeight:0;
+  for(var i=0;i<4;i++)h+=trs[i].offsetHeight;
+  sc.style.maxHeight=(h+2)+'px';
 }
 
-var custPeriod='all';
+// ===== جزئیات تراکنش‌های مشتری (جدول ردیفی + فیلتر زمانی + کارت‌های جمع) =====
+var custPeriod='week';
 var CD_WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
 function setCustPeriod(v){custPeriod=v;renderCustDetail();}
 function cdPad(n){return (n<10?'0':'')+n;}
@@ -2309,19 +2417,17 @@ function renderCustDetail(){
   var cardDefs=[['afn','افغانی'],['tmn','تومان'],['cr','کردیت'],['kal','کلدار'],['tmnBank','تومان بانکی']];
   var cards=cardDefs.map(function(c){
     var t=tot[c[0]];
-    var rem=Math.abs(t.b-t.r);
     return '<div class="cd-card"><div class="cl">جمع کل '+c[1]+'</div>'+
       '<div class="cd-line"><span>برد:</span><span class="cb">↑ '+fmt(t.b)+'</span></div>'+
-      '<div class="cd-line"><span>رسید:</span><span class="cr">↓ '+fmt(t.r)+'</span></div>'+
-      '<div class="cd-line"><span>باقی:</span><span>'+fmt(rem)+'</span></div></div>';
+      '<div class="cd-line"><span>رسید:</span><span class="cr">↓ '+fmt(t.r)+'</span></div></div>';
   }).join('');
 
-  var opts=[['all','همه تراکنش‌ها'],['week','این هفته'],['lastweek','هفته پیش'],['month','این ماه'],['year','امسال']].map(function(o){
+  var opts=[['week','این هفته'],['lastweek','هفته پیش'],['month','این ماه'],['year','امسال'],['all','همه تراکنش‌ها']].map(function(o){
     return '<option value="'+o[0]+'"'+(custPeriod===o[0]?' selected':'')+'>'+o[1]+'</option>';
   }).join('');
 
   var h='<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2><button type="button" class="close-btn" onclick="closeCustDetail()">بستن</button></div>'+
-    '<div class="cd-bar"><span class="cd-name"><span>'+esc(titleName)+'</span><button type="button" class="cd-edit-nm" onclick="openEditCustNameModal('+selectedCustId+')" title="ویرایش نام مشتری">✏️</button></span>'+
+    '<div class="cd-bar"><span class="cd-name">'+esc(titleName)+'</span>'+
     '<select class="cd-sel" onchange="setCustPeriod(this.value)">'+opts+'</select></div>'+
     '<div class="cd-table-wrap"><table class="cd-table"><thead><tr>'+
     '<th>روز</th><th>نوع</th><th>مبلغ</th><th>تاریخ</th><th>ساعت</th><th></th>'+
@@ -2343,7 +2449,7 @@ function renderCustDetail(){
         '<td><div class="cd-amt">'+fmt(r.amt)+'</div><div class="cd-cur">'+esc(curLbl)+(r.cr?' · کردیت':'')+'</div></td>'+
         '<td>'+esc(r.jd||'—')+'</td>'+
         '<td>'+esc(r.tm||'—')+'</td>'+
-        '<td><button type="button" class="act-menu-btn" onclick="openRowActionModal('+r.idx+')" title="ویرایش، ارسال یا حذف">⋮</button></td>'+
+        '<td><button type="button" class="act-menu-btn" onclick="openRowActionModal('+r.idx+')" title="ارسال یا حذف">⋮</button></td>'+
       '</tr>';
     });
   }
@@ -2423,7 +2529,7 @@ function addEnt(){
   }
 
   if(!b&&!r){
-    M='مبلغ برد یا رسید را بنویس.';
+    M='مبلغ بردگی یا رسیدگی را بنویس.';
     renderEnt();
     return;
   }
@@ -2584,7 +2690,7 @@ function saveTodayCapital(){
   var dayGain=todayCreditProfit();
   if(prevCap!==null){
     var diff=Math.round((cap-prevCap)*100)/100;
-    if(diff>0)dayGain=Math.round((dayGain+diff)*1000)/1000;
+    if(diff>0)dayGain=Math.round((dayGain+diff)*100)/100;
   }
   S.rep.push({
     date:d,
@@ -3053,53 +3159,20 @@ function crExtractPhoneNumber(ussdStr){
   return crSanitizeAfghanMobileNumber(longNum||clean);
 }
 
-function crMatchCustomCodes(digits, codesStr){
-  if(!digits||!codesStr)return false;
-  var tokens=crNormalizeAsciiDigits(codesStr).split(/[,،\s]+/).filter(Boolean);
-  for(var i=0;i<tokens.length;i++){
-    var tk=tokens[i].trim();
-    if(tk.indexOf('-')!==-1){
-      var parts=tk.split('-');
-      if(parts.length===2){
-        var a=parts[0].replace(/^0+/,'').replace(/[^0-9]/g,'');
-        var b=parts[1].replace(/^0+/,'').replace(/[^0-9]/g,'');
-        if(a&&b&&a.length===b.length&&digits.length>=a.length){
-          var seg=parseInt(digits.slice(0,a.length),10);
-          var na=parseInt(a,10),nb=parseInt(b,10);
-          if(seg>=Math.min(na,nb)&&seg<=Math.max(na,nb))return true;
-        }
-      }
-    }else{
-      var p=tk.replace(/^0+/,'').replace(/[^0-9]/g,'');
-      if(p&&digits.indexOf(p)===0)return true;
-    }
-  }
-  return false;
-}
-
 function crGetNetworkRuleByPhone(rawPhone){
   var digits=crSanitizeAfghanMobileNumber(rawPhone);
-  if(!digits||digits.length<2)return null;
-  var st=S.crSettings||crDefaultSettings();
-
-  if(Array.isArray(st.custom)){
-    for(var i=0;i<st.custom.length;i++){
-      var cf=st.custom[i];
-      if(cf&&cf.prefix&&crMatchCustomCodes(digits,cf.codes)){
-        return{
-          network:'other',
-          label:(cf.name||'شبکه جدید')+' ✓',
-          percent:Number(cf.percent)||0,
-          service:cf.service||'ام حواله',
-          prefixTemplate:cf.prefix
-        };
-      }
-    }
-  }
-
-  if(digits.length<3)return null;
+  if(!digits||digits.length<3)return null;
   var prefixNum=parseInt(digits.slice(0,3),10);
   if(isNaN(prefixNum))return null;
+  var st=S.crSettings||crDefaultSettings();
+
+  var cust=Array.isArray(st.custom)?st.custom:[];
+  for(var ci=0;ci<cust.length;ci++){
+    var cf=cust[ci];
+    if(cf&&cf.prefix&&crCustomMatches(cf,digits)){
+      return{network:'custom',label:(cf.name||'فرمول جدید')+' ✓',percent:Number(cf.percent)||0,service:cf.service||'ام حواله',prefixTemplate:cf.prefix};
+    }
+  }
 
   if((prefixNum>=790&&prefixNum<=799)||prefixNum===728||prefixNum===729){
     return{network:'roshan',label:'روشن ✓',percent:Number(st.roshan.percent),service:st.roshan.service,prefixTemplate:st.roshan.prefix};
@@ -3601,79 +3674,6 @@ function crRenderContactList(){
   });
 }
 
-var crEditCustom=[];
-
-function crSyncCustomInputsToArray(){
-  var box=document.getElementById('crCustomFormulasBox');
-  if(!box)return;
-  var cards=box.querySelectorAll('.cr-custom-card');
-  var arr=[];
-  cards.forEach(function(card,i){
-    var nameInp=card.querySelector('.cf-name');
-    var codesInp=card.querySelector('.cf-codes');
-    var prefixInp=card.querySelector('.cf-prefix');
-    var pctInp=card.querySelector('.cf-pct');
-    var srvSel=card.querySelector('.cf-srv');
-    arr.push({
-      id:(crEditCustom[i]&&crEditCustom[i].id)?crEditCustom[i].id:(Date.now()+i),
-      name:(nameInp?nameInp.value:'').trim(),
-      codes:crNormalizeAsciiDigits(codesInp?codesInp.value:'').trim(),
-      prefix:crNormalizeDialChars(prefixInp?prefixInp.value:''),
-      percent:parseFloat(crNormalizeAsciiDigits(pctInp?pctInp.value:'0'))||0,
-      service:(srvSel?srvSel.value:'ام حواله')||'ام حواله'
-    });
-  });
-  crEditCustom=arr;
-}
-
-function crRenderCustomFormulas(){
-  var box=document.getElementById('crCustomFormulasBox');
-  if(!box)return;
-  box.innerHTML='';
-  crEditCustom.forEach(function(f,idx){
-    var div=document.createElement('div');
-    div.className='cr-set-box cr-custom-card';
-    div.innerHTML=
-      '<h3><span>➕ فرمول جدید '+(idx+1)+'</span><button type="button" class="cap-del-btn" onclick="crDeleteCustomFormula('+idx+')">🗑 حذف</button></h3>'+
-      '<div class="cr-set-grid-2">'+
-        '<div><span class="cr-mini-lbl">نام شبکه</span><input type="text" class="cr-set-inp cf-name" value="'+esc(f.name||'')+'" placeholder="مثلاً سلام یا افغان‌بیسیم"></div>'+
-        '<div><span class="cr-mini-lbl">محدوده کد (مثلاً 740-749 یا 77)</span><input type="text" class="cr-set-inp cf-codes" style="direction:ltr" value="'+esc(f.codes||'')+'" placeholder="77, 740-749"></div>'+
-      '</div>'+
-      '<div class="cr-set-grid">'+
-        '<div><span class="cr-mini-lbl">پیش‌کد USSD</span><input type="text" class="cr-set-inp cf-prefix" style="direction:ltr" value="'+esc(f.prefix||'')+'" placeholder="*711*5*2*"></div>'+
-        '<div><span class="cr-mini-lbl">فیصدی (%)</span><input type="number" step="any" class="cr-set-inp cf-pct" value="'+esc(f.percent!=null?f.percent:0)+'"></div>'+
-        '<div><span class="cr-mini-lbl">سرویس</span>'+
-          '<select class="cr-set-inp cf-srv">'+
-            '<option value="ام حواله"'+(f.service==='ام حواله'?' selected':'')+'>ام حواله</option>'+
-            '<option value="حساب پی"'+(f.service==='حساب پی'?' selected':'')+'>حساب پی</option>'+
-            '<option value="اتوماپی"'+(f.service==='اتوماپی'?' selected':'')+'>اتوماپی</option>'+
-            '<option value="پولم"'+(f.service==='پولم'?' selected':'')+'>پولم</option>'+
-          '</select>'+
-        '</div>'+
-      '</div>';
-    box.appendChild(div);
-  });
-}
-
-function crAddCustomFormula(){
-  crSyncCustomInputsToArray();
-  crEditCustom.push({
-    id:Date.now()+Math.floor(Math.random()*1000),
-    name:'',
-    codes:'',
-    prefix:'*711*5*2*',
-    percent:3.5,
-    service:'ام حواله'
-  });
-  crRenderCustomFormulas();
-}
-
-function crDeleteCustomFormula(idx){
-  crSyncCustomInputsToArray();
-  crEditCustom.splice(idx,1);
-  crRenderCustomFormulas();
-}
-
 function crOpenSettings(){
   var st=S.crSettings||crDefaultSettings();
   document.getElementById('crSetPin').value=st.pin||'4630';
@@ -3686,8 +3686,8 @@ function crOpenSettings(){
   document.getElementById('crSetOtherPrefix').value=st.other.prefix;
   document.getElementById('crSetOtherPct').value=st.other.percent;
   document.getElementById('crSetOtherSrv').value=st.other.service;
-  crEditCustom=Array.isArray(st.custom)?JSON.parse(JSON.stringify(st.custom)):[];
-  crRenderCustomFormulas();
+  crCustomDraft=JSON.parse(JSON.stringify(st.custom||[]));
+  crCustomRender();
   try{setShowMenu();accInit();simInit();}catch(e){}
   document.getElementById('crSettingsModal').classList.add('open');
 }
@@ -3697,7 +3697,8 @@ function crCloseSettings(){
 }
 
 function crSaveSettings(){
-  crSyncCustomInputsToArray();
+  var cleanCustom=crCustomCollect();
+  if(cleanCustom===null)return;
   S.crSettings={
     pin:crNormalizeAsciiDigits(document.getElementById('crSetPin').value).replace(/[^0-9]/g,'')||'4630',
     roshan:{
@@ -3715,7 +3716,7 @@ function crSaveSettings(){
       percent:parseFloat(crNormalizeAsciiDigits(document.getElementById('crSetOtherPct').value))||0,
       service:document.getElementById('crSetOtherSrv').value||'ام حواله'
     },
-    custom:crEditCustom.filter(function(f){return (f.name||f.codes||f.prefix);})
+    custom:cleanCustom
   };
   save();
   crApplyUssdRules(document.getElementById('crUssdCode').value);
@@ -3724,11 +3725,12 @@ function crSaveSettings(){
 }
 
 function crResetSettings(){
+  var keepCustom=(S.crSettings&&Array.isArray(S.crSettings.custom))?S.crSettings.custom:[];
   S.crSettings=crDefaultSettings();
+  S.crSettings.custom=keepCustom;
   save();
   crOpenSettings();
-  setOpenView('credit');
-  showToast('تنظیمات به حالت پیش‌فرض برگشت');
+  showToast('فرمول‌های اصلی به حالت پیش‌فرض برگشت (فرمول‌های اضافی حذف نشدند)');
 }
 
 function render(){
