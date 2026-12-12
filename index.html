@@ -280,6 +280,30 @@ header{gap:6px}
 .hdr-title{flex:1;align-items:center;text-align:center;min-width:0}
 .hdr-title strong{font-size:11px;line-height:1.4}
 .hdr-left{display:flex;flex-direction:column;align-items:flex-end;text-align:left;gap:1px;flex:none}
+.hdr-bell{position:relative}
+.notif-badge{position:absolute;top:-6px;left:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font:700 9px/16px "Vazirmatn",Tahoma,sans-serif;text-align:center;display:none;box-shadow:0 0 0 2px #1f4a9e}
+.notif-sheet{max-width:430px;max-height:86vh;overflow:hidden;gap:8px;padding:12px}
+.notif-date{font-size:10px;color:var(--mut);text-align:center;margin-top:-4px}
+.notif-scroll{flex:1 1 auto;min-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px;-webkit-overflow-scrolling:touch}
+.notif-empty{padding:30px 10px;text-align:center;color:var(--mut);font-size:12px;font-weight:700;line-height:2}
+.notif-cust{border:1px solid var(--bd);border-radius:12px;background:var(--stripe);overflow:hidden;flex:none}
+.notif-cust-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;background:var(--tint-blue);color:var(--blue);font-weight:700;font-size:11.5px}
+.notif-cnt{font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--card);border:1px solid var(--bd);color:var(--mut)}
+.notif-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid var(--bd);font-size:11px}
+.notif-pill{flex:none;min-width:52px;text-align:center;padding:3px 8px;border-radius:12px;font-weight:700;font-size:9.5px}
+.notif-pill.b{background:var(--gainbg);color:var(--gain)}
+.notif-pill.r{background:var(--lossbg);color:var(--loss)}
+.notif-amt{flex:1;font-weight:700;color:var(--tx)}
+.notif-src{font-size:8.5px;color:var(--mut);border:1px solid var(--bd);border-radius:8px;padding:1px 6px}
+.notif-time{font-size:9px;color:var(--mut);min-width:34px;text-align:left;direction:ltr}
+.notif-foot{border-top:1px solid var(--bd);padding-top:8px;flex:none}
+.notif-foot-title{font-size:11px;font-weight:700;color:var(--blue);margin-bottom:6px}
+.notif-totals{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.notif-tot{border:1px solid var(--bd);border-radius:10px;padding:6px 9px;background:var(--stripe);font-size:10px}
+.notif-tot .nt{font-weight:700;color:var(--blue);margin-bottom:3px}
+.notif-tot .nl{display:flex;justify-content:space-between;gap:4px;margin-top:2px}
+.notif-tot .g{color:var(--gain)}
+.notif-tot .r{color:var(--loss)}
 .all-scroll{max-height:236px;overflow-y:auto}
 .all-scroll thead th{position:sticky;top:0;z-index:2;background:var(--th);color:#fff}
 .cust-search{position:relative;margin-bottom:8px}
@@ -383,6 +407,7 @@ header{gap:6px}
     <div class="hdr-actions">
       <button type="button" class="hdr-btn hdr-ico" onclick="crOpenSettings()" title="تنظیمات">⚙️</button>
       <button type="button" class="hdr-btn hdr-ico" id="themeToggleBtn" onclick="toggleTheme()" title="تغییر ظاهر روشن/تاریک">🌙</button>
+      <button type="button" class="hdr-btn hdr-ico hdr-bell" id="notifBtn" onclick="openNotif()" title="اعلانات امروز">🔔<span class="notif-badge" id="notifBadge"></span></button>
     </div>
     <div class="hdr-title">
       <strong>سیستم حسابداری صرافی و کردیت</strong>
@@ -759,6 +784,15 @@ header{gap:6px}
         <button type="button" class="go sec" onclick="backupRestore()">♻️ بازیابی از فایل پشتیبان</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="cr-modal" id="notifModal" onclick="if(event.target===this) closeNotif()">
+  <div class="cr-sheet notif-sheet">
+    <div class="cr-modal-title"><span>🔔 اعلانات امروز</span><button type="button" class="close-btn" onclick="closeNotif()">بستن</button></div>
+    <div class="notif-date" id="notifDate"></div>
+    <div class="notif-scroll" id="notifList"></div>
+    <div class="notif-foot" id="notifFoot"></div>
   </div>
 </div>
 
@@ -1471,6 +1505,133 @@ async function recConfirm(){
   }catch(e){recStatus('خطا: '+authErrText(e&&e.message||e));}
   finally{authSetBusy(false);}
 }
+
+// ===== زنگوله اعلانات: تراکنش‌های امروز (فقط خواندن؛ چیزی ثبت یا تکرار نمی‌کند) =====
+var NOTIF_CUR={afn:'افغانی',tmn:'تومان',tmnBank:'تومان بانکی',kal:'کالدار'};
+var NOTIF_ORDER=['afn','tmn','tmnBank','kal'];
+function notifIsToday(dateStr){
+  var a=cdParseJ(dateStr),b=cdParseJ(today());
+  return !!a&&!!b&&a.y===b.y&&a.m===b.m&&a.d===b.d;
+}
+// تراکنش‌های صرافی (شامل ردیف‌های ثبت‌شده از کردیت) + سوابق کردیتی که ردیف صرافی ندارند؛
+// هر تراکنش یک بار شمرده می‌شود.
+function notifCollect(){
+  var items=[],crWithEnt={};
+  (S.ent||[]).forEach(function(x,idx){
+    if(x.crId!=null)crWithEnt[x.crId]=1;
+    if(!notifIsToday(x.date))return;
+    var name=cname(x.c),tm='';
+    if(x.ts){var t=new Date(x.ts);tm=cdPad(t.getHours())+':'+cdPad(t.getMinutes());}
+    [['b',num(x.b)],['r',num(x.r)]].forEach(function(p){
+      if(p[1]!==0)items.push({name:name,type:p[0],amt:p[1],cur:x.cur,src:x.crId!=null?'کردیت':'صرافی',time:tm,ts:x.ts||0,ord:idx});
+    });
+  });
+  var key=crTodayDayKey();
+  (S.cr||[]).forEach(function(r,i){
+    if(crWithEnt[r.id]||r.dayKey!==key)return;
+    var amt=num(r.amount);
+    if(!amt)return;
+    var base={name:r.name||'مشتری عمومی',cur:'afn',src:'کردیت',time:r.time||'',ts:0,ord:-1-i};
+    items.push({name:base.name,type:'b',amt:amt,cur:'afn',src:'کردیت',time:base.time,ts:0,ord:base.ord});
+    if(r.type==='نقد')items.push({name:base.name,type:'r',amt:amt,cur:'afn',src:'کردیت',time:base.time,ts:0,ord:base.ord});
+  });
+  return items;
+}
+function notifGroup(items){
+  var map={},list=[];
+  items.forEach(function(it){
+    var g=map[it.name];
+    if(!g){g=map[it.name]={name:it.name,rows:[],last:0,maxOrd:-1e9};list.push(g);}
+    g.rows.push(it);
+    if(it.ts>g.last)g.last=it.ts;
+    if(it.ord>g.maxOrd)g.maxOrd=it.ord;
+  });
+  list.forEach(function(g){
+    g.rows.sort(function(a,b){
+      if(b.ts!==a.ts)return b.ts-a.ts;
+      if(b.ord!==a.ord)return b.ord-a.ord;
+      return (a.type==='b'?0:1)-(b.type==='b'?0:1);
+    });
+  });
+  list.sort(function(a,b){
+    if(b.last!==a.last)return b.last-a.last;
+    return b.maxOrd-a.maxOrd;
+  });
+  return list;
+}
+function notifCount(items){
+  var seen={},n=0;
+  items.forEach(function(it){var k=it.name+'|'+it.ord;if(!seen[k]){seen[k]=1;n++;}});
+  return n;
+}
+function renderNotif(){
+  var items=notifCollect(),groups=notifGroup(items);
+  var dEl=document.getElementById('crAfghanDate');
+  var dt=document.getElementById('notifDate');
+  if(dt)dt.textContent='امروز'+(dEl&&dEl.textContent?' — '+dEl.textContent:'');
+  var list=document.getElementById('notifList');
+  if(list){
+    if(!groups.length){
+      list.innerHTML='<div class="notif-empty"><div style="font-size:30px">🔔</div>امروز تراکنشی ثبت نشده است</div>';
+    }else{
+      list.innerHTML=groups.map(function(g){
+        var rows=g.rows.map(function(r){
+          return '<div class="notif-row">'+
+            '<span class="notif-pill '+(r.type==='b'?'b':'r')+'">'+(r.type==='b'?'برد ↑':'رسید ↓')+'</span>'+
+            '<span class="notif-amt">'+fmt(r.amt)+' '+esc(NOTIF_CUR[r.cur]||r.cur||'')+'</span>'+
+            '<span class="notif-src">'+esc(r.src)+'</span>'+
+            '<span class="notif-time">'+esc(r.time||'')+'</span>'+
+          '</div>';
+        }).join('');
+        var cnt={};g.rows.forEach(function(r){cnt[r.name+'|'+r.ord]=1;});
+        return '<div class="notif-cust"><div class="notif-cust-head"><span>👤 '+esc(g.name)+'</span><span class="notif-cnt">'+Object.keys(cnt).length+' تراکنش</span></div>'+rows+'</div>';
+      }).join('');
+    }
+  }
+  var tot={};
+  NOTIF_ORDER.forEach(function(c){tot[c]={b:0,r:0};});
+  items.forEach(function(it){if(tot[it.cur])tot[it.cur][it.type]+=it.amt;});
+  var foot=document.getElementById('notifFoot');
+  if(foot){
+    foot.innerHTML='<div class="notif-foot-title">مجموع امروز</div><div class="notif-totals">'+
+      NOTIF_ORDER.map(function(c){
+        return '<div class="notif-tot"><div class="nt">'+NOTIF_CUR[c]+'</div>'+
+          '<div class="nl"><span>برد</span><b class="g">↑ '+fmt(tot[c].b)+'</b></div>'+
+          '<div class="nl"><span>رسید</span><b class="r">↓ '+fmt(tot[c].r)+'</b></div></div>';
+      }).join('')+'</div>';
+  }
+}
+function openNotif(){
+  try{renderNotif();}catch(e){}
+  var m=document.getElementById('notifModal');
+  if(m)m.classList.add('open');
+  var l=document.getElementById('notifList');
+  if(l)l.scrollTop=0;
+}
+function closeNotif(){
+  var m=document.getElementById('notifModal');
+  if(m)m.classList.remove('open');
+}
+function notifRefresh(){
+  var b=document.getElementById('notifBadge');
+  if(b){
+    var n=notifCount(notifCollect());
+    if(n>0){b.textContent=n>99?'99+':String(n);b.style.display='block';}
+    else b.style.display='none';
+  }
+  var m=document.getElementById('notifModal');
+  if(m&&m.classList.contains('open'))renderNotif();
+}
+(function(){
+  var _render=render;
+  render=function(){
+    var out=_render.apply(this,arguments);
+    try{notifRefresh();}catch(e){}
+    return out;
+  };
+  setInterval(function(){try{notifRefresh();}catch(e){}},60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){try{notifRefresh();}catch(e){}}});
+})();
 
 function authMessage(t){var el=document.getElementById('authStatus');if(el)el.textContent=t;}
 function authSetBusy(b){authBusy=b;['authSignIn','authSignUp'].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=b;});}
