@@ -89,7 +89,7 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/values/strings.xml
           <resources>
-            <string name="app_name">صرافی من</string>
+            <string name="app_name">سیستم حسابداری صرافی</string>
           </resources>
           EOF
 
@@ -428,25 +428,61 @@ jobs:
 
       - name: Add app icon
         run: |
-          FULL=$(ls icon-1024*.png 2>/dev/null | head -n 1 || true)
-          FG=$(ls icon-foreground*.png 2>/dev/null | head -n 1 || true)
-          BG=$(ls icon-background*.png 2>/dev/null | head -n 1 || true)
-          echo "Files in repo root:"; ls
-          if [ -z "$FULL" ] || [ -z "$FG" ] || [ -z "$BG" ]; then
-            echo "::warning::Icon files not found. Building with the default icon."
+          sudo apt-get update -y > /dev/null
+          sudo apt-get install -y imagemagick > /dev/null
+          WS="$GITHUB_WORKSPACE"
+          mkdir -p /tmp/ic
+          cd /tmp/ic
+          if ! (
+            set -e
+            # ---------- background: diagonal navy->blue + soft glow + subtle rings ----------
+            convert -size 1500x1500 gradient:'#081634-#2b66cc' -rotate 45 +repage -gravity center -crop 1024x1024+0+0 +repage bg0.png
+            convert -size 900x900 radial-gradient:'#6ea0f2-#00000000' -alpha set glow.png || convert -size 900x900 radial-gradient:'#6ea0f2-black' glow.png
+            convert bg0.png glow.png -gravity NorthWest -geometry -260-300 -compose screen -define compose:args=100 -composite bg1.png
+            convert -size 1024x1024 xc:none -fill none -stroke 'rgba(255,255,255,0.07)' -strokewidth 3 \
+              -draw 'circle 512,512 512,86' -draw 'circle 512,512 512,40' -draw 'circle 512,512 512,-40' ring.png
+            convert bg1.png ring.png -compose over -composite bg.png
+            # ---------- foreground: gold coin with exchange arrows ----------
+            R=300
+            convert -size 1024x1024 xc:none -fill 'rgba(2,10,40,0.6)' -draw "circle 512,548 512,$((248+48))" -blur 0x26 shadow.png
+            convert -size 1024x1024 xc:none -fill 'rgba(255,214,90,0.28)' -draw "circle 512,512 512,$((512-R-34))" -blur 0x20 halo.png
+            convert -size $((R*2))x$((R*2)) radial-gradient:'#fff0a6-#b47406' \
+              \( -size $((R*2))x$((R*2)) xc:black -fill white -draw "circle $R,$R $R,0" \) -alpha off -compose copy_opacity -composite rim.png
+            F=262
+            convert -size $((F*2))x$((F*2)) radial-gradient:'#fff6c4-#e0a21c' \
+              \( -size $((F*2))x$((F*2)) xc:black -fill white -draw "circle $F,$F $F,0" \) -alpha off -compose copy_opacity -composite face.png
+            convert -size 1024x1024 xc:none -fill none -stroke 'rgba(120,70,0,0.55)' -strokewidth 5 -draw "circle 512,512 512,$((512-F+14))" \
+              -stroke 'rgba(255,250,220,0.9)' -strokewidth 3 -draw "circle 512,514 512,$((514-F+14))" ringline.png
+            # arrows
+            convert -size 1024x1024 xc:none -fill 'rgba(255,255,255,0.55)' \
+              -draw 'rectangle 373,408 599,466' -draw 'polygon 546,355 664,437 546,519' \
+              -draw 'rectangle 425,566 651,624' -draw 'polygon 478,513 360,595 478,677' arrows_hi.png
+            convert -size 1024x1024 xc:none -fill '#0f2a66' \
+              -draw 'rectangle 373,404 599,462' -draw 'polygon 546,351 664,433 546,515' \
+              -draw 'rectangle 425,562 651,620' -draw 'polygon 478,509 360,591 478,673' arrows.png
+            # gloss (masked to face)
+            convert -size 1024x1024 xc:none -fill 'rgba(255,255,255,0.45)' -draw 'ellipse 430,330 190,95 0,360' -blur 0x14 gloss0.png
+            convert -size 1024x1024 xc:none -fill white -draw "circle 512,512 512,$((512-F))" facemask.png
+            convert gloss0.png facemask.png -compose DstIn -composite gloss.png
+            convert -size 1024x1024 xc:none shadow.png -compose over -composite halo.png -composite \
+              rim.png -gravity center -compose over -composite face.png -gravity center -composite \
+              -gravity NorthWest ringline.png -composite arrows_hi.png -composite arrows.png -composite gloss.png -composite fg.png
+            convert bg.png fg.png -compose over -composite full.png
+            convert fg.png -resize 86% -background none -gravity center -extent 1024x1024 fg_ad.png
+          ); then
+            echo "::warning::Icon generation failed. Building with the default icon."
+            cd "$WS"
             sed -i '/android:icon=/d' app/src/main/AndroidManifest.xml
             exit 0
           fi
-          echo "Using icons: $FULL | $FG | $BG"
-          sudo apt-get update -y > /dev/null
-          sudo apt-get install -y imagemagick > /dev/null
+          cd "$WS"
           RES=app/src/main/res
           for spec in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
             d=${spec%%:*}; rest=${spec#*:}; l=${rest%%:*}; a=${rest#*:}
             mkdir -p $RES/mipmap-$d
-            convert "$FULL" -resize ${l}x${l} $RES/mipmap-$d/ic_launcher.png
-            convert "$FG" -resize ${a}x${a} $RES/mipmap-$d/ic_launcher_foreground.png
-            convert "$BG" -resize ${a}x${a} $RES/mipmap-$d/ic_launcher_background.png
+            convert /tmp/ic/full.png -resize ${l}x${l} -depth 8 PNG32:$RES/mipmap-$d/ic_launcher.png
+            convert /tmp/ic/fg_ad.png -resize ${a}x${a} -depth 8 PNG32:$RES/mipmap-$d/ic_launcher_foreground.png
+            convert /tmp/ic/bg.png -resize ${a}x${a} -depth 8 PNG32:$RES/mipmap-$d/ic_launcher_background.png
           done
           mkdir -p $RES/mipmap-anydpi-v26
           cat << 'EOF' > $RES/mipmap-anydpi-v26/ic_launcher.xml
@@ -465,4 +501,3 @@ jobs:
         with:
           name: sarafi-app-apk
           path: app/build/outputs/apk/release/app-release.apk
-
