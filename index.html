@@ -304,6 +304,12 @@ header{gap:6px}
 .notif-tot .nl{display:flex;justify-content:space-between;gap:4px;margin-top:2px}
 .notif-tot .g{color:var(--gain)}
 .notif-tot .r{color:var(--loss)}
+.cd-table-wrap.cd-all{max-height:236px}
+.cd-more{text-align:center;margin-top:6px}
+.cd-more-btn{padding:7px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--tint-blue);color:var(--blue);font:700 10.5px "Vazirmatn",Tahoma,sans-serif;cursor:pointer}
+.cr-fh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cr-act-chk{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--blue);cursor:pointer}
+.cr-act-chk input{width:20px;height:20px}
 .all-scroll{max-height:236px;overflow-y:auto}
 .all-scroll thead th{position:sticky;top:0;z-index:2;background:var(--th);color:#fff}
 .cust-search{position:relative;margin-bottom:8px}
@@ -705,8 +711,9 @@ header{gap:6px}
       <h3>رمز پایان کد دستوری (PIN)</h3>
       <input type="text" id="crSetPin" class="cr-set-inp" style="direction:ltr;text-align:center" placeholder="4630">
     </div>
+    <div class="cr-set-box" style="font-size:9.5px;line-height:1.9;color:var(--mut)">✔️ کنار هر فرمول می‌توانی تیک «انتخاب» بزنی. فقط یک فرمول هم‌زمان فعال است و برای همه‌ی کردیت‌ها (USSD، سرویس، فیصدی و فایده) مبنا می‌شود. با برداشتن تیک، فرمول دوباره از روی شماره تشخیص داده می‌شود. انتخاب بعد از بستن برنامه هم می‌ماند.</div>
     <div class="cr-set-box">
-      <h3>شبکه روشن (790-799، 728، 729)</h3>
+      <h3 class="cr-fh"><span>شبکه روشن (790-799، 728، 729)</span><label class="cr-act-chk"><input type="checkbox" class="crActChk" data-k="roshan" onchange="crActToggle(this.getAttribute('data-k'),this)"><span>انتخاب</span></label></h3>
       <div class="cr-set-grid">
         <div><span class="cr-mini-lbl">پیش‌کد USSD</span><input type="text" id="crSetRoshanPrefix" class="cr-set-inp" style="direction:ltr"></div>
         <div><span class="cr-mini-lbl">فیصدی (%)</span><input type="number" step="any" id="crSetRoshanPct" class="cr-set-inp"></div>
@@ -718,7 +725,7 @@ header{gap:6px}
       </div>
     </div>
     <div class="cr-set-box">
-      <h3>شبکه اتصالات (730-739، 780-789)</h3>
+      <h3 class="cr-fh"><span>شبکه اتصالات (730-739، 780-789)</span><label class="cr-act-chk"><input type="checkbox" class="crActChk" data-k="etisalat" onchange="crActToggle(this.getAttribute('data-k'),this)"><span>انتخاب</span></label></h3>
       <div class="cr-set-grid">
         <div><span class="cr-mini-lbl">پیش‌کد USSD</span><input type="text" id="crSetEtisalatPrefix" class="cr-set-inp" style="direction:ltr"></div>
         <div><span class="cr-mini-lbl">فیصدی (%)</span><input type="number" step="any" id="crSetEtisalatPct" class="cr-set-inp"></div>
@@ -730,7 +737,7 @@ header{gap:6px}
       </div>
     </div>
     <div class="cr-set-box">
-      <h3>سلام / اتوما / افغان‌بیسیم (70، 74، 76، 77)</h3>
+      <h3 class="cr-fh"><span>سلام / اتوما / افغان‌بیسیم (70، 74، 76، 77)</span><label class="cr-act-chk"><input type="checkbox" class="crActChk" data-k="other" onchange="crActToggle(this.getAttribute('data-k'),this)"><span>انتخاب</span></label></h3>
       <div class="cr-set-grid">
         <div><span class="cr-mini-lbl">پیش‌کد USSD</span><input type="text" id="crSetOtherPrefix" class="cr-set-inp" style="direction:ltr"></div>
         <div><span class="cr-mini-lbl">فیصدی (%)</span><input type="number" step="any" id="crSetOtherPct" class="cr-set-inp"></div>
@@ -819,7 +826,8 @@ function crDefaultSettings(){
     roshan:{prefix:'*580*2*2*',percent:3,service:'حساب پی'},
     etisalat:{prefix:'*711*5*1*2*',percent:4.41,service:'ام حواله'},
     other:{prefix:'*711*5*2*',percent:3.5,service:'ام حواله'},
-    custom:[]
+    custom:[],
+    active:''
   };
 }
 
@@ -830,7 +838,7 @@ var S={
   cr:[],crContacts:[],crSettings:crDefaultSettings(),showCapDetails:false
 },
 V='afn',Q='',pend='',pendIdx=null,M='',capNote='',F={n:'',b:'',r:'',cur:'afn',d:''},
-showAll=false,selectedCustId=null,dropOpen=false,allFilterMode='all',custDetailFilterMode='recent';
+showAll=false,allSearchQ='',selectedCustId=null,dropOpen=false,allFilterMode='all',custDetailFilterMode='recent';
 var CUR={tmn:'تومن',tmnBank:'تومن بانکی',afn:'افغانی',kal:'کالدار'};
 var ALL_CURS=['tmn','tmnBank','afn','kal'];
 var crPaymentType='قرض',crHistoryOpen=false,crDropOpen=false,toastTimer=null,activeSendTxIdx=null,activeSendCrId=null,activeMenuRowIdx=null;
@@ -1408,7 +1416,8 @@ function crCustomRender(){
     var opts=CR_SERVICES.map(function(s2){return '<option value="'+s2+'"'+(cf.service===s2?' selected':'')+'>'+s2+'</option>';}).join('');
     return '<div class="cr-set-box">'+
       '<h3 style="display:flex;align-items:center;justify-content:space-between"><span>فرمول اضافی '+(i+1)+'</span>'+
-      '<button type="button" class="cr-act-btn del" onclick="crCustomDelete('+i+')">🗑 حذف</button></h3>'+
+      '<span style="display:flex;align-items:center;gap:8px"><label class="cr-act-chk"><input type="checkbox" class="crActChk" data-k="custom:'+esc(String(cf.id))+'" onchange="crActToggle(this.getAttribute(\'data-k\'),this)"><span>انتخاب</span></label>'+
+      '<button type="button" class="cr-act-btn del" onclick="crCustomDelete('+i+')">🗑 حذف</button></span></h3>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+
         '<div><span class="cr-mini-lbl">نام شبکه</span><input type="text" id="crCuName'+i+'" class="cr-set-inp" value="'+esc(cf.name||'')+'" placeholder="مثلاً سلام"></div>'+
         '<div><span class="cr-mini-lbl">محدوده کد (مثلاً 750-759)</span><input type="text" id="crCuRange'+i+'" class="cr-set-inp" style="direction:ltr" value="'+esc(cf.ranges||'')+'" placeholder="750-759, 712"></div>'+
@@ -1417,6 +1426,7 @@ function crCustomRender(){
         '<div style="grid-column:1/-1"><span class="cr-mini-lbl">سرویس</span><select id="crCuSrv'+i+'" class="cr-set-inp">'+opts+'</select></div>'+
       '</div></div>';
   }).join('');
+  crActRefresh();
 }
 function crCustomAdd(){
   crCustomRead();
@@ -1523,7 +1533,7 @@ function notifCollect(){
     var name=cname(x.c),tm='';
     if(x.ts){var t=new Date(x.ts);tm=cdPad(t.getHours())+':'+cdPad(t.getMinutes());}
     [['b',num(x.b)],['r',num(x.r)]].forEach(function(p){
-      if(p[1]!==0)items.push({name:name,type:p[0],amt:p[1],cur:x.cur,src:x.crId!=null?'کردیت':'صرافی',time:tm,ts:x.ts||0,ord:idx});
+      if(p[1]!==0)items.push({name:name,type:p[0],amt:p[1],cur:x.cur,src:x.crId!=null?'کردیت':'صرافی',time:tm,ts:x.ts||0,ord:idx,key:(x.ts?('e'+x.ts+'|'+x.c):('e#'+x.c+'|'+x.b+'|'+x.r+'|'+x.cur+'|'+idx))});
     });
   });
   var key=crTodayDayKey();
@@ -1531,9 +1541,9 @@ function notifCollect(){
     if(crWithEnt[r.id]||r.dayKey!==key)return;
     var amt=num(r.amount);
     if(!amt)return;
-    var base={name:r.name||'مشتری عمومی',cur:'afn',src:'کردیت',time:r.time||'',ts:0,ord:-1-i};
-    items.push({name:base.name,type:'b',amt:amt,cur:'afn',src:'کردیت',time:base.time,ts:0,ord:base.ord});
-    if(r.type==='نقد')items.push({name:base.name,type:'r',amt:amt,cur:'afn',src:'کردیت',time:base.time,ts:0,ord:base.ord});
+    var base={name:r.name||'مشتری عمومی',cur:'afn',src:'کردیت',time:r.time||'',ts:0,ord:-1-i,key:'c'+r.id};
+    items.push({name:base.name,type:'b',amt:amt,cur:'afn',src:'کردیت',time:base.time,ts:0,ord:base.ord,key:base.key});
+    if(r.type==='نقد')items.push({name:base.name,type:'r',amt:amt,cur:'afn',src:'کردیت',time:base.time,ts:0,ord:base.ord,key:base.key});
   });
   return items;
 }
@@ -1559,11 +1569,27 @@ function notifGroup(items){
   });
   return list;
 }
-function notifCount(items){
-  var seen={},n=0;
-  items.forEach(function(it){var k=it.name+'|'+it.ord;if(!seen[k]){seen[k]=1;n++;}});
-  return n;
+function notifKeys(items){
+  var seen={},out=[];
+  items.forEach(function(it){if(!seen[it.key]){seen[it.key]=1;out.push(it.key);}});
+  return out;
 }
+// تراکنش‌های دیده‌شده‌ی امروز روی همین گوشی نگه داشته می‌شود؛ با روز جدید از اول شروع می‌شود
+function notifSeenLoad(){
+  var day=today();
+  try{
+    var o=JSON.parse(localStorage.getItem('sarafi_notif_seen')||'null');
+    if(o&&o.day===day&&Array.isArray(o.keys)){
+      var m={};o.keys.forEach(function(k){m[k]=1;});
+      return {day:day,map:m,fresh:false};
+    }
+  }catch(e){}
+  return {day:day,map:{},fresh:true};
+}
+function notifSeenSave(keys){
+  try{localStorage.setItem('sarafi_notif_seen',JSON.stringify({day:today(),keys:keys}));}catch(e){}
+}
+function notifMarkSeen(){notifSeenSave(notifKeys(notifCollect()));}
 function renderNotif(){
   var items=notifCollect(),groups=notifGroup(items);
   var dEl=document.getElementById('crAfghanDate');
@@ -1602,7 +1628,7 @@ function renderNotif(){
   }
 }
 function openNotif(){
-  try{renderNotif();}catch(e){}
+  try{renderNotif();notifMarkSeen();notifRefresh();}catch(e){}
   var m=document.getElementById('notifModal');
   if(m)m.classList.add('open');
   var l=document.getElementById('notifList');
@@ -1613,14 +1639,19 @@ function closeNotif(){
   if(m)m.classList.remove('open');
 }
 function notifRefresh(){
+  var items=notifCollect(),keys=notifKeys(items);
+  var m=document.getElementById('notifModal');
+  var open=!!(m&&m.classList.contains('open'));
+  if(open){renderNotif();notifSeenSave(keys);}
+  var seen=notifSeenLoad();
+  if(seen.fresh){notifSeenSave(keys);seen=notifSeenLoad();}
+  var n=0;
+  keys.forEach(function(k){if(!seen.map[k])n++;});
   var b=document.getElementById('notifBadge');
   if(b){
-    var n=notifCount(notifCollect());
     if(n>0){b.textContent=n>99?'99+':String(n);b.style.display='block';}
     else b.style.display='none';
   }
-  var m=document.getElementById('notifModal');
-  if(m&&m.classList.contains('open'))renderNotif();
 }
 (function(){
   var _render=render;
@@ -2374,6 +2405,8 @@ function setCustDetailFilterMode(mode){
 
 function openCustDetail(custId){
   selectedCustId=custId;
+  custPeriod='all';
+  cdShowAll=false;
   renderCustDetail();
   renderFoot();
 }
@@ -2427,6 +2460,7 @@ function renderAllBox(){
       '<button type="button" class="f-pill'+(allFilterMode==='all'?' active':'')+'" onclick="setAllFilterMode(\'all\')">📋 همه روزها</button>'+
     '</div>'+
   '</div>'+
+  '<input id="allSearchInp" type="search" class="cust-search-inp" style="margin-bottom:6px" placeholder="🔍 جستجو در جدول مشتریان" autocomplete="off" value="'+esc(allSearchQ)+'" oninput="allSearchFilter(this.value)">'+
   '<div class="sc all-scroll"><table class="et"><colgroup>'+
     '<col style="width:6%">'+
     '<col style="width:17.5%">'+
@@ -2459,25 +2493,55 @@ function renderAllBox(){
   box.innerHTML=h+'</tbody></table></div>';
   box.style.display='block';
   fit();
-  limitAllRows();
+  allSearchApply();
 }
 // ارتفاع جدول اصلی را طوری ثابت می‌کند که فقط ۴ مشتری اول دیده شود؛ بقیه با اسکرول
 function limitAllRows(){
   var sc=document.querySelector('#all-wrap .all-scroll');
   if(!sc)return;
   sc.style.maxHeight='';
-  var trs=sc.querySelectorAll('tbody tr');
+  var trs=Array.prototype.filter.call(sc.querySelectorAll('tbody tr'),function(tr){return tr.style.display!=='none';});
   if(trs.length<=4)return;
   var head=sc.querySelector('thead');
   var h=head?head.offsetHeight:0;
   for(var i=0;i<4;i++)h+=trs[i].offsetHeight;
   sc.style.maxHeight=(h+2)+'px';
 }
+// جست‌وجوی داخل جدول اصلی: فقط ردیف‌ها را پنهان/نمایان می‌کند؛ ترتیب و شماره ردیف‌ها عوض نمی‌شود
+function allSearchFilter(q){
+  allSearchQ=q||'';
+  allSearchApply();
+}
+function allSearchApply(){
+  var sc=document.querySelector('#all-wrap .all-scroll');
+  if(!sc)return;
+  var nq=crNormalizeSearchText(allSearchQ||'');
+  var shown=0;
+  sc.querySelectorAll('tbody tr').forEach(function(tr){
+    if(tr.classList.contains('all-noresult'))return;
+    var cell=tr.cells&&tr.cells[1];
+    var name=cell?cell.textContent:'';
+    var hit=!nq||(cell&&crNormalizeSearchText(name).indexOf(nq)>-1);
+    tr.style.display=hit?'':'none';
+    if(hit)shown++;
+  });
+  var nr=sc.querySelector('tr.all-noresult');
+  if(nq&&!shown){
+    if(!nr){
+      nr=document.createElement('tr');
+      nr.className='all-noresult';
+      nr.innerHTML='<td colspan="8" style="padding:10px;color:var(--mut)">مشتری با این نام پیدا نشد.</td>';
+      sc.querySelector('tbody').appendChild(nr);
+    }
+  }else if(nr){nr.remove();}
+  limitAllRows();
+}
 
 // ===== جزئیات تراکنش‌های مشتری (جدول ردیفی + فیلتر زمانی + کارت‌های جمع) =====
-var custPeriod='week';
+var custPeriod='week',cdShowAll=false;
 var CD_WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
-function setCustPeriod(v){custPeriod=v;renderCustDetail();}
+function setCustPeriod(v){custPeriod=v;cdShowAll=false;renderCustDetail();}
+function cdToggleAll(){cdShowAll=!cdShowAll;renderCustDetail();}
 function cdPad(n){return (n<10?'0':'')+n;}
 function cdParseJ(str){
   var m=crNormalizeAsciiDigits(String(str||'')).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
@@ -2590,7 +2654,7 @@ function renderCustDetail(){
   var h='<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2><button type="button" class="close-btn" onclick="closeCustDetail()">بستن</button></div>'+
     '<div class="cd-bar"><span class="cd-name">'+esc(titleName)+'</span>'+
     '<select class="cd-sel" onchange="setCustPeriod(this.value)">'+opts+'</select></div>'+
-    '<div class="cd-table-wrap"><table class="cd-table"><thead><tr>'+
+    '<div class="cd-table-wrap'+(cdShowAll?' cd-all':'')+'"><table class="cd-table"><thead><tr>'+
     '<th>روز</th><th>نوع</th><th>مبلغ</th><th>تاریخ</th><th>ساعت</th><th></th>'+
     '</tr></thead><tbody>';
 
@@ -2598,7 +2662,7 @@ function renderCustDetail(){
     h+='<tr><td colspan="6" style="padding:14px;color:var(--mut)">در این بازه تراکنشی نیست.</td></tr>';
   }else{
     var shownPend={};
-    rows.forEach(function(r){
+    (cdShowAll?rows:rows.slice(0,4)).forEach(function(r){
       if(pendIdx===r.idx&&S.ent[r.idx]&&!shownPend[r.idx]){
         shownPend[r.idx]=true;
         h+='<tr class="del-row"><td colspan="6"><div class="row-confirm"><span>پاک شود؟ ('+esc(titleName)+')</span><button type="button" class="c-yes" onclick="confirmDelEnt()">بلی</button><button type="button" class="c-no" onclick="cancelDelEnt()">خیر</button></div></td></tr>';
@@ -2614,7 +2678,11 @@ function renderCustDetail(){
       '</tr>';
     });
   }
-  h+='</tbody></table></div><div class="cd-cards">'+cards+'</div>';
+  h+='</tbody></table></div>';
+  if(rows.length>4){
+    h+='<div class="cd-more"><button type="button" class="cd-more-btn" onclick="cdToggleAll()">'+(cdShowAll?'🔼 فقط ۴ تراکنش آخر':'📜 نمایش همه سوابق ('+rows.length+')')+'</button></div>';
+  }
+  h+='<div class="cd-cards">'+cards+'</div>';
   box.innerHTML=h;
   box.style.display='block';
   fit();
@@ -3362,12 +3430,31 @@ function crExtractPhoneNumber(ussdStr){
   return crSanitizeAfghanMobileNumber(longNum||clean);
 }
 
+// فرمول انتخاب‌شده (تیک‌خورده): اگر باشد، برای همه‌ی کردیت‌ها مبنا است؛ اگر نباشد، تشخیص از روی شماره
+function crActiveFormulaRule(st){
+  var act=(st&&st.active)||'';
+  if(!act)return null;
+  if(act==='roshan'&&st.roshan)return{network:'roshan',label:'روشن ✓ (انتخابی)',percent:Number(st.roshan.percent),service:st.roshan.service,prefixTemplate:st.roshan.prefix};
+  if(act==='etisalat'&&st.etisalat)return{network:'etisalat',label:'اتصالات ✓ (انتخابی)',percent:Number(st.etisalat.percent),service:st.etisalat.service,prefixTemplate:st.etisalat.prefix};
+  if(act==='other'&&st.other)return{network:'other',label:'سلام / اتوما / افغان‌بیسیم ✓ (انتخابی)',percent:Number(st.other.percent),service:st.other.service,prefixTemplate:st.other.prefix};
+  if(act.indexOf('custom:')===0){
+    var id=act.slice(7),cust=Array.isArray(st.custom)?st.custom:[];
+    for(var i=0;i<cust.length;i++){
+      var cf=cust[i];
+      if(cf&&String(cf.id)===id&&cf.prefix)return{network:'custom',label:(cf.name||'فرمول جدید')+' ✓ (انتخابی)',percent:Number(cf.percent)||0,service:cf.service||'ام حواله',prefixTemplate:cf.prefix};
+    }
+  }
+  return null;
+}
 function crGetNetworkRuleByPhone(rawPhone){
   var digits=crSanitizeAfghanMobileNumber(rawPhone);
   if(!digits||digits.length<3)return null;
   var prefixNum=parseInt(digits.slice(0,3),10);
   if(isNaN(prefixNum))return null;
   var st=S.crSettings||crDefaultSettings();
+
+  var actRule=crActiveFormulaRule(st);
+  if(actRule)return actRule;
 
   var cust=Array.isArray(st.custom)?st.custom:[];
   for(var ci=0;ci<cust.length;ci++){
@@ -3864,6 +3951,30 @@ function crRenderContactList(){
   });
 }
 
+function crActRefresh(){
+  var act=(S.crSettings&&S.crSettings.active)||'';
+  document.querySelectorAll('#setView-credit .crActChk').forEach(function(el){el.checked=(el.getAttribute('data-k')===act);});
+}
+function crActToggle(key,el){
+  if(!S.crSettings)S.crSettings=crDefaultSettings();
+  var st=S.crSettings;
+  if(el.checked&&key.indexOf('custom:')===0){
+    var id=key.slice(7);
+    var saved=(st.custom||[]).some(function(c){return String(c.id)===id;});
+    if(!saved){
+      el.checked=false;
+      crShowAlert('این فرمول هنوز ذخیره نشده. اول «ذخیره تنظیمات» را بزن، بعد انتخابش کن.','فرمول کردیت');
+      return;
+    }
+  }
+  if(el.checked)st.active=key;
+  else if(st.active===key)st.active='';
+  save();
+  crActRefresh();
+  try{crApplyUssdRules(document.getElementById('crUssdCode').value);}catch(e){}
+  showToast(el.checked?'فرمول انتخاب شد؛ برای همه‌ی کردیت‌ها استفاده می‌شود':'تیک برداشته شد؛ فرمول دوباره از روی شماره تشخیص داده می‌شود');
+}
+
 function crOpenSettings(){
   var st=S.crSettings||crDefaultSettings();
   document.getElementById('crSetPin').value=st.pin||'4630';
@@ -3878,6 +3989,7 @@ function crOpenSettings(){
   document.getElementById('crSetOtherSrv').value=st.other.service;
   crCustomDraft=JSON.parse(JSON.stringify(st.custom||[]));
   crCustomRender();
+  crActRefresh();
   try{setShowMenu();accInit();simInit();}catch(e){}
   document.getElementById('crSettingsModal').classList.add('open');
 }
@@ -3889,6 +4001,8 @@ function crCloseSettings(){
 function crSaveSettings(){
   var cleanCustom=crCustomCollect();
   if(cleanCustom===null)return;
+  var keepActive=(S.crSettings&&S.crSettings.active)||'';
+  if(keepActive.indexOf('custom:')===0&&!cleanCustom.some(function(c){return 'custom:'+c.id===keepActive;}))keepActive='';
   S.crSettings={
     pin:crNormalizeAsciiDigits(document.getElementById('crSetPin').value).replace(/[^0-9]/g,'')||'4630',
     roshan:{
@@ -3906,7 +4020,8 @@ function crSaveSettings(){
       percent:parseFloat(crNormalizeAsciiDigits(document.getElementById('crSetOtherPct').value))||0,
       service:document.getElementById('crSetOtherSrv').value||'ام حواله'
     },
-    custom:cleanCustom
+    custom:cleanCustom,
+    active:keepActive
   };
   save();
   crApplyUssdRules(document.getElementById('crUssdCode').value);
@@ -3916,8 +4031,10 @@ function crSaveSettings(){
 
 function crResetSettings(){
   var keepCustom=(S.crSettings&&Array.isArray(S.crSettings.custom))?S.crSettings.custom:[];
+  var keepActive=(S.crSettings&&S.crSettings.active)||'';
   S.crSettings=crDefaultSettings();
   S.crSettings.custom=keepCustom;
+  S.crSettings.active=keepActive;
   save();
   crOpenSettings();
   showToast('فرمول‌های اصلی به حالت پیش‌فرض برگشت (فرمول‌های اضافی حذف نشدند)');
