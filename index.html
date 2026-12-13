@@ -91,6 +91,33 @@ header{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;display:flex;al
 .cr-profit-bar{background:linear-gradient(90deg,var(--gainbg),var(--tint-blue));color:var(--gain);border:1.5px solid var(--gain);border-radius:10px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:700}
 .cr-profit-bar strong{font-size:13.5px;direction:ltr}
 
+/* موجودی حساب پی / ام حواله */
+.cr-bal-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;align-items:stretch}
+.cr-bal-row .cr-profit-bar{flex-direction:column;justify-content:center;gap:1px;padding:4px 5px;font-size:9px;text-align:center;min-width:0;line-height:1.35}
+.cr-bal-row .cr-profit-bar strong{font-size:13px}
+.cr-bal-box{display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--tint-blue);border:1.5px solid var(--bd);border-radius:10px;padding:3px 4px}
+.cr-bal-title{border:0;border-radius:7px;padding:3px 2px;font:700 9.5px/1.25 "Vazirmatn",Tahoma,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 1px 4px rgba(37,99,235,.3)}
+.cr-bal-box.mh .cr-bal-title{background:linear-gradient(135deg,#7c3aed,#5b21b6);box-shadow:0 1px 4px rgba(109,40,217,.3)}
+.cr-bal-title:active{transform:scale(.97)}
+.cr-bal-in{display:flex;align-items:center;gap:3px;background:var(--fld);border:1px solid var(--bd);border-radius:7px;padding:0 3px}
+.cr-bal-in:focus-within{border-color:var(--blue)}
+.cr-bal-in input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--tx);font:700 10px/1.3 "Vazirmatn",Tahoma,sans-serif;text-align:center;direction:ltr;min-height:22px}
+.cr-bal-in input::placeholder{color:var(--mut);font-weight:400;font-size:8.5px}
+.cr-bal-add{border:0;background:var(--accent);color:#fff;border-radius:5px;width:18px;height:18px;line-height:1;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;padding:0}
+.cr-bal-box.neg .cr-bal-in input{color:var(--loss)}
+
+/* جمع هر ارز برای هر مشتری */
+.all-sumrow td{padding:2px 3px 5px!important;background:var(--stripe);text-align:right}
+.cs-wrap{display:flex;flex-wrap:wrap;gap:3px 5px}
+.cs-chip{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--bd);border-radius:7px;padding:1px 6px;font-size:8px;white-space:nowrap}
+.cs-cur{color:var(--blue)}
+.cs-b{color:var(--gain);font-weight:700}
+.cs-r{color:var(--loss);font-weight:700}
+.cs-m{font-weight:700}
+.cs-m.debt{color:var(--loss)}
+.cs-m.cred{color:var(--gain)}
+.cs-m.zero{color:var(--mut)}
+
 .cr-pay-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .cr-pay-btn{border-radius:10px;padding:7px 8px;font:700 10.5px/1.3 "Vazirmatn",Tahoma,sans-serif;cursor:pointer;border:1.5px solid var(--bd);background:var(--stripe);color:var(--mut);min-height:35px;transition:.15s}
 .cr-pay-btn.active-cash{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-color:#15803d;box-shadow:0 2px 8px rgba(22,163,74,.28)}
@@ -491,9 +518,25 @@ tr.cd-editable td{background:var(--tint-blue)}
           </div>
         </div>
 
-        <div class="cr-profit-bar">
-          <span>📈 فایده فیصدی این کردیت:</span>
-          <strong id="crProfitPreview">0</strong>
+        <div class="cr-bal-row">
+          <div class="cr-profit-bar">
+            <span>📈 فایده فیصدی این کردیت:</span>
+            <strong id="crProfitPreview">0</strong>
+          </div>
+          <div class="cr-bal-box hp" id="crBalBoxHp">
+            <button type="button" class="cr-bal-title" onclick="crBalCheck('hp')" title="نمایش موجودی اصلی حساب پی">💰 حساب پی</button>
+            <div class="cr-bal-in">
+              <input type="text" id="crBalHp" inputmode="decimal" placeholder="موجودی" onfocus="this.select()" onchange="crBalSet('hp',this.value)">
+              <button type="button" class="cr-bal-add" onclick="crBalAdd('hp')" title="اضافه کردن به موجودی">＋</button>
+            </div>
+          </div>
+          <div class="cr-bal-box mh" id="crBalBoxMh">
+            <button type="button" class="cr-bal-title" onclick="crBalCheck('mh')" title="نمایش موجودی اصلی ام حواله">📲 ام حواله</button>
+            <div class="cr-bal-in">
+              <input type="text" id="crBalMh" inputmode="decimal" placeholder="موجودی" onfocus="this.select()" onchange="crBalSet('mh',this.value)">
+              <button type="button" class="cr-bal-add" onclick="crBalAdd('mh')" title="اضافه کردن به موجودی">＋</button>
+            </div>
+          </div>
         </div>
 
         <div class="cr-field">
@@ -864,6 +907,7 @@ if(S.rk==null)S.rk='';
 if(typeof S.showCapDetails!=='boolean')S.showCapDetails=false;
 if(!Array.isArray(S.cr))S.cr=[];
 if(!Array.isArray(S.crContacts))S.crContacts=[];
+if(!S.crBal||typeof S.crBal!=='object')S.crBal={hp:0,mh:0};
 if(!S.crSettings||typeof S.crSettings!=='object'){
   S.crSettings=crDefaultSettings();
 }else{
@@ -2412,6 +2456,25 @@ function closeCustDetail(){
   renderFoot();
 }
 
+// جمع برد، رسید و مانده‌ی هر ارز برای یک مشتری (هر ارز کاملاً جدا)
+function custSumRowHtml(cid){
+  var chips='';
+  ALL_CURS.forEach(function(cu){
+    var has=S.ent.some(function(x){return x.c===cid&&x.cur===cu;});
+    if(!has)return;
+    var t=totals(cu,cid);
+    var b=num(t.b),r=num(t.r),bal=b-r;
+    var cls=bal>0?'debt':(bal<0?'cred':'zero');
+    var lbl=bal>0?' بدهکار':(bal<0?' طلبکار':'');
+    chips+='<span class="cs-chip"><b class="cs-cur">'+esc(CUR[cu])+'</b>'+
+      '<span class="cs-b">برد '+fmt(b)+'</span>'+
+      '<span class="cs-r">رسید '+fmt(r)+'</span>'+
+      '<span class="cs-m '+cls+'">مانده '+fmt(Math.abs(bal))+lbl+'</span></span>';
+  });
+  if(!chips)return '';
+  return '<tr class="all-sumrow"><td colspan="8"><div class="cs-wrap">'+chips+'</div></td></tr>';
+}
+
 function latestEntPerCust(){
   var seen={};
   var list=[];
@@ -2479,7 +2542,7 @@ function renderAllBox(){
     h+='<tr><td colspan="8" style="padding:10px;color:var(--mut)">'+emptyMsg+'</td></tr>';
   } else {
     for(var k=0;k<filtered.length;k++){
-      h+=txRowHtml(k+1,filtered[k].idx,filtered[k].row,false);
+      h+=txRowHtml(k+1,filtered[k].idx,filtered[k].row,false)+custSumRowHtml(filtered[k].row.c);
     }
   }
   box.innerHTML=h+'</tbody></table></div>';
@@ -2497,11 +2560,15 @@ function limitAllRows(){
   var firstHead=sc.querySelector('thead tr');
   if(!firstHead||!firstHead.offsetHeight)return;
   sc.style.setProperty('--allhh',firstHead.offsetHeight+'px');
-  var trs=Array.prototype.filter.call(sc.querySelectorAll('tbody tr'),function(tr){return tr.style.display!=='none';});
+  var trs=Array.prototype.filter.call(sc.querySelectorAll('tbody tr'),function(tr){return tr.style.display!=='none'&&!tr.classList.contains('all-sumrow');});
   if(trs.length<=6)return;
   var head=sc.querySelector('thead');
   var h=head?head.offsetHeight:0;
-  for(var i=0;i<6;i++)h+=trs[i].offsetHeight;
+  for(var i=0;i<6;i++){
+    h+=trs[i].offsetHeight;
+    var nx=trs[i].nextElementSibling;
+    if(nx&&nx.classList.contains('all-sumrow')&&nx.style.display!=='none')h+=nx.offsetHeight;
+  }
   sc.style.maxHeight=(h+2)+'px';
 }
 // جست‌وجوی داخل جدول اصلی: فقط ردیف‌ها را پنهان/نمایان می‌کند؛ ترتیب و شماره ردیف‌ها عوض نمی‌شود
@@ -2513,13 +2580,15 @@ function allSearchApply(){
   var sc=document.querySelector('#all-wrap .all-scroll');
   if(!sc)return;
   var nq=crNormalizeSearchText(allSearchQ||'');
-  var shown=0;
+  var shown=0,lastHit=true;
   sc.querySelectorAll('tbody tr').forEach(function(tr){
     if(tr.classList.contains('all-noresult'))return;
+    if(tr.classList.contains('all-sumrow')){tr.style.display=lastHit?'':'none';return;}
     var cell=tr.cells&&tr.cells[1];
     var name=cell?cell.textContent:'';
     var hit=!nq||(cell&&crNormalizeSearchText(name).indexOf(nq)>-1);
     tr.style.display=hit?'':'none';
+    lastHit=hit;
     if(hit)shown++;
   });
   var nr=sc.querySelector('tr.all-noresult');
@@ -2642,7 +2711,8 @@ function renderCustDetail(){
     var t=tot[c[0]];
     return '<div class="cd-card"><div class="cl">جمع کل '+c[1]+'</div>'+
       '<div class="cd-line"><span>برد:</span><span class="cb">↑ '+fmt(t.b)+'</span></div>'+
-      '<div class="cd-line"><span>رسید:</span><span class="cr">↓ '+fmt(t.r)+'</span></div></div>';
+      '<div class="cd-line"><span>رسید:</span><span class="cr">↓ '+fmt(t.r)+'</span></div>'+
+      '<div class="cd-line"><span>مانده:</span><span>'+fmt(Math.abs(t.b-t.r))+(t.b>t.r?' بدهکار':(t.r>t.b?' طلبکار':''))+'</span></div></div>';
   }).join('');
 
   var opts=[['week','این هفته'],['lastweek','هفته پیش'],['month','این ماه'],['year','امسال'],['all','همه تراکنش‌ها']].map(function(o){
@@ -3581,6 +3651,83 @@ function crCloseAlert(){
   document.getElementById('crAlertModal').classList.remove('open');
 }
 
+var CR_BAL_INFO={
+  hp:{label:'حساب پی',service:'حساب پی',code:'*580*1*1*4630#'},
+  mh:{label:'ام حواله',service:'ام حواله',code:'*711*7*3*1*4630#'}
+};
+function crBalEnsure(){
+  if(!S.crBal||typeof S.crBal!=='object')S.crBal={};
+  ['hp','mh'].forEach(function(k){
+    if(typeof S.crBal[k]!=='number'||isNaN(S.crBal[k]))S.crBal[k]=0;
+  });
+}
+function crBalRound(n){return Math.round(n*100)/100;}
+function crBalRender(force){
+  crBalEnsure();
+  [['hp','crBalHp','crBalBoxHp'],['mh','crBalMh','crBalBoxMh']].forEach(function(p){
+    var el=document.getElementById(p[1]);
+    var box=document.getElementById(p[2]);
+    var v=S.crBal[p[0]];
+    if(box)box.classList.toggle('neg',v<0);
+    if(el&&(force||document.activeElement!==el))el.value=v?String(crBalRound(v)):'';
+  });
+}
+function crBalSet(k,val){
+  crBalEnsure();
+  S.crBal[k]=crBalRound(num(val));
+  save();
+  crBalRender(true);
+}
+function crBalAdd(k){
+  crBalEnsure();
+  var info=CR_BAL_INFO[k];
+  var ov=document.createElement('div');
+  ov.style.cssText="position:fixed;inset:0;z-index:10100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:'Vazirmatn',Tahoma,sans-serif;direction:rtl";
+  var box=document.createElement('div');
+  box.style.cssText='background:#fff;color:#182238;border-radius:14px;padding:18px;max-width:340px;width:100%;box-shadow:0 12px 40px #0006';
+  var t=document.createElement('div');
+  t.style.cssText='font-size:13px;font-weight:700;margin-bottom:10px;line-height:1.8';
+  t.textContent='مقدار کردیتی که به موجودی '+info.label+' اضافه می‌شود:';
+  var inp=document.createElement('input');
+  inp.type='text';inp.inputMode='decimal';inp.placeholder='مقدار...';
+  inp.style.cssText="width:100%;padding:10px;border:1.5px solid #cdd8eb;border-radius:9px;font:700 14px 'Vazirmatn',Tahoma,sans-serif;direction:ltr;text-align:center;box-sizing:border-box;background:#f8faff;color:#182238;outline:0";
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;gap:8px;margin-top:12px';
+  function mk(label,bg,fg,fn){
+    var b=document.createElement('button');
+    b.type='button';b.textContent=label;
+    b.style.cssText="flex:1;padding:10px;border:0;border-radius:9px;font:700 13px 'Vazirmatn',Tahoma,sans-serif;background:"+bg+";color:"+fg;
+    b.onclick=fn;return b;
+  }
+  row.appendChild(mk('اضافه کن','#21498d','#fff',function(){
+    var n=num(inp.value);
+    ov.remove();
+    if(n>0){
+      S.crBal[k]=crBalRound(S.crBal[k]+n);
+      save();
+      crBalRender(true);
+      showToast('به موجودی '+info.label+' اضافه شد ✔');
+    }
+  }));
+  row.appendChild(mk('انصراف','#eaf0fb','#193264',function(){ov.remove();}));
+  box.appendChild(t);box.appendChild(inp);box.appendChild(row);
+  ov.appendChild(box);document.body.appendChild(ov);
+  setTimeout(function(){try{inp.focus();}catch(e){}},50);
+}
+// کلیک روی نام سرویس: انتخاب سیم ۱ یا ۲ و اجرای کد موجودی
+function crBalCheck(k){
+  var info=CR_BAL_INFO[k];
+  var raw=info.code;
+  if(simAvail()){
+    appChoose('موجودی اصلی '+info.label+' با کدام سیم‌کارت نمایش داده شود؟',[['📶 سیم ۱','1'],['📶 سیم ۲','2'],['⌨️ صفحه‌کلید گوشی','0']]).then(function(v){
+      if(v===null)return;
+      if(v==='0')crKeypadDial(raw);else simDial(raw,parseInt(v,10));
+    });
+    return;
+  }
+  crKeypadDial(raw);
+}
+
 function crBuildCreditDesc(service, payType, phone){
   return 'کردیت ' + service + (payType==='نقد'?' (نقد)':'') + (phone?' - '+phone:'');
 }
@@ -3635,6 +3782,13 @@ function crSubmitTransaction(){
     dayKey:todayKey
   };
   S.cr.unshift(crRecord);
+
+  // کم شدن خودکار از موجودی همان سرویس (بدون هشدار)
+  var balKey=service==='حساب پی'?'hp':(service==='ام حواله'?'mh':'');
+  if(balKey){
+    crBalEnsure();
+    S.crBal[balKey]=crBalRound(S.crBal[balKey]-amount);
+  }
 
   var cObj=S.cust.filter(function(x){return x.n===custName;})[0];
   if(!cObj){
@@ -4048,6 +4202,7 @@ function render(){
   renderCustDetail();
   renderRep();
   crRender();
+  try{crBalRender();}catch(e){}
 }
 
 (function init(){
