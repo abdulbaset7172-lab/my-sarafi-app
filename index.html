@@ -310,8 +310,10 @@ header{gap:6px}
 .cr-fh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cr-act-chk{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--blue);cursor:pointer}
 .cr-act-chk input{width:20px;height:20px}
-.all-scroll{max-height:236px;overflow-y:auto}
+.all-scroll{overflow-y:auto}
 .all-scroll thead th{position:sticky;top:0;z-index:2;background:var(--th);color:#fff}
+.all-scroll thead tr.ent-in td{position:sticky;top:var(--allhh,26px);z-index:2}
+.ent-bal{margin:6px 0;padding:6px 10px;border-radius:9px;background:var(--tint-blue);color:var(--blue);font-size:10px;font-weight:700;line-height:1.8}
 .cust-search{position:relative;margin-bottom:8px}
 .cust-search-inp{width:100%;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--fld);color:var(--tx);font:600 10.5px "Vazirmatn",Tahoma,sans-serif}
 .cust-search-res{position:absolute;right:0;left:0;top:100%;z-index:30;max-height:210px;overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:9px;box-shadow:0 8px 20px rgba(0,0,0,.25);margin-top:3px}
@@ -536,17 +538,12 @@ header{gap:6px}
       <div class="card-title">
         <h2>📒 حساب صرافی</h2>
       </div>
-      <div class="cust-search">
-        <input id="custSearch" type="search" class="cust-search-inp" placeholder="🔍 جستجوی مشتری (مثلاً احمد)" autocomplete="off" oninput="custSearchInput(this.value)" onfocus="custSearchInput(this.value)">
-        <div id="custSearchRes" class="cust-search-res" style="display:none"></div>
-      </div>
       <div id="msg"></div>
-      <div class="sc" id="ent"></div>
+      <div id="all-wrap" class="all-box" style="display:none"></div>
+      <div id="ent-bal" class="ent-bal" style="display:none"></div>
       <div class="btn-row">
         <button class="go" onclick="addEnt()">ثبت</button>
-        <button class="go sec" onclick="toggleAll()">جدول اصلی</button>
       </div>
-      <div id="all-wrap" class="all-box" style="display:none"></div>
       <div id="cust-detail-wrap" style="display:none"></div>
     </div>
   </section>
@@ -838,7 +835,7 @@ var S={
   cr:[],crContacts:[],crSettings:crDefaultSettings(),showCapDetails:false
 },
 V='afn',Q='',pend='',pendIdx=null,M='',capNote='',F={n:'',b:'',r:'',cur:'afn',d:''},
-showAll=false,allSearchQ='',selectedCustId=null,dropOpen=false,allFilterMode='all',custDetailFilterMode='recent';
+showAll=true,allSearchQ='',selectedCustId=null,dropOpen=false,allFilterMode='all',custDetailFilterMode='recent';
 var CUR={tmn:'تومن',tmnBank:'تومن بانکی',afn:'افغانی',kal:'کالدار'};
 var ALL_CURS=['tmn','tmnBank','afn','kal'];
 var crPaymentType='قرض',crHistoryOpen=false,crDropOpen=false,toastTimer=null,activeSendTxIdx=null,activeSendCrId=null,activeMenuRowIdx=null;
@@ -1847,7 +1844,10 @@ function switchTab(name){
   });
   dropOpen=false;crDropOpen=false;
   renderDrop();crRenderDrop();
-  if(name==='customers')fit();
+  if(name==='customers'){
+    fit();
+    try{limitAllRows();}catch(e){}
+  }
 }
 
 function applyTheme(theme){
@@ -2318,11 +2318,29 @@ function allTotalsFooter(){
   return '<tbody id="foot-body">'+footRowsHtml()+'</tbody>';
 }
 
+function entBalRender(){
+  var el=document.getElementById('ent-bal');
+  if(!el)return;
+  var q=String(F.n||'').trim();
+  var cid=q?activeCustId():(selectedCustId!=null?activeCustId():null);
+  if(cid==null){el.style.display='none';el.innerHTML='';return;}
+  var parts=[];
+  ALL_CURS.forEach(function(cu){
+    var t=totals(cu,cid);
+    var bal=Math.abs(num(t.b)-num(t.r));
+    if(bal>0)parts.push(CUR[cu]+' '+fmt(bal));
+  });
+  el.innerHTML='👤 '+esc(cname(cid))+' — باقی: '+(parts.length?esc(parts.join(' • ')):'۰');
+  el.style.display='block';
+}
+
 function renderFoot(){
   var el=document.getElementById('foot-body');
-  if(!el)return;
-  el.innerHTML=footRowsHtml();
-  fit();
+  if(el){
+    el.innerHTML=footRowsHtml();
+    fit();
+  }
+  entBalRender();
 }
 
 function renderMsgBox(){
@@ -2332,58 +2350,25 @@ function renderMsgBox(){
   M='';
 }
 
-function renderEnt(){
-  renderMsgBox();
-
-  var lastIdx=S.ent.length-1;
-  var rowNum=S.ent.length?S.ent.length:1;
-
-  var h='<table class="et"><colgroup>'+
-    '<col style="width:6%">'+
-    '<col style="width:17.5%">'+
-    '<col style="width:14%">'+
-    '<col style="width:14%">'+
-    '<col style="width:13%">'+
-    '<col style="width:10%">'+
-    '<col style="width:15.5%">'+
-    '<col style="width:10%">'+
-    '</colgroup><thead><tr>'+
-    '<th>ردیف</th>'+
-    '<th>نام مشتری</th>'+
-    '<th>برد مشتری</th>'+
-    '<th>رسید مشتری</th>'+
-    '<th>باقی مشتری</th>'+
-    '<th>نوع ارز</th>'+
-    '<th>توضیحات</th>'+
-    '<th></th></tr></thead><tbody>';
-
-  h+='<tr class="in">'+
-    '<td>'+rowNum+'</td>'+
+// ردیف ثبت (حالا بالای جدول اصلی قرار دارد)
+function entRowHtml(){
+  var h='<tr class="in ent-in">'+
+    '<td>＋</td>'+
     '<td><div class="combo"><input id="fn-inp" class="f" autocomplete="off" placeholder="نام مشتری" value="'+esc(F.n)+'" onfocus="dropOpen=true;renderDrop()" oninput="F.n=this.value;dropOpen=true;renderDrop();prev();renderFoot()" onchange="F.n=this.value;prev();renderFoot()"><div id="fn-list" class="combo-list" style="display:none"></div></div></td>';
-
   h+='<td><input class="f" inputmode="numeric" placeholder="برد" value="'+esc(groupedAmount(F.b))+'" oninput="amountInput(this,\'b\')" onblur="amountBlur(this)"></td>';
-
   h+='<td><input class="f" inputmode="numeric" placeholder="رسید" value="'+esc(groupedAmount(F.r))+'" oninput="amountInput(this,\'r\')" onblur="amountBlur(this)"></td>';
-
   h+='<td class="c" id="prev">'+previewBalance()+'</td>';
-
   h+='<td><select class="f" onchange="F.cur=this.value">';
   ALL_CURS.forEach(function(c){
     h+='<option value="'+c+'"'+(F.cur===c?' selected':'')+'>'+CUR[c]+'</option>';
   });
   h+='</select></td>';
-
   h+='<td><input class="f" placeholder="توضیحات" value="'+esc(F.d)+'" onchange="F.d=this.value"></td><td></td></tr>';
+  return h;
+}
 
-  if(!S.ent.length){
-    h+='<tr><td colspan="8" class="empty">هنوز چیزی ثبت نشده.</td></tr>';
-  } else {
-    h+=txRowHtml(lastIdx+1,lastIdx,S.ent[lastIdx],false);
-  }
-
-  document.getElementById('ent').innerHTML=h+'</tbody>'+allTotalsFooter()+'</table>';
-  renderDrop();
-  fit();
+function renderEnt(){
+  renderMsgBox();
 }
 
 function toggleAll(){
@@ -2454,7 +2439,7 @@ function renderAllBox(){
   var filtered=allFilterMode==='recent'?latest.filter(function(item){return customerHasRecentActivity(item.row.c);}):latest;
 
   var h='<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px">'+
-    '<h2 style="margin:0;font-size:10px;color:var(--blue)">جدول اصلی (روی نام مشتری بزنید)</h2>'+
+    '<h2 style="margin:0;font-size:10px;color:var(--blue)">حساب مشتریان (روی نام مشتری بزنید)</h2>'+
     '<div class="filter-pills" style="margin:0">'+
       '<button type="button" class="f-pill'+(allFilterMode==='recent'?' active':'')+'" onclick="setAllFilterMode(\'recent\')">📅 فقط امروز و دیروز</button>'+
       '<button type="button" class="f-pill'+(allFilterMode==='all'?' active':'')+'" onclick="setAllFilterMode(\'all\')">📋 همه روزها</button>'+
@@ -2478,7 +2463,7 @@ function renderAllBox(){
     '<th>باقی مشتری</th>'+
     '<th>نوع ارز</th>'+
     '<th>توضیحات</th>'+
-    '<th></th></tr></thead><tbody>';
+    '<th></th></tr>'+entRowHtml()+'</thead><tbody>';
 
   if(!filtered.length){
     var emptyMsg=allFilterMode==='recent'&&latest.length
@@ -2492,19 +2477,24 @@ function renderAllBox(){
   }
   box.innerHTML=h+'</tbody></table></div>';
   box.style.display='block';
+  renderDrop();
   fit();
   allSearchApply();
+  renderFoot();
 }
-// ارتفاع جدول اصلی را طوری ثابت می‌کند که فقط ۴ مشتری اول دیده شود؛ بقیه با اسکرول
+// ارتفاع جدول را طوری ثابت می‌کند که فقط ۶ مشتری آخر دیده شود؛ بقیه با اسکرول
 function limitAllRows(){
   var sc=document.querySelector('#all-wrap .all-scroll');
   if(!sc)return;
   sc.style.maxHeight='';
+  var firstHead=sc.querySelector('thead tr');
+  if(!firstHead||!firstHead.offsetHeight)return;
+  sc.style.setProperty('--allhh',firstHead.offsetHeight+'px');
   var trs=Array.prototype.filter.call(sc.querySelectorAll('tbody tr'),function(tr){return tr.style.display!=='none';});
-  if(trs.length<=4)return;
+  if(trs.length<=6)return;
   var head=sc.querySelector('thead');
   var h=head?head.offsetHeight:0;
-  for(var i=0;i<4;i++)h+=trs[i].offsetHeight;
+  for(var i=0;i<6;i++)h+=trs[i].offsetHeight;
   sc.style.maxHeight=(h+2)+'px';
 }
 // جست‌وجوی داخل جدول اصلی: فقط ردیف‌ها را پنهان/نمایان می‌کند؛ ترتیب و شماره ردیف‌ها عوض نمی‌شود
@@ -4058,6 +4048,10 @@ function render(){
   crSetPaymentType('قرض');
   render();
   bootCloudAuth();
+  try{
+    window.addEventListener('resize',function(){try{limitAllRows();}catch(e){}});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){try{limitAllRows();}catch(e){}});
+  }catch(e){}
 })();
 </script>
 </body>
