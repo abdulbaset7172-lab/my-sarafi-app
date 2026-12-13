@@ -2856,6 +2856,7 @@ function addEnt(){
   F.b='';
   F.r='';
   F.d='';
+  F.cur='afn';
 
   save();
   render();
@@ -2944,11 +2945,21 @@ function netWithCash(cur,cashKey){
   return signedBalanceByCur(cur) + num(S[cashKey]);
 }
 
+// موجودی مشتریان برای محاسبه سرمایه: ردیف‌های فروش کردیت (از تب کردیت) حساب نمی‌شوند
+function capBalanceByCur(cur){
+  var b=0,r=0;
+  S.ent.forEach(function(x){
+    if(x.cur===cur&&x.crId==null){b+=num(x.b);r+=num(x.r);}
+  });
+  return b-r;
+}
+function capNet(cur,cashKey){return capBalanceByCur(cur)+num(S[cashKey]);}
+
 function calcCapital(){
-  var afnVal=netWithCash('afn','cashAfn');
-  var kalVal=netWithCash('kal','cashKal');
-  var tmnVal=netWithCash('tmn','cashTmn');
-  var tmnBankVal=netWithCash('tmnBank','cashTmnBank');
+  var afnVal=capNet('afn','cashAfn');
+  var kalVal=capNet('kal','cashKal');
+  var tmnVal=capNet('tmn','cashTmn');
+  var tmnBankVal=capNet('tmnBank','cashTmnBank');
   var crCashVal=num(S.cashCr);
   var rk=parseKaldarRate(S.rk);
   var rt=num(S.rt);
@@ -2995,23 +3006,47 @@ function todayNetProfit(){
   return p;
 }
 
+// فایده فیصدی کردیت از اول ماه شمسی جاری تا امروز
+function monthCreditProfit(){
+  var tj=cdParseJ(today());
+  if(!tj)return 0;
+  var g=cdJ2G(tj.y,tj.m,1);
+  var st=Date.UTC(g[0],g[1]-1,g[2])/86400000;
+  var t=0;
+  (S.cr||[]).forEach(function(r){
+    var p=String(r.dayKey||'').split('-');
+    if(p.length!==3)return;
+    var dn=Date.UTC(+p[0],+p[1]-1,+p[2])/86400000;
+    if(dn>=st)t+=num(r.profit);
+  });
+  return Math.round(t*1000)/1000;
+}
+
 function calcGL(){
   var rows=S.rep||[];
-  var G=0,L=0;
+  var tj=cdParseJ(today());
+  var tStr=crNormalizeAsciiDigits(today()).trim();
+  var G=0,L=0,T=0;
   for(var i=0;i<rows.length;i++){
-    var d=num(rows[i].d);
-    if(d>0)G+=d;
-    else if(d<0)L+=d;
+    var r=rows[i];
+    var rj=cdParseJ(r.date);
+    var inMonth=!!tj&&!!rj&&rj.y===tj.y&&rj.m===tj.m;
+    var isToday=crNormalizeAsciiDigits(String(r.date||'')).trim()===tStr;
+    var d=num(r.d);
+    var g=r.g!=null?num(r.g):(d>0?d:0);
+    var l=r.l!=null?num(r.l):(d<0?d:0);
+    if(inMonth){G+=g;L+=l;}
+    if(isToday)T+=g;
   }
   var baseCap=lastSavedCap();
   if(baseCap!==null){
     var diff=Math.round((calcCapital()-baseCap)*100)/100;
-    if(diff>0)G+=diff;
+    if(diff>0){G+=diff;T+=diff;}
     else if(diff<0)L+=diff;
   }
-  G=Math.round((G+todayCreditProfit())*1000)/1000;
-  var netToday=todayNetProfit();
-  return {G:G,L:L,netToday:netToday};
+  G=Math.round((G+monthCreditProfit())*1000)/1000;
+  T=Math.round((T+todayCreditProfit())*1000)/1000;
+  return {G:G,L:L,netToday:T};
 }
 
 function updateGLBoxes(){
@@ -3035,10 +3070,17 @@ function saveTodayCapital(){
     var diff=Math.round((cap-prevCap)*100)/100;
     if(diff>0)dayGain=Math.round((dayGain+diff)*100)/100;
   }
+  var capGain=0,capLoss=0;
+  if(prevCap!==null){
+    var diff2=Math.round((cap-prevCap)*100)/100;
+    if(diff2>0)capGain=diff2;else if(diff2<0)capLoss=diff2;
+  }
   S.rep.push({
     date:d,
     cap:cap,
     d:dayGain,
+    g:capGain,
+    l:capLoss,
     cashAfn:num(S.cashAfn),
     cashKal:num(S.cashKal),
     cashTmn:num(S.cashTmn),
@@ -3361,9 +3403,9 @@ function renderRep(){
   var capBody=repOpen.cap?(
     '<div style="margin-top:6px">'+
       '<div class="rep-grid-3" style="margin-bottom:6px">'+
-        '<div class="k g">مجموع فایده<b id="gain-val">'+fmt(G)+'</b></div>'+
-        '<div class="k l">مجموع ضرر<b id="loss-val">'+fmt(L)+'</b></div>'+
-        '<div class="k">خالص<b id="net-gl-val">'+fmt(netToday)+'</b></div>'+
+        '<div class="k g">مجموع فایده ماه<b id="gain-val">'+fmt(G)+'</b></div>'+
+        '<div class="k l">مجموع ضرر ماه<b id="loss-val">'+fmt(L)+'</b></div>'+
+        '<div class="k">فایده امروز<b id="net-gl-val">'+fmt(netToday)+'</b></div>'+
       '</div>'+
       '<div class="k cap-card">سرمایه اصلی (معادل افغانی)<b id="cap-val">'+fmt(displayCapital())+'</b></div>'+
       '<div class="btn-row">'+
