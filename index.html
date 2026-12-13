@@ -337,9 +337,15 @@ header{gap:6px}
 .set-view{display:none;flex-direction:column;gap:9px}
 .set-radio{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--stripe);font-size:11.5px;font-weight:700;cursor:pointer}
 .set-radio input{width:18px;height:18px}
-.cd-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.cd-name{flex:1;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--tint-blue);color:var(--blue);font-weight:700;font-size:11px;text-align:center}
-.cd-sel{padding:7px 8px;border:1px solid var(--bd);border-radius:9px;background:var(--fld);color:var(--tx);font:700 10.5px "Vazirmatn",Tahoma,sans-serif}
+.cd-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.cd-name{flex:0 1 34%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 8px;border:1px solid var(--bd);border-radius:9px;background:var(--tint-blue);color:var(--blue);font-weight:700;font-size:10.5px;text-align:center}
+.cd-edit-btn{flex:none;padding:6px 11px;border:1px solid var(--blue);border-radius:9px;background:var(--tint-blue);color:var(--blue);font:700 10px "Vazirmatn",Tahoma,sans-serif;cursor:pointer}
+.cd-edit-btn.on{background:var(--blue);color:#fff}
+.cd-edit-hint{font-size:9.5px;color:var(--blue);background:var(--tint-blue);border-radius:8px;padding:5px 8px;margin-bottom:6px;text-align:center}
+tr.cd-editable{cursor:pointer}
+tr.cd-editable td{background:var(--tint-blue)}
+.cd-sel{flex:1 1 0;min-width:0;padding:6px 6px;border:1px solid var(--bd);border-radius:9px;background:var(--fld);color:var(--tx);font:700 10px "Vazirmatn",Tahoma,sans-serif}
+.all-search-mini{width:92px;padding:5px 6px;border:1px solid var(--bd);border-radius:8px;background:var(--fld);color:var(--tx);font:600 9.5px "Vazirmatn",Tahoma,sans-serif;text-align:center}
 .cd-table-wrap{max-height:42vh;overflow-y:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .cd-table{width:100%;border-collapse:collapse;font-size:10px}
 .cd-table th{position:sticky;top:0;z-index:1;background:var(--th);color:#fff;padding:8px 3px;font-weight:700;font-size:10px}
@@ -583,11 +589,10 @@ header{gap:6px}
 <div class="cr-modal" id="rowActionModal" onclick="if(event.target===this) closeRowActionModal()">
   <div class="cr-sheet">
     <div class="cr-modal-title">
-      <span id="rowActionTitle">ویرایش، ارسال یا حذف؟</span>
+      <span id="rowActionTitle">ارسال یا حذف؟</span>
       <button type="button" class="close-btn" onclick="closeRowActionModal()">✕</button>
     </div>
     <div id="rowActionInfo" style="font-size:10px;color:var(--mut)"></div>
-    <button type="button" class="row-opt-btn" style="background:var(--tint-blue);color:var(--blue);border:1px solid var(--blue)" onclick="chooseRowActionEdit()">✏️ ویرایش</button>
     <button type="button" class="row-opt-btn send" onclick="chooseRowActionSend()">📤 ارسال</button>
     <button type="button" class="row-opt-btn del" onclick="chooseRowActionDelete()">🗑 حذف بشه</button>
   </div>
@@ -1278,6 +1283,7 @@ function openEditTx(idx){
 function closeEditTx(){
   editTxIdx=null;
   document.getElementById('editTxModal').classList.remove('open');
+  if(cdEditMode){cdEditMode=false;try{renderCustDetail();}catch(e){}}
 }
 function renameCustomerEverywhere(custId,newName){
   var c=S.cust.filter(function(x){return x.id===custId;})[0];
@@ -1998,7 +2004,7 @@ function openRowActionModal(idx){
   activeMenuRowIdx=idx;
   var bVal=num(x.b),rVal=num(x.r);
   var amt=rVal>0 && bVal===0 ? rVal : bVal;
-  document.getElementById('rowActionTitle').textContent='ویرایش، ارسال یا حذف؟';
+  document.getElementById('rowActionTitle').textContent='ارسال یا حذف؟';
   document.getElementById('rowActionInfo').textContent=cname(x.c)+' — '+fmt(amt)+' '+(CUR[x.cur]||x.cur);
   document.getElementById('rowActionModal').classList.add('open');
 }
@@ -2392,12 +2398,14 @@ function openCustDetail(custId){
   selectedCustId=custId;
   custPeriod='all';
   cdShowAll=false;
+  cdEditMode=false;
   renderCustDetail();
   renderFoot();
 }
 
 function closeCustDetail(){
   selectedCustId=null;
+  cdEditMode=false;
   pend='';
   pendIdx=null;
   renderCustDetail();
@@ -2439,13 +2447,12 @@ function renderAllBox(){
   var filtered=allFilterMode==='recent'?latest.filter(function(item){return customerHasRecentActivity(item.row.c);}):latest;
 
   var h='<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px">'+
-    '<h2 style="margin:0;font-size:10px;color:var(--blue)">حساب مشتریان (روی نام مشتری بزنید)</h2>'+
+    '<input id="allSearchInp" type="search" class="all-search-mini" placeholder="🔍 جستجو" autocomplete="off" value="'+esc(allSearchQ)+'" oninput="allSearchFilter(this.value)">'+
     '<div class="filter-pills" style="margin:0">'+
       '<button type="button" class="f-pill'+(allFilterMode==='recent'?' active':'')+'" onclick="setAllFilterMode(\'recent\')">📅 فقط امروز و دیروز</button>'+
       '<button type="button" class="f-pill'+(allFilterMode==='all'?' active':'')+'" onclick="setAllFilterMode(\'all\')">📋 همه روزها</button>'+
     '</div>'+
   '</div>'+
-  '<input id="allSearchInp" type="search" class="cust-search-inp" style="margin-bottom:6px" placeholder="🔍 جستجو در جدول مشتریان" autocomplete="off" value="'+esc(allSearchQ)+'" oninput="allSearchFilter(this.value)">'+
   '<div class="sc all-scroll"><table class="et"><colgroup>'+
     '<col style="width:6%">'+
     '<col style="width:17.5%">'+
@@ -2528,10 +2535,11 @@ function allSearchApply(){
 }
 
 // ===== جزئیات تراکنش‌های مشتری (جدول ردیفی + فیلتر زمانی + کارت‌های جمع) =====
-var custPeriod='week',cdShowAll=false;
+var custPeriod='week',cdShowAll=false,cdEditMode=false;
 var CD_WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
 function setCustPeriod(v){custPeriod=v;cdShowAll=false;renderCustDetail();}
 function cdToggleAll(){cdShowAll=!cdShowAll;renderCustDetail();}
+function cdToggleEdit(){cdEditMode=!cdEditMode;renderCustDetail();}
 function cdPad(n){return (n<10?'0':'')+n;}
 function cdParseJ(str){
   var m=crNormalizeAsciiDigits(String(str||'')).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
@@ -2643,7 +2651,9 @@ function renderCustDetail(){
 
   var h='<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2><button type="button" class="close-btn" onclick="closeCustDetail()">بستن</button></div>'+
     '<div class="cd-bar"><span class="cd-name">'+esc(titleName)+'</span>'+
+    '<button type="button" class="cd-edit-btn'+(cdEditMode?' on':'')+'" onclick="cdToggleEdit()">'+(cdEditMode?'✔ پایان':'✏️ ویرایش')+'</button>'+
     '<select class="cd-sel" onchange="setCustPeriod(this.value)">'+opts+'</select></div>'+
+    (cdEditMode?'<div class="cd-edit-hint">روی تراکنشی که می‌خواهی ویرایش کنی بزن ✏️</div>':'')+
     '<div class="cd-table-wrap'+(cdShowAll?' cd-all':'')+'"><table class="cd-table"><thead><tr>'+
     '<th>روز</th><th>نوع</th><th>مبلغ</th><th>تاریخ</th><th>ساعت</th><th></th>'+
     '</tr></thead><tbody>';
@@ -2658,13 +2668,15 @@ function renderCustDetail(){
         h+='<tr class="del-row"><td colspan="6"><div class="row-confirm"><span>پاک شود؟ ('+esc(titleName)+')</span><button type="button" class="c-yes" onclick="confirmDelEnt()">بلی</button><button type="button" class="c-no" onclick="cancelDelEnt()">خیر</button></div></td></tr>';
       }
       var curLbl=CUR[r.cur]||r.cur;
-      h+='<tr>'+
+      h+='<tr'+(cdEditMode?' class="cd-editable" onclick="openEditTx('+r.idx+')"':'')+'>'+
         '<td>'+esc(r.wd||'—')+'</td>'+
         '<td>'+(r.type==='b'?'<span class="cd-pill b">برد ↑</span>':'<span class="cd-pill r">رسید ↓</span>')+'</td>'+
         '<td><div class="cd-amt">'+fmt(r.amt)+'</div><div class="cd-cur">'+esc(curLbl)+(r.cr?' · کردیت':'')+'</div></td>'+
         '<td>'+esc(r.jd||'—')+'</td>'+
         '<td>'+esc(r.tm||'—')+'</td>'+
-        '<td><button type="button" class="act-menu-btn" onclick="openRowActionModal('+r.idx+')" title="ارسال یا حذف">⋮</button></td>'+
+        '<td>'+(cdEditMode
+          ?'<button type="button" class="act-menu-btn" onclick="event.stopPropagation();openEditTx('+r.idx+')" title="ویرایش">✏️</button>'
+          :'<button type="button" class="act-menu-btn" onclick="openRowActionModal('+r.idx+')" title="ارسال یا حذف">⋮</button>')+'</td>'+
       '</tr>';
     });
   }
