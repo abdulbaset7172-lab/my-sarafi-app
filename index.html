@@ -252,6 +252,10 @@ tfoot td{font-weight:700;background:var(--stripe)}
 .k.cap-card{background:linear-gradient(135deg,#162b56,#2554a6);color:#fff;border-color:#162b56;padding:10px 8px;box-shadow:0 3px 10px rgba(22,43,86,.22)}
 .k.cap-card b{font-size:16.5px;margin-top:3px}
 .k.cr-stock{background:var(--tint-purple);border-color:var(--purple)}
+.k.cr-small{padding:4px 5px;font-size:9px}
+.k.cr-small input.rate-in{margin-top:2px;padding:3px 5px;font-size:10.5px}
+.fin-exp-btn{border:0;border-radius:10px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;font:700 11px "Vazirmatn",Tahoma,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(185,28,28,.25)}
+.fin-exp-btn:active{transform:scale(.98)}
 .k input.rate-in{width:100%;margin-top:4px;padding:5px 6px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--tx);font:700 11px/1.35 "Vazirmatn",Tahoma,sans-serif;text-align:center}
 .k input.rate-in:focus{outline:1.5px solid var(--th)}
 .k .sub-hint{display:block;font-size:8.5px;color:var(--mut);margin-top:3px}
@@ -3512,13 +3516,6 @@ function finPct(a,b){return b>0?Math.round(a/b*100)+'%':'—';}
 function finRender(){
   var gl=calcGL(),income=gl.G,credInc=monthCreditProfit(),exchInc=Math.round((income-credInc)*100)/100;
   var me=finMonthExp(),expTot=me.total,net=Math.round((income-expTot)*100)/100;
-  var st=finMonthStart(),list=(S.exp||[]).filter(function(e){var d=finDayNum(e.dk);return d!==null&&d>=st;})
-    .sort(function(a,b){return (b.id||0)-(a.id||0);}).slice(0,10);
-  var rows=list.length?list.map(function(e){
-    return '<div class="fin-exp-row"><span>'+esc(e.date||'')+' · '+esc(e.cat)+(e.note?' · '+esc(e.note):'')+'</span>'+
-      '<span><b>'+fmt(e.amount)+'</b> <button type="button" onclick="finDelExp('+e.id+')">🗑</button></span></div>';
-  }).join(''):'<div style="text-align:center;color:var(--mut);font-size:10px;padding:8px">مصرفی در این ماه ثبت نشده است.</div>';
-  var opts=FIN_CATS.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join('');
   return '<div style="margin-top:6px">'+
     '<div class="rep-grid-3">'+
       '<div class="k l">مجموع مصارف<b>'+fmt(expTot)+'</b></div>'+
@@ -3537,14 +3534,28 @@ function finRender(){
       '<tr><td>مصارف خانه</td><td>'+fmt(expTot)+'</td><td>'+finPct(expTot,expTot)+'</td></tr>'+
       '<tr class="tl"><td>مجموع مصارف</td><td>'+fmt(expTot)+'</td><td>۱۰۰%</td></tr>'+
       '<tr class="tn"><td>سود خالص</td><td>'+fmt(net)+'</td><td>'+finPct(net,income)+'</td></tr></table></div>'+
-    '<div class="fin-card"><div class="fin-ttl">➖ ثبت مصرف جدید</div>'+
-      '<div class="fin-form"><div class="fin-cat-lbl">🏠 مصارف خانه</div>'+
-      '<input id="finAmt" inputmode="decimal" placeholder="مبلغ" onfocus="this.select()">'+
-      '<input id="finNote" class="wide" placeholder="توضیح (اختیاری) مثل کرایه، برق، معاش...">'+
-      '<button type="button" class="fin-add" onclick="finAddExp()">ثبت مصرف</button></div>'+
-      '<div style="margin-top:6px">'+rows+'</div></div>'+
-    finTopCard()+
     '</div>';
+}
+// پنل مصارف: فرم ثبت + فهرست مصرف‌های ماه + جدول «کدام چیز بیشتر مصرف شد» (با دکمه‌ی کنار «کریدت نقده» باز و بسته می‌شود)
+var finPanelOpen=false;
+function finExpPanelHtml(){
+  var st=finMonthStart(),list=(S.exp||[]).filter(function(e){var d=finDayNum(e.dk);return d!==null&&d>=st;})
+    .sort(function(a,b){return (b.id||0)-(a.id||0);}).slice(0,10);
+  var rows=list.length?list.map(function(e){
+    return '<div class="fin-exp-row"><span>'+esc(e.date||'')+' · '+esc(e.cat)+(e.note?' · '+esc(e.note):'')+'</span>'+
+      '<span><b>'+fmt(e.amount)+'</b> <button type="button" onclick="finDelExp('+e.id+')">🗑</button></span></div>';
+  }).join(''):'<div style="text-align:center;color:var(--mut);font-size:10px;padding:8px">مصرفی در این ماه ثبت نشده است.</div>';
+  return '<div class="fin-card"><div class="fin-ttl">➖ ثبت مصرف جدید</div>'+
+    '<div class="fin-form"><div class="fin-cat-lbl">🏠 مصارف خانه</div>'+
+    '<input id="finAmt" inputmode="decimal" placeholder="مبلغ" onfocus="this.select()">'+
+    '<input id="finNote" class="wide" placeholder="توضیح (اختیاری) مثل کرایه، برق، معاش...">'+
+    '<button type="button" class="fin-add" onclick="finAddExp()">ثبت مصرف</button></div>'+
+    '<div style="margin-top:6px">'+rows+'</div></div>'+
+    finTopCard();
+}
+function finTogglePanel(){
+  finPanelOpen=!finPanelOpen;renderRep();
+  if(finPanelOpen)setTimeout(function(){var a=document.getElementById('finAmt');if(a)a.focus();},0);
 }
 function finTopData(){
   var t=finTodayNum(),from=finTopPeriod==='w'?t-6:finMonthStart(),by={},tot=0;
@@ -3632,7 +3643,9 @@ function renderRep(){
           '<div class="k">تومن نقده<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashTmn))+'" oninput="setCash(\'cashTmn\',this.value);this.value=groupedAmount(this.value)"></div>'+
           '<div class="k">کالدار نقده<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashKal))+'" oninput="setCash(\'cashKal\',this.value);this.value=groupedAmount(this.value)"></div>'+
           '<div class="k">تومن بانکی<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashTmnBank))+'" oninput="setCash(\'cashTmnBank\',this.value);this.value=groupedAmount(this.value)"></div>'+
-          '<div class="k cr-stock" style="grid-column:1/-1">کریدت نقده (افغانی)<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashCr))+'" oninput="setCash(\'cashCr\',this.value);this.value=groupedAmount(this.value)"></div>'+
+          '<div class="k cr-stock cr-small">کریدت نقده (افغانی)<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashCr))+'" oninput="setCash(\'cashCr\',this.value);this.value=groupedAmount(this.value)"></div>'+
+          '<button type="button" class="fin-exp-btn" onclick="finTogglePanel()">'+(finPanelOpen?'🔼 بستن مصارف':'➖ ثبت مصرف')+'</button>'+
+          (finPanelOpen?'<div style="grid-column:1/-1">'+finExpPanelHtml()+'</div>':'')+
         '</div>'+
       '</div>'+
       '<div>'+
