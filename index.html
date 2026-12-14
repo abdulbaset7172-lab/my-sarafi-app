@@ -3644,7 +3644,7 @@ function renderRep(){
           '<div class="k">کالدار نقده<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashKal))+'" oninput="setCash(\'cashKal\',this.value);this.value=groupedAmount(this.value)"></div>'+
           '<div class="k">تومن بانکی<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashTmnBank))+'" oninput="setCash(\'cashTmnBank\',this.value);this.value=groupedAmount(this.value)"></div>'+
           '<button type="button" class="fin-exp-btn" onclick="finTogglePanel()">'+(finPanelOpen?'🔼 بستن مصارف':'➖ ثبت مصارف')+'</button>'+
-          '<div class="k cr-stock cr-small">کریدت نقده (جمع ۳ سرویس)<input class="rate-in" inputmode="numeric" readonly value="'+esc(groupedAmount(crCashTotal()))+'"></div>'+
+          '<div class="k cr-stock cr-small">کریدت نقده (افغانی)<input class="rate-in" inputmode="numeric" readonly value="'+esc(groupedAmount(crCashTotal()))+'"></div>'+
           (finPanelOpen?'<div style="grid-column:1/-1">'+finExpPanelHtml()+'</div>':'')+
         '</div>'+
       '</div>'+
@@ -3951,6 +3951,7 @@ function crBalSet(k,val){
   crSyncCash();
   save();
   crBalRender(true);
+  try{renderRep();}catch(e){}
 }
 function crBalAdd(k){
   crBalEnsure();
@@ -3981,6 +3982,7 @@ function crBalAdd(k){
       crSyncCash();
       save();
       crBalRender(true);
+      try{renderRep();}catch(e){}
       showToast('به موجودی '+info.label+' اضافه شد ✔');
     }
   }));
