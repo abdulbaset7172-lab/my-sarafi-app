@@ -110,6 +110,29 @@ header{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;display:flex;al
 .cr-bal-add{border:0;background:var(--accent);color:#fff;border-radius:5px;width:18px;height:18px;line-height:1;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;padding:0}
 .cr-bal-box.neg .cr-bal-in input{color:var(--loss)}
 
+/* تحلیل مالی */
+.fin-net{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:12px;padding:10px;text-align:center;margin-top:6px}
+.fin-net.neg{background:linear-gradient(135deg,#991b1b,#dc2626)}
+.fin-net span{font-size:10px;opacity:.9}.fin-net b{display:block;font-size:20px;direction:ltr;margin-top:2px}
+.fin-card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px}
+.fin-ttl{font-size:10.5px;font-weight:700;color:var(--blue);margin-bottom:6px}
+.fin-leg{display:flex;gap:10px;justify-content:center;font-size:9px;color:var(--mut);margin-bottom:2px}
+.fin-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:3px}
+.fin-tbl{width:100%;border-collapse:collapse;font-size:10px}
+.fin-tbl th{background:var(--tint-blue);color:var(--blue);padding:5px;font-weight:700}
+.fin-tbl td{padding:5px;text-align:center;border-bottom:1px solid var(--bd)}
+.fin-tbl td:first-child{text-align:right}
+.fin-tbl tr.tg td{background:var(--gainbg);color:var(--gain);font-weight:700}
+.fin-tbl tr.tl td{background:var(--lossbg);color:var(--loss);font-weight:700}
+.fin-tbl tr.tn td{background:var(--blue);color:#fff;font-weight:700}
+.fin-form{display:grid;grid-template-columns:.9fr 1fr;gap:5px}
+.fin-form input,.fin-form select{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--bd);border-radius:8px;background:var(--fld);color:var(--tx);padding:7px;font:600 11px "Vazirmatn",Tahoma,sans-serif}
+.fin-form .wide{grid-column:1/-1}
+.fin-add{grid-column:1/-1;border:0;border-radius:8px;padding:8px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;font:700 11px "Vazirmatn",Tahoma,sans-serif;cursor:pointer}
+.fin-exp-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 2px;border-bottom:1px dashed var(--bd);font-size:10px}
+.fin-exp-row b{color:var(--loss);direction:ltr}
+.fin-exp-row button{border:0;background:var(--lossbg);color:var(--loss);border-radius:6px;padding:2px 7px;cursor:pointer;font-size:11px}
+
 /* جمع هر ارز برای هر مشتری */
 .all-sumrow td{padding:2px 3px 5px!important;background:var(--stripe);text-align:right}
 .cs-wrap{display:flex;flex-wrap:wrap;gap:3px 5px}
@@ -890,7 +913,7 @@ var S={
   cust:[],ent:null,rep:[],nid:1,
   cashAfn:'',cashKal:'',cashTmn:'',cashTmnBank:'',cashCr:'',
   rt:'',rtBank:'',rk:'',
-  cr:[],crContacts:[],crSettings:crDefaultSettings(),showCapDetails:false
+  cr:[],crContacts:[],exp:[],crSettings:crDefaultSettings(),showCapDetails:false
 },
 V='afn',Q='',pend='',pendIdx=null,M='',capNote='',F={n:'',b:'',r:'',cur:'afn',d:''},
 showAll=true,allSearchQ='',selectedCustId=null,dropOpen=false,allFilterMode='all',custDetailFilterMode='recent';
@@ -917,6 +940,7 @@ if(S.rk==null)S.rk='';
 if(typeof S.showCapDetails!=='boolean')S.showCapDetails=false;
 if(!Array.isArray(S.cr))S.cr=[];
 if(!Array.isArray(S.crContacts))S.crContacts=[];
+if(!Array.isArray(S.exp))S.exp=[];
 if(!S.crBal||typeof S.crBal!=='object')S.crBal={hp:0,mh:0};
 if(!S.crSettings||typeof S.crSettings!=='object'){
   S.crSettings=crDefaultSettings();
@@ -944,7 +968,7 @@ var CLOUD_TABLE='user_data'; // اگر نام جدول شما فرق دارد ف
 var cloudClient=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudAgain=false;
 var cloudUserId=null,cloudStamp=null,cloudPulling=false,authBusy=false,cloudLastError='',cloudChannel=null;
 var legacySarafiData=null;
-function emptySarafiData(){return {cust:[],ent:[],rep:[],nid:1,cashAfn:'',cashKal:'',cashTmn:'',cashTmnBank:'',cashCr:'',rt:'',rtBank:'',rk:'',cr:[],crContacts:[],crSettings:crDefaultSettings(),showCapDetails:false};}
+function emptySarafiData(){return {cust:[],ent:[],rep:[],nid:1,cashAfn:'',cashKal:'',cashTmn:'',cashTmnBank:'',cashCr:'',rt:'',rtBank:'',rk:'',cr:[],crContacts:[],exp:[],crSettings:crDefaultSettings(),showCapDetails:false};}
 try{var legacyRaw=localStorage.getItem('sarrafi2');if(legacyRaw)legacySarafiData=JSON.parse(legacyRaw);}catch(e){}
 
 // تکمیل فیلدهای ناقص داده‌ای که از ابر یا حافظه می‌آید (مثل ابتدای برنامه)
@@ -954,7 +978,7 @@ function authNormalize(d){
  delete d.tx;
  var base=emptySarafiData();
  Object.keys(base).forEach(function(k){if(d[k]==null)d[k]=base[k];});
- ['cust','ent','rep','cr','crContacts'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});
+ ['cust','ent','rep','cr','crContacts','exp'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});
  if(!d.nid)d.nid=1;
  if(typeof d.showCapDetails!=='boolean')d.showCapDetails=false;
  var defS=crDefaultSettings();
@@ -1245,9 +1269,9 @@ async function backupApply(text){
 }
 
 // ===== گزارش کل: بخش‌های بسته با فلش و اثر انگشت =====
-var repOpen={sum:false,cap:false};
+var repOpen={sum:false,cap:false,fin:false};
 function repCloseAll(){
- if(repOpen.sum||repOpen.cap){repOpen.sum=false;repOpen.cap=false;try{renderRep();}catch(e){}}
+ if(repOpen.sum||repOpen.cap||repOpen.fin){repOpen.sum=false;repOpen.cap=false;repOpen.fin=false;try{renderRep();}catch(e){}}
 }
 function bioGate(cb){
  if(bioAvail()){
@@ -3396,6 +3420,102 @@ function combinedBRBox(){
     '</div>';
 }
 
+// ===== تحلیل مالی: درآمد، مصارف، سود خالص =====
+var FIN_CATS=['دکان','اداری'];
+function finDayNum(g){var p=String(g||'').split('-');if(p.length!==3)return null;return Date.UTC(+p[0],+p[1]-1,+p[2])/86400000;}
+function finJDayNum(js){var j=cdParseJ(js);if(!j)return null;var g=cdJ2G(j.y,j.m,j.d);return Date.UTC(g[0],g[1]-1,g[2])/86400000;}
+function finTodayNum(){var n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000;}
+function finMonthStart(){var tj=cdParseJ(today());if(!tj)return 0;var g=cdJ2G(tj.y,tj.m,1);return Date.UTC(g[0],g[1]-1,g[2])/86400000;}
+function finParseAmt(v){return parseFloat(crNormalizeAsciiDigits(String(v||'')).replace(/[,٬\s]/g,''))||0;}
+function finMonthExp(){
+  var st=finMonthStart(),by={};FIN_CATS.forEach(function(c){by[c]=0;});var tot=0;
+  (S.exp||[]).forEach(function(e){
+    var dn=finDayNum(e.dk);
+    if(dn!==null&&dn>=st){var a=num(e.amount);by[e.cat]=(by[e.cat]||0)+a;tot+=a;}
+  });
+  return {by:by,total:tot};
+}
+function finSeries(){
+  var t=finTodayNum(),n=30,inc=[],ex=[],i;
+  for(i=0;i<n;i++){inc.push(0);ex.push(0);}
+  function idx(dn){if(dn===null)return -1;var k=Math.round(dn-(t-n+1));return(k>=0&&k<n)?k:-1;}
+  (S.cr||[]).forEach(function(r){var k=idx(finDayNum(r.dayKey));if(k>=0)inc[k]+=num(r.profit);});
+  (S.rep||[]).forEach(function(r){var k=idx(finJDayNum(r.date));if(k>=0){var d=num(r.d);inc[k]+=(r.g!=null?num(r.g):(d>0?d:0));}});
+  (S.exp||[]).forEach(function(e){var k=idx(finDayNum(e.dk));if(k>=0)ex[k]+=num(e.amount);});
+  return {inc:inc,ex:ex};
+}
+function finChartSvg(){
+  var sr=finSeries(),n=30,net=[],i;
+  for(i=0;i<n;i++)net.push(sr.inc[i]-sr.ex[i]);
+  var hi=Math.max(1,Math.max.apply(null,sr.inc),Math.max.apply(null,sr.ex),Math.max.apply(null,net));
+  var lo=Math.min(0,Math.min.apply(null,net));
+  var W=320,H=150,pl=40,pr=8,pt=8,pb=18,iw=W-pl-pr,ih=H-pt-pb;
+  function X(k){return pl+(iw*k/(n-1));}
+  function Y(v){return pt+ih-(ih*(v-lo)/(hi-lo));}
+  function path(a){return a.map(function(v,k){return (k?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1);}).join(' ');}
+  function line(a,c){return '<path d="'+path(a)+'" fill="none" style="stroke:'+c+'" stroke-width="2" stroke-linejoin="round"/>';}
+  var grid='';
+  [hi,(hi+lo)/2,lo].forEach(function(v){
+    grid+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" style="stroke:var(--bd)" stroke-width="1"/>'+
+      '<text x="'+(pl-4)+'" y="'+(Y(v)+3).toFixed(1)+'" text-anchor="end" font-size="8.5" style="fill:var(--mut)">'+fmt(Math.round(v))+'</text>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block;direction:ltr">'+grid+
+    line(sr.inc,'var(--gain)')+line(sr.ex,'var(--loss)')+line(net,'var(--blue)')+
+    '<text x="'+pl+'" y="'+(H-4)+'" font-size="8.5" style="fill:var(--mut)">۳۰ روز پیش</text>'+
+    '<text x="'+(W-pr)+'" y="'+(H-4)+'" text-anchor="end" font-size="8.5" style="fill:var(--mut)">امروز</text></svg>';
+}
+function finPct(a,b){return b>0?Math.round(a/b*100)+'%':'—';}
+function finRender(){
+  var gl=calcGL(),income=gl.G,credInc=monthCreditProfit(),exchInc=Math.round((income-credInc)*100)/100;
+  var me=finMonthExp(),expTot=me.total,net=Math.round((income-expTot)*100)/100;
+  var st=finMonthStart(),list=(S.exp||[]).filter(function(e){var d=finDayNum(e.dk);return d!==null&&d>=st;})
+    .sort(function(a,b){return (b.id||0)-(a.id||0);}).slice(0,10);
+  var rows=list.length?list.map(function(e){
+    return '<div class="fin-exp-row"><span>'+esc(e.date||'')+' · '+esc(e.cat)+(e.note?' · '+esc(e.note):'')+'</span>'+
+      '<span><b>'+fmt(e.amount)+'</b> <button type="button" onclick="finDelExp('+e.id+')">🗑</button></span></div>';
+  }).join(''):'<div style="text-align:center;color:var(--mut);font-size:10px;padding:8px">مصرفی در این ماه ثبت نشده است.</div>';
+  var opts=FIN_CATS.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join('');
+  return '<div style="margin-top:6px">'+
+    '<div class="rep-grid-3">'+
+      '<div class="k l">مجموع مصارف<b>'+fmt(expTot)+'</b></div>'+
+      '<div class="k g">مجموع درآمد<b>'+fmt(income)+'</b></div>'+
+      '<div class="k">سود خالص ماه<b>'+fmt(net)+'</b></div>'+
+    '</div>'+
+    '<div class="fin-net'+(net<0?' neg':'')+'"><span>سود خالص این ماه (افغانی)</span><b>'+fmt(net)+'</b></div>'+
+    '<div class="fin-card"><div class="fin-ttl">📊 نمودار ۳۰ روز اخیر</div>'+
+      '<div class="fin-leg"><span><i style="background:var(--gain)"></i>درآمد</span><span><i style="background:var(--loss)"></i>مصارف</span><span><i style="background:var(--blue)"></i>سود خالص</span></div>'+
+      finChartSvg()+'</div>'+
+    '<div class="fin-card"><div class="fin-ttl">🔍 تحلیل جزئیات (ماه جاری)</div>'+
+      '<table class="fin-tbl"><tr><th>بخش</th><th>مبلغ (افغانی)</th><th>درصد از کل</th></tr>'+
+      '<tr><td>درآمد صرافی</td><td>'+fmt(exchInc)+'</td><td>'+finPct(exchInc,income)+'</td></tr>'+
+      '<tr><td>درآمد کردیت</td><td>'+fmt(credInc)+'</td><td>'+finPct(credInc,income)+'</td></tr>'+
+      '<tr class="tg"><td>مجموع درآمد</td><td>'+fmt(income)+'</td><td>۱۰۰%</td></tr>'+
+      '<tr><td>مصارف دکان</td><td>'+fmt(me.by['دکان']||0)+'</td><td>'+finPct(me.by['دکان']||0,expTot)+'</td></tr>'+
+      '<tr><td>مصارف اداری</td><td>'+fmt(me.by['اداری']||0)+'</td><td>'+finPct(me.by['اداری']||0,expTot)+'</td></tr>'+
+      '<tr class="tl"><td>مجموع مصارف</td><td>'+fmt(expTot)+'</td><td>۱۰۰%</td></tr>'+
+      '<tr class="tn"><td>سود خالص</td><td>'+fmt(net)+'</td><td>'+finPct(net,income)+'</td></tr></table></div>'+
+    '<div class="fin-card"><div class="fin-ttl">➖ ثبت مصرف جدید</div>'+
+      '<div class="fin-form"><select id="finCat">'+opts+'</select>'+
+      '<input id="finAmt" inputmode="decimal" placeholder="مبلغ" onfocus="this.select()">'+
+      '<input id="finNote" class="wide" placeholder="توضیح (اختیاری) مثل کرایه، برق، معاش...">'+
+      '<button type="button" class="fin-add" onclick="finAddExp()">ثبت مصرف</button></div>'+
+      '<div style="margin-top:6px">'+rows+'</div></div>'+
+    '</div>';
+}
+function finAddExp(){
+  var amt=finParseAmt(document.getElementById('finAmt').value);
+  if(amt<=0){showToast('مبلغ مصرف را وارد کنید');return;}
+  var cat=document.getElementById('finCat').value||'دکان';
+  var note=(document.getElementById('finNote').value||'').trim();
+  S.exp.unshift({id:Date.now()+Math.floor(Math.random()*100),cat:cat,amount:amt,note:note,date:today(),dk:crTodayDayKey()});
+  save();renderRep();showToast('مصرف ثبت شد ✔');
+}
+async function finDelExp(id){
+  if(!(await txConfirmDelete()))return;
+  S.exp=(S.exp||[]).filter(function(e){return e.id!==id;});
+  save();renderRep();showToast('مصرف حذف شد');
+}
+
 function renderRep(){
   var gl=calcGL();
   var G=gl.G,L=gl.L,netToday=gl.netToday;
@@ -3425,6 +3545,7 @@ function renderRep(){
       '<div id="cap-msg"></div>'+
     '</div>'):'';
 
+  var finBody=repOpen.fin?finRender():'';
   document.getElementById('sum').innerHTML=
     '<div class="rep-sections">'+
       '<div>'+
@@ -3456,6 +3577,7 @@ function renderRep(){
       '</div>'+
       '<div>'+accHead('sum','📋 خلاصه حساب مشتریان',repOpen.sum)+sumBody+'</div>'+
       '<div>'+accHead('cap','📈 سود و زیان و سرمایه اصلی',repOpen.cap)+capBody+'</div>'+
+      '<div>'+accHead('fin','📊 تحلیل مالی (درآمد و مصارف)',repOpen.fin)+finBody+'</div>'+
     '</div>';
 
   renderCapNote();
