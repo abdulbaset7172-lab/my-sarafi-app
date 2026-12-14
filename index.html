@@ -2269,7 +2269,7 @@ function txRowHtml(dispNum,idx,x,editableName){
   }
   var nameCell=editableName
     ? '<input class="t" value="'+esc(cname(x.c))+'" onchange="updEnt('+idx+',\'n\',this.value)">'
-    : '<button type="button" class="cust-btn" onclick="openCustDetail('+x.c+')">'+esc(cname(x.c))+'</button>';
+    : '<button type="button" class="cust-btn" onclick="openCustDetail('+x.c+');pickCustFromRow('+x.c+')">'+esc(cname(x.c))+'</button>';
 
   var bk=dateBucket(x.date);
   var dateTag=bk==='today'?'امروز':bk==='yesterday'?'دیروز':(x.date||'قبل');
@@ -2359,6 +2359,35 @@ function renderDrop(){
   }).join('');
   list.style.display='block';
   positionDrop();
+}
+
+var autoPickedName='';
+// وقتی روی نام مشتری در لیست بزنید، نام در کادر ثبت قرار می‌گیرد و مکان‌نما می‌رود روی «برد»
+function pickCustFromRow(cid){
+  var nm=cname(cid);
+  F.n=nm;autoPickedName='';dropOpen=false;
+  var inp=document.getElementById('fn-inp');
+  if(inp)inp.value=nm;
+  renderDrop();prev();renderFoot();
+  setTimeout(function(){var b=document.getElementById('fb-inp');if(b){b.focus();}},0);
+}
+// وقتی جستجو فقط یک مشتری را نشان بدهد، نام او خودکار در کادر ثبت قرار می‌گیرد
+function searchAutoName(){
+  var inp=document.getElementById('fn-inp');
+  var isAuto=autoPickedName!==''&&F.n===autoPickedName;
+  if(String(F.n||'').trim()&&!isAuto)return;
+  var nq=crNormalizeSearchText(allSearchQ||'');
+  var pick=null;
+  if(nq){
+    var hits=S.cust.filter(function(c){return crNormalizeSearchText(c.n).indexOf(nq)>-1;});
+    var exact=hits.filter(function(c){return crNormalizeSearchText(c.n)===nq;});
+    pick=hits.length===1?hits[0]:(exact.length===1?exact[0]:null);
+  }
+  var nv=pick?pick.n:'';
+  if(F.n===nv)return;
+  F.n=nv;autoPickedName=nv;
+  if(inp)inp.value=nv;
+  prev();renderFoot();
 }
 
 function pickCust(name){
@@ -2452,7 +2481,7 @@ function entRowHtml(){
   var h='<tr class="in ent-in">'+
     '<td>＋</td>'+
     '<td><div class="combo"><input id="fn-inp" class="f" autocomplete="off" placeholder="نام مشتری" value="'+esc(F.n)+'" onfocus="dropOpen=true;renderDrop()" oninput="F.n=this.value;dropOpen=true;renderDrop();prev();renderFoot()" onchange="F.n=this.value;prev();renderFoot()"><div id="fn-list" class="combo-list" style="display:none"></div></div></td>';
-  h+='<td><input class="f" inputmode="numeric" placeholder="برد" value="'+esc(groupedAmount(F.b))+'" oninput="amountInput(this,\'b\')" onblur="amountBlur(this)"></td>';
+  h+='<td><input id="fb-inp" class="f" inputmode="numeric" placeholder="برد" value="'+esc(groupedAmount(F.b))+'" oninput="amountInput(this,\'b\')" onblur="amountBlur(this)"></td>';
   h+='<td><input class="f" inputmode="numeric" placeholder="رسید" value="'+esc(groupedAmount(F.r))+'" oninput="amountInput(this,\'r\')" onblur="amountBlur(this)"></td>';
   h+='<td class="c" id="prev">'+previewBalance()+'</td>';
   h+='<td><select class="f" onchange="F.cur=this.value">';
@@ -2622,6 +2651,7 @@ function limitAllRows(){
 function allSearchFilter(q){
   allSearchQ=q||'';
   allSearchApply();
+  searchAutoName();
 }
 function allSearchApply(){
   var sc=document.querySelector('#all-wrap .all-scroll');
