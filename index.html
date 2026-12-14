@@ -3041,7 +3041,7 @@ function calcCapital(){
   var kalVal=capNet('kal','cashKal');
   var tmnVal=capNet('tmn','cashTmn');
   var tmnBankVal=capNet('tmnBank','cashTmnBank');
-  var crCashVal=num(S.cashCr);
+  var crCashVal=crCashTotal();
   var rk=parseKaldarRate(S.rk);
   var rt=num(S.rt);
   var rtBank=num(S.rtBank);
@@ -3166,7 +3166,7 @@ function saveTodayCapital(){
     cashKal:num(S.cashKal),
     cashTmn:num(S.cashTmn),
     cashTmnBank:num(S.cashTmnBank),
-    cashCr:num(S.cashCr),
+    cashCr:crCashTotal(),
     balAfn:signedBalanceByCur('afn'),
     balKal:signedBalanceByCur('kal'),
     balTmn:signedBalanceByCur('tmn'),
@@ -3294,7 +3294,7 @@ function showProfitLossReason(){
   var compareLabel='مقایسه وضعیت فعلی با آخرین ذخیره ('+esc(last.date||'قبلی')+')';
 
   var curState={
-    cashAfn:num(S.cashAfn),cashKal:num(S.cashKal),cashTmn:num(S.cashTmn),cashTmnBank:num(S.cashTmnBank),cashCr:num(S.cashCr),
+    cashAfn:num(S.cashAfn),cashKal:num(S.cashKal),cashTmn:num(S.cashTmn),cashTmnBank:num(S.cashTmnBank),cashCr:crCashTotal(),
     balAfn:signedBalanceByCur('afn'),balKal:signedBalanceByCur('kal'),balTmn:signedBalanceByCur('tmn'),balTmnBank:signedBalanceByCur('tmnBank'),
     rt:num(S.rt),rtBank:num(S.rtBank),rk:parseKaldarRate(S.rk),cap:curCap
   };
@@ -3643,8 +3643,8 @@ function renderRep(){
           '<div class="k">تومن نقده<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashTmn))+'" oninput="setCash(\'cashTmn\',this.value);this.value=groupedAmount(this.value)"></div>'+
           '<div class="k">کالدار نقده<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashKal))+'" oninput="setCash(\'cashKal\',this.value);this.value=groupedAmount(this.value)"></div>'+
           '<div class="k">تومن بانکی<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashTmnBank))+'" oninput="setCash(\'cashTmnBank\',this.value);this.value=groupedAmount(this.value)"></div>'+
-          '<div class="k cr-stock cr-small">کریدت نقده (افغانی)<input class="rate-in" inputmode="numeric" placeholder="0" value="'+esc(groupedAmount(S.cashCr))+'" oninput="setCash(\'cashCr\',this.value);this.value=groupedAmount(this.value)"></div>'+
-          '<button type="button" class="fin-exp-btn" onclick="finTogglePanel()">'+(finPanelOpen?'🔼 بستن مصارف':'➖ ثبت مصرف')+'</button>'+
+          '<button type="button" class="fin-exp-btn" onclick="finTogglePanel()">'+(finPanelOpen?'🔼 بستن مصارف':'➖ ثبت مصارف')+'</button>'+
+          '<div class="k cr-stock cr-small">کریدت نقده (جمع ۳ سرویس)<input class="rate-in" inputmode="numeric" readonly value="'+esc(groupedAmount(crCashTotal()))+'"></div>'+
           (finPanelOpen?'<div style="grid-column:1/-1">'+finExpPanelHtml()+'</div>':'')+
         '</div>'+
       '</div>'+
@@ -3929,6 +3929,12 @@ function crBalEnsure(){
   });
 }
 function crBalRound(n){return Math.round(n*100)/100;}
+// کریدت نقده = جمع موجودی حساب پی + ام حواله + اتوما پی (خودکار)
+function crCashTotal(){
+  crBalEnsure();
+  return crBalRound(num(S.crBal.hp)+num(S.crBal.mh)+num(S.crBal.au));
+}
+function crSyncCash(){S.cashCr=String(crCashTotal());}
 function crBalRender(force){
   crBalEnsure();
   [['hp','crBalHp','crBalBoxHp'],['mh','crBalMh','crBalBoxMh'],['au','crBalAu','crBalBoxAu']].forEach(function(p){
@@ -3942,6 +3948,7 @@ function crBalRender(force){
 function crBalSet(k,val){
   crBalEnsure();
   S.crBal[k]=crBalRound(num(val));
+  crSyncCash();
   save();
   crBalRender(true);
 }
@@ -3971,6 +3978,7 @@ function crBalAdd(k){
     ov.remove();
     if(n>0){
       S.crBal[k]=crBalRound(S.crBal[k]+n);
+      crSyncCash();
       save();
       crBalRender(true);
       showToast('به موجودی '+info.label+' اضافه شد ✔');
@@ -4062,6 +4070,7 @@ function crSubmitTransaction(){
   if(balKey){
     crBalEnsure();
     S.crBal[balKey]=crBalRound(S.crBal[balKey]-amount);
+    crSyncCash();
   }
 
   var cObj=S.cust.filter(function(x){return x.n===custName;})[0];
