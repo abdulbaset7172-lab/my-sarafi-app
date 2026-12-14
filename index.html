@@ -425,6 +425,56 @@ tr.cd-editable td{background:var(--tint-blue)}
 .cd-line{display:flex;justify-content:space-between;gap:4px;margin-top:2px}
 .cd-line .cb{color:var(--gain);font-weight:700}
 .cd-line .cr{color:var(--loss);font-weight:700}
+
+/* ===== نمای کارتی حساب صرافی (فقط ظاهر؛ منطق برنامه بدون تغییر) ===== */
+#all-wrap .all-scroll{max-height:none!important;border:0;border-radius:0;overflow:visible;background:transparent}
+#all-wrap .all-scroll table.et{display:block;background:transparent}
+#all-wrap .all-scroll thead{display:table;width:100%;table-layout:fixed;margin-bottom:10px;border-radius:12px;overflow:hidden}
+#all-wrap .all-scroll thead th:nth-child(1){width:6%}
+#all-wrap .all-scroll thead th:nth-child(2){width:17.5%}
+#all-wrap .all-scroll thead th:nth-child(3),#all-wrap .all-scroll thead th:nth-child(4){width:14%}
+#all-wrap .all-scroll thead th:nth-child(5){width:13%}
+#all-wrap .all-scroll thead th:nth-child(6){width:10%}
+#all-wrap .all-scroll thead th:nth-child(7){width:15.5%}
+#all-wrap .all-scroll thead th:nth-child(8){width:10%}
+#all-wrap .all-scroll tbody{display:flex;flex-direction:column}
+#all-wrap .all-scroll tbody tr{display:block}
+#all-wrap .all-scroll tbody tr td{border-top:0}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult){
+  display:grid;grid-template-columns:30px 1fr 1fr 44px;gap:8px 10px;align-items:center;
+  grid-template-areas:"num nm nm mn" "b b r r" "bal bal cu cu" "ds ds ds ds" "ac ac ac ac";
+  background:var(--card);border-radius:16px 16px 0 0;padding:12px 12px 6px;margin-top:12px;
+  box-shadow:0 1px 3px rgba(20,40,90,.08)}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td{background:transparent!important;padding:0;font-size:12px!important;text-align:right;white-space:normal}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(1){grid-area:num;width:28px;height:28px;border-radius:50%;background:var(--tint-blue,#e8eefb)!important;color:var(--blue);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:12px!important}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(2){grid-area:nm}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(2) .cust-btn{font-size:15px;text-decoration:none;color:var(--tx)}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(3){grid-area:b}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(4){grid-area:r}
+#all-wrap .all-scroll tbody tr td.b,#all-wrap .all-scroll tbody tr td.r{border-radius:12px;padding:8px 12px!important}
+#all-wrap .all-scroll tbody tr td.b{background:var(--gainbg)!important}
+#all-wrap .all-scroll tbody tr td.r{background:var(--lossbg)!important}
+#all-wrap .all-scroll tbody tr td.b::before{content:"برد";display:block;font-size:11px;font-weight:600}
+#all-wrap .all-scroll tbody tr td.r::before{content:"رسید";display:block;font-size:11px;font-weight:600}
+#all-wrap .all-scroll tbody tr td.b input,#all-wrap .all-scroll tbody tr td.r input{font-size:20px!important;font-weight:700;text-align:right;padding:2px 0}
+#all-wrap .all-scroll tbody tr td.c{grid-area:bal;color:var(--mut)!important;font-size:12px!important}
+#all-wrap .all-scroll tbody tr td.c::before{content:"باقی مشتری: ";font-weight:600}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(6){grid-area:cu}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(6) select{font-size:12px!important;text-align:right}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(7){grid-area:ds}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(7) input{text-align:right;font-size:12px!important;border-bottom:1px dashed var(--bd);border-radius:0}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(8){grid-area:mn;text-align:left}
+#all-wrap .all-scroll tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(8) .act-menu-btn{min-width:40px;min-height:40px;font-size:16px;border-radius:10px}
+#all-wrap .all-scroll tbody tr td.row-acts{grid-area:ac;display:flex;gap:8px;padding:4px 0 6px!important}
+#all-wrap .row-acts button{flex:1;min-height:44px;border:1px solid transparent;border-radius:12px;font:600 12px/1.2 "Vazirmatn",Tahoma,sans-serif;cursor:pointer}
+#all-wrap .row-acts .ra-edit{background:var(--card);color:var(--tx);border-color:var(--bd)}
+#all-wrap .row-acts .ra-b{background:var(--gainbg);color:var(--gain)}
+#all-wrap .row-acts .ra-r{background:var(--lossbg);color:var(--loss)}
+#all-wrap .all-scroll tbody tr.all-sumrow{background:var(--card);border-radius:0 0 16px 16px;box-shadow:0 4px 14px rgba(20,40,90,.06);margin-bottom:0}
+#all-wrap .all-scroll tbody tr.all-sumrow td{display:block;background:transparent!important;padding:6px 12px 12px!important;border-top:1px solid var(--bd)}
+#all-wrap .all-scroll tbody tr.del-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:12px;margin-top:12px}
+#all-wrap .all-scroll tbody tr.del-row td{border:0;background:transparent!important}
+#all-wrap .all-scroll tbody tr.all-noresult td{display:block;border:0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2290,6 +2340,7 @@ function txRowHtml(dispNum,idx,x,editableName){
     '<td><select class="t" onchange="updEnt('+idx+',\'cur\',this.value)">'+curOpts(x.cur)+'</select></td>'+
     '<td>'+descCell+'</td>'+
     '<td><button type="button" class="act-menu-btn" onclick="openRowActionModal('+idx+')" title="انتخاب ارسال یا حذف">⋮</button></td>'+
+    (editableName?'':'<td class="row-acts"><button type="button" class="ra-edit" onclick="openEditTx('+idx+')">ویرایش</button><button type="button" class="ra-b" onclick="newEntFor('+x.c+',\'b\')">برد جدید</button><button type="button" class="ra-r" onclick="newEntFor('+x.c+',\'r\')">رسید جدید</button></td>')+
     '</tr>';
 }
 
@@ -2374,6 +2425,14 @@ function pickCustFromRow(cid){
   if(inp)inp.value=nm;
   renderDrop();prev();renderFoot();
   setTimeout(function(){var b=document.getElementById('fb-inp');if(b){b.focus();}},0);
+}
+function newEntFor(cid,kind){
+  pickCustFromRow(cid);
+  setTimeout(function(){
+    var ins=document.querySelectorAll('#all-wrap tr.ent-in input.f');
+    var el=kind==='r'?ins[2]:ins[1];
+    if(el){el.focus();try{el.scrollIntoView({block:'center'});}catch(e){}}
+  },30);
 }
 // وقتی جستجو فقط یک مشتری را نشان بدهد، نام او خودکار در کادر ثبت قرار می‌گیرد
 function searchAutoName(){
