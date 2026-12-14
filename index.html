@@ -92,7 +92,11 @@ header{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;display:flex;al
 .cr-profit-bar strong{font-size:13.5px;direction:ltr}
 
 /* موجودی حساب پی / ام حواله */
-.cr-bal-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;align-items:stretch}
+.cr-bal-row{display:grid;grid-template-columns:1fr .95fr 1fr 1fr;gap:5px;align-items:stretch}
+.cr-extra-box{display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--tint-blue);border:1.5px solid var(--gain);border-radius:10px;padding:3px 4px}
+.cr-extra-title{border-radius:7px;padding:3px 2px;font:700 9px/1.25 "Vazirmatn",Tahoma,sans-serif;color:#fff;text-align:center;background:linear-gradient(135deg,#16a34a,#15803d)}
+.cr-extra-box .cr-bal-in input{font-size:11px}
+.cr-extra-note{color:var(--gain);font-weight:700}
 .cr-bal-row .cr-profit-bar{flex-direction:column;justify-content:center;gap:1px;padding:4px 5px;font-size:9px;text-align:center;min-width:0;line-height:1.35}
 .cr-bal-row .cr-profit-bar strong{font-size:13px}
 .cr-bal-box{display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--tint-blue);border:1.5px solid var(--bd);border-radius:10px;padding:3px 4px}
@@ -522,6 +526,12 @@ tr.cd-editable td{background:var(--tint-blue)}
           <div class="cr-profit-bar">
             <span>📈 فایده فیصدی این کردیت:</span>
             <strong id="crProfitPreview">0</strong>
+          </div>
+          <div class="cr-extra-box">
+            <div class="cr-extra-title">➕ مبلغ اضافی</div>
+            <div class="cr-bal-in">
+              <input type="number" id="crExtra" inputmode="decimal" placeholder="0" step="any" onfocus="this.select()" oninput="crUpdateProfitPreview()">
+            </div>
           </div>
           <div class="cr-bal-box hp" id="crBalBoxHp">
             <button type="button" class="cr-bal-title" onclick="crBalCheck('hp')" title="نمایش موجودی اصلی حساب پی">💰 حساب پی</button>
@@ -3617,7 +3627,9 @@ function crApplyUssdRules(rawUssd){
 function crUpdateProfitPreview(){
   var amt=parseFloat(crNormalizeAsciiDigits(document.getElementById('crAmount').value))||0;
   var pct=parseFloat(crNormalizeAsciiDigits(document.getElementById('crPercent').value))||0;
-  document.getElementById('crProfitPreview').textContent=crFormatNum((amt*pct)/100);
+  var exEl=document.getElementById('crExtra');
+  var ex=exEl?(parseFloat(crNormalizeAsciiDigits(exEl.value))||0):0;
+  document.getElementById('crProfitPreview').textContent=crFormatNum(Math.round(((amt*pct)/100+ex)*100)/100);
 }
 
 function crFilterUssd(input){
@@ -3770,8 +3782,8 @@ function crBalCheck(k){
   crKeypadDial(raw);
 }
 
-function crBuildCreditDesc(service, payType, phone){
-  return 'کردیت ' + service + (payType==='نقد'?' (نقد)':'') + (phone?' - '+phone:'');
+function crBuildCreditDesc(service, payType, phone, extra){
+  return 'کردیت ' + service + (payType==='نقد'?' (نقد)':'') + (phone?' - '+phone:'') + (Number(extra)?' (+'+crFormatNum(Number(extra))+' اضافی)':'');
 }
 
 function crSubmitTransaction(){
@@ -3798,7 +3810,12 @@ function crSubmitTransaction(){
   var service=srvInp&&srvInp.value?srvInp.value:rule.service;
   var rawPct=pctInp?crNormalizeAsciiDigits(pctInp.value).trim():'';
   var percent=rawPct!==''&&!isNaN(parseFloat(rawPct))?parseFloat(rawPct):rule.percent;
-  var profit=crFormatNum((amount*percent)/100);
+  var extraInp=document.getElementById('crExtra');
+  var extra=extraInp?(parseFloat(crNormalizeAsciiDigits(extraInp.value))||0):0;
+  if(extra<0)extra=0;
+  var pctProfit=(amount*percent)/100;
+  // فایده کل = فایده فیصدی + مبلغ اضافی (برای جمع‌های خلاصه و سرمایه)
+  var profit=crFormatNum(Math.round((pctProfit+extra)*100)/100);
   var finalDialCode=crBuildDialString(validPhone,amount);
   if(!finalDialCode){
     crShowAlert('خطا در ساخت کد دستوری؛ شماره را بررسی کنید.','خطا');
@@ -3818,6 +3835,7 @@ function crSubmitTransaction(){
     amount:amount,
     percent:percent,
     profit:profit,
+    extra:extra,
     type:crPaymentType,
     service:service,
     time:timeStr,
@@ -3839,10 +3857,10 @@ function crSubmitTransaction(){
   }
   S.ent.push({
     c:cObj.id,
-    b:amount,
-    r:crPaymentType==='نقد'?amount:0,
+    b:amount+extra,
+    r:crPaymentType==='نقد'?amount+extra:0,
     cur:'afn',
-    d:crBuildCreditDesc(service, crPaymentType, validPhone),
+    d:crBuildCreditDesc(service, crPaymentType, validPhone, extra),
     date:today(),
     ts:Date.now(),
     crId:recId
@@ -3862,6 +3880,7 @@ function crSubmitTransaction(){
   ussdInp.value='';
   amtInp.value='';
   pctInp.value='';
+  if(extraInp)extraInp.value='';
   crUpdateNetworkBadge(null);
   crUpdateProfitPreview();
   crSetPaymentType('قرض');
@@ -3886,7 +3905,7 @@ function crToggleRecordType(id){
     S.ent=S.ent.map(function(x){
       if(x.crId===id){
         x.r=target.type==='نقد'?x.b:0;
-        x.d=crBuildCreditDesc(target.service, target.type, target.phone);
+        x.d=crBuildCreditDesc(target.service, target.type, target.phone, target.extra);
       }
       return x;
     });
@@ -3960,7 +3979,8 @@ function crRender(){
       '<div class="cr-hist-meta">'+
         '<span>مبلغ: <b>'+fmt(item.amount)+'</b></span>'+
         '<span>سرویس: <b>'+esc(item.service)+'</b> ('+item.percent+'%)</span>'+
-        '<span style="color:var(--gain)">فایده: <b>'+fmt(item.profit)+'</b></span>'+
+        '<span style="color:var(--gain)">فایده: <b>'+fmt((Number(item.profit)||0)-(Number(item.extra)||0))+'</b></span>'+
+        (Number(item.extra)?'<span class="cr-extra-note">فایده اضافی: <b>'+fmt(item.extra)+'</b></span>':'')+
         '<span style="color:var(--mut)">🕒 '+esc(item.time||'')+'</span>'+
       '</div>'+
       '<div class="cr-hist-acts">'+
