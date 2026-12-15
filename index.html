@@ -374,7 +374,7 @@ header{gap:6px}
 .cr-fh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cr-act-chk{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--blue);cursor:pointer}
 .cr-act-chk input{width:20px;height:20px}
-.all-scroll{overflow-y:auto}
+.all-scroll{overflow-y:auto;max-height:calc(100vh - 270px);max-height:calc(100dvh - 270px);min-height:260px}
 .all-scroll thead th{position:sticky;top:0;z-index:2;background:var(--th);color:#fff}
 .all-scroll thead tr.ent-in td{position:sticky;top:var(--allhh,26px);z-index:2}
 .ent-bal{margin:6px 0;padding:6px 10px;border-radius:9px;background:var(--tint-blue);color:var(--blue);font-size:10px;font-weight:700;line-height:1.8}
@@ -456,6 +456,8 @@ tr.cd-editable td{background:var(--tint-blue)}
 #all-wrap .ent-go{width:100%;min-width:0;padding:7px 0;font-size:10.5px;background:#fff;color:#1d3b75;border-radius:8px;box-shadow:none}
 #all-wrap tr.all-sumrow td{background:transparent!important;padding:0 6px 9px!important;text-align:right;border-bottom:1px solid var(--bd)}
 #all-wrap tbody tr.all-sumrow:last-child td{border-bottom:0}
+#all-wrap .cust-inline-detail td{padding:7px!important;background:var(--stripe)!important;border-top:1px solid var(--bd);}
+#all-wrap .cust-inline-detail .cust-detail-head{margin-top:0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1406,7 +1408,7 @@ function closeEditTx(){
   if(cdEditMode){cdEditMode=false;try{renderCustDetail();}catch(e){}}
 }
 function renameCustomerEverywhere(custId,newName){
-  var c=S.cust.filter(function(x){return x.id===custId;})[0];
+  var c=S.cust.filter(function(x){return x.id==custId;})[0];
   if(!c)return;
   var old=c.n;
   c.n=newName;
@@ -2298,7 +2300,7 @@ function txRowHtml(dispNum,idx,x,editableName){
   }
   var nameCell=editableName
     ? '<input class="t" value="'+esc(cname(x.c))+'" onchange="updEnt('+idx+',\'n\',this.value)">'
-    : '<button type="button" class="cust-btn" onclick="openCustDetail('+x.c+');pickCustFromRow('+x.c+')">'+esc(cname(x.c))+'</button>';
+    : '<button type="button" class="cust-btn" onclick="openCustDetail('+x.c+')">'+esc(cname(x.c))+'</button>';
 
   var bk=dateBucket(x.date);
   var dateTag=bk==='today'?'امروز':bk==='yesterday'?'دیروز':(x.date||'قبل');
@@ -2553,10 +2555,15 @@ function setCustDetailFilterMode(mode){
 }
 
 function openCustDetail(custId){
-  selectedCustId=custId;
-  custPeriod='all';
-  cdShowAll=false;
-  cdEditMode=false;
+  if(selectedCustId===custId){
+    selectedCustId=null;
+  }else{
+    selectedCustId=custId;
+    custPeriod='all';
+    cdShowAll=false;
+    cdEditMode=false;
+  }
+  renderAllBox();
   renderCustDetail();
   renderFoot();
 }
@@ -2566,6 +2573,7 @@ function closeCustDetail(){
   cdEditMode=false;
   pend='';
   pendIdx=null;
+  renderAllBox();
   renderCustDetail();
   renderFoot();
 }
@@ -2697,6 +2705,9 @@ function renderAllBox(){
   } else {
     for(var k=0;k<filtered.length;k++){
       h+=txRowHtml(k+1,filtered[k].idx,filtered[k].row,false)+custSumRowHtml(filtered[k].row.c);
+      if(selectedCustId===filtered[k].row.c){
+        h+='<tr class="cust-inline-detail"><td colspan="8"><div id="cust-detail-inline"></div></td></tr>';
+      }
     }
   }
   box.innerHTML=h+'</tbody></table></div>';
@@ -2706,24 +2717,13 @@ function renderAllBox(){
   allSearchApply();
   renderFoot();
 }
-// ارتفاع جدول را طوری ثابت می‌کند که فقط ۶ مشتری آخر دیده شود؛ بقیه با اسکرول
+// جدول تا پایین فضای قابل‌مشاهده گوشی ادامه دارد؛ همه مشتریان با اسکرول دیده می‌شوند.
 function limitAllRows(){
   var sc=document.querySelector('#all-wrap .all-scroll');
   if(!sc)return;
   sc.style.maxHeight='';
   var firstHead=sc.querySelector('thead tr.ent-in')||sc.querySelector('thead tr');
-  if(!firstHead||!firstHead.offsetHeight)return;
-  sc.style.setProperty('--allhh',firstHead.offsetHeight+'px');
-  var trs=Array.prototype.filter.call(sc.querySelectorAll('tbody tr'),function(tr){return tr.style.display!=='none'&&!tr.classList.contains('all-sumrow');});
-  if(trs.length<=6)return;
-  var head=sc.querySelector('thead');
-  var h=head?head.offsetHeight:0;
-  for(var i=0;i<6;i++){
-    h+=trs[i].offsetHeight;
-    var nx=trs[i].nextElementSibling;
-    if(nx&&nx.classList.contains('all-sumrow')&&nx.style.display!=='none')h+=nx.offsetHeight;
-  }
-  sc.style.maxHeight=(h+2)+'px';
+  if(firstHead&&firstHead.offsetHeight)sc.style.setProperty('--allhh',firstHead.offsetHeight+'px');
 }
 // جست‌وجوی داخل جدول اصلی: فقط ردیف‌ها را پنهان/نمایان می‌کند؛ ترتیب و شماره ردیف‌ها عوض نمی‌شود
 function allSearchFilter(q){
@@ -2739,7 +2739,7 @@ function allSearchApply(){
   var shown=0,lastHit=true;
   sc.querySelectorAll('tbody tr').forEach(function(tr){
     if(tr.classList.contains('all-noresult'))return;
-    if(tr.classList.contains('all-sumrow')){tr.style.display=lastHit?'':'none';return;}
+    if(tr.classList.contains('all-sumrow')||tr.classList.contains('cust-inline-detail')){tr.style.display=lastHit?'':'none';return;}
     var cell=tr.cells&&tr.cells[1];
     var name=cell?cell.textContent:'';
     var hit=!nq||(cell&&crNormalizeSearchText(name).indexOf(nq)>-1);
@@ -2838,7 +2838,7 @@ function cdInPeriod(r,p){
   return true;
 }
 function renderCustDetail(){
-  var box=document.getElementById('cust-detail-wrap');
+  var box=document.getElementById('cust-detail-inline')||document.getElementById('cust-detail-wrap');
   if(!box)return;
   if(selectedCustId==null){
     box.style.display='none';
