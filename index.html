@@ -443,6 +443,7 @@ tr.cd-editable td{background:var(--tint-blue)}
 #all-wrap .all-scroll thead tr.ent-in td{top:0!important;background:var(--th)!important;color:#fff!important;padding:5px 2px;vertical-align:middle}
 #all-wrap .all-scroll thead tr.ent-in td.c{color:#fff!important;font-size:11px!important}
 #all-wrap .all-scroll thead tr.ent-in .f{font-size:10.5px!important;padding:5px 3px;border-radius:8px}
+#all-wrap .combo-item{color:var(--tx);font-size:11px;padding:8px 10px}
 #all-wrap .ent-go{width:100%;min-width:0;padding:7px 0;font-size:10.5px;background:#fff;color:#1d3b75;border-radius:8px;box-shadow:none}
 #all-wrap tr.all-sumrow td{background:transparent!important;padding:0 6px 9px!important;text-align:right;border-bottom:1px solid var(--bd)}
 #all-wrap tbody tr.all-sumrow:last-child td{border-bottom:0}
@@ -655,9 +656,6 @@ tr.cd-editable td{background:var(--tint-blue)}
 
   <section class="tab-panel" id="tab-customers">
     <div class="card">
-      <div class="card-title">
-        <h2>📒 حساب صرافی</h2>
-      </div>
       <div id="msg"></div>
       <div id="all-wrap" class="all-box" style="display:none"></div>
       <div id="ent-bal" class="ent-bal" style="display:none"></div>
@@ -2348,11 +2346,14 @@ function activeCustId(){
 }
 
 function matchesCust(query){
-  var q=String(query||'').trim();
+  var q=crNormalizeSearchText(String(query||'').trim());
   if(!q)return S.cust.slice();
-  return S.cust.filter(function(c){
-    return c.n.indexOf(q)>=0;
+  var starts=[],has=[];
+  S.cust.forEach(function(c){
+    var i=crNormalizeSearchText(c.n).indexOf(q);
+    if(i===0)starts.push(c);else if(i>0)has.push(c);
   });
+  return starts.concat(has);
 }
 
 function positionDrop(){
