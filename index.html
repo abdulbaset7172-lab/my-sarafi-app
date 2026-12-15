@@ -440,9 +440,10 @@ tr.cd-editable td{background:var(--tint-blue)}
 #all-wrap .et td.c{font-weight:700;color:var(--tx)}
 #all-wrap .row-acts{display:none!important}
 #all-wrap .all-scroll thead tr:not(.ent-in){display:none}
-#all-wrap .all-scroll thead tr.ent-in td{background:var(--th)!important;color:#fff!important;padding:11px 2px;vertical-align:middle}
+#all-wrap .all-scroll thead tr.ent-in td{top:0!important;background:var(--th)!important;color:#fff!important;padding:5px 2px;vertical-align:middle}
 #all-wrap .all-scroll thead tr.ent-in td.c{color:#fff!important;font-size:11px!important}
-#all-wrap .all-scroll thead tr.ent-in .f{font-size:11px!important;padding:9px 3px;border-radius:9px}
+#all-wrap .all-scroll thead tr.ent-in .f{font-size:10.5px!important;padding:5px 3px;border-radius:8px}
+#all-wrap .ent-go{width:100%;min-width:0;padding:7px 0;font-size:10.5px;background:#fff;color:#1d3b75;border-radius:8px;box-shadow:none}
 #all-wrap tr.all-sumrow td{background:transparent!important;padding:0 6px 9px!important;text-align:right;border-bottom:1px solid var(--bd)}
 #all-wrap tbody tr.all-sumrow:last-child td{border-bottom:0}
 </style>
@@ -660,9 +661,6 @@ tr.cd-editable td{background:var(--tint-blue)}
       <div id="msg"></div>
       <div id="all-wrap" class="all-box" style="display:none"></div>
       <div id="ent-bal" class="ent-bal" style="display:none"></div>
-      <div class="btn-row">
-        <button class="go" onclick="addEnt()">ثبت</button>
-      </div>
       <div id="cust-detail-wrap" style="display:none"></div>
     </div>
   </section>
@@ -2522,7 +2520,7 @@ function entRowHtml(){
     h+='<option value="'+c+'"'+(F.cur===c?' selected':'')+'>'+CUR[c]+'</option>';
   });
   h+='</select></td>';
-  h+='<td><input class="f" placeholder="توضیحات" value="'+esc(F.d)+'" onchange="F.d=this.value"></td><td></td></tr>';
+  h+='<td><input class="f" placeholder="توضیحات" value="'+esc(F.d)+'" onchange="F.d=this.value"></td><td><button type="button" class="go ent-go" onclick="addEnt()">ثبت</button></td></tr>';
   return h;
 }
 
@@ -2666,7 +2664,7 @@ function limitAllRows(){
   var sc=document.querySelector('#all-wrap .all-scroll');
   if(!sc)return;
   sc.style.maxHeight='';
-  var firstHead=sc.querySelector('thead tr');
+  var firstHead=sc.querySelector('thead tr.ent-in')||sc.querySelector('thead tr');
   if(!firstHead||!firstHead.offsetHeight)return;
   sc.style.setProperty('--allhh',firstHead.offsetHeight+'px');
   var trs=Array.prototype.filter.call(sc.querySelectorAll('tbody tr'),function(tr){return tr.style.display!=='none'&&!tr.classList.contains('all-sumrow');});
@@ -2689,6 +2687,7 @@ function allSearchFilter(q){
 function allSearchApply(){
   var sc=document.querySelector('#all-wrap .all-scroll');
   if(!sc)return;
+  sc.scrollTop=0;
   var nq=crNormalizeSearchText(allSearchQ||'');
   var shown=0,lastHit=true;
   sc.querySelectorAll('tbody tr').forEach(function(tr){
