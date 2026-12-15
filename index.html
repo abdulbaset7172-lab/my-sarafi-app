@@ -1408,12 +1408,13 @@ function closeEditTx(){
   if(cdEditMode){cdEditMode=false;try{renderCustDetail();}catch(e){}}
 }
 function renameCustomerEverywhere(custId,newName){
-  var c=S.cust.filter(function(x){return x.id==custId;})[0];
-  if(!c)return;
+  var c=S.cust.filter(function(x){return String(x.id)===String(custId);})[0];
+  if(!c)return false;
   var old=c.n;
   c.n=newName;
   (S.cr||[]).forEach(function(r){if(r.name===old)r.name=newName;});
   (S.crContacts||[]).forEach(function(ct){if(ct.name===old)ct.name=newName;});
+  return true;
 }
 function saveEditTx(){
   var x=S.ent[editTxIdx];
@@ -1441,7 +1442,12 @@ function saveEditTx(){
     if(!tm||+tm[1]>23||+tm[2]>59){crShowAlert('ساعت را مثل 14:30 بنویس.','ویرایش');return;}
     hh=+tm[1];mi=+tm[2];
   }
-  if(name!==cname(x.c))renameCustomerEverywhere(x.c,name);
+  if(name!==cname(x.c)){
+    if(!renameCustomerEverywhere(x.c,name)){
+      crShowAlert('نام مشتری ذخیره نشد؛ دوباره تلاش کن.','خطا در ویرایش نام');
+      return;
+    }
+  }
   x.b=b;x.r=r;x.cur=cur;x.d=desc;
   x.date=jy+'/'+jm+'/'+jd;
   if(hh!==null){
@@ -2715,13 +2721,32 @@ function renderAllBox(){
   renderDrop();
   fit();
   allSearchApply();
+  // با شروع اسکرول جدول مشتریان، جزئیات بازشده همان لحظه جمع می‌شود.
+  var detailScroll=document.querySelector('#all-wrap .all-scroll');
+  if(detailScroll){
+    detailScroll.addEventListener('scroll',function(){
+      if(selectedCustId==null)return;
+      selectedCustId=null;
+      cdEditMode=false;
+      var detailRow=detailScroll.querySelector('.cust-inline-detail');
+      if(detailRow)detailRow.remove();
+    },{passive:true});
+  }
   renderFoot();
 }
 // جدول تا پایین فضای قابل‌مشاهده گوشی ادامه دارد؛ همه مشتریان با اسکرول دیده می‌شوند.
 function limitAllRows(){
   var sc=document.querySelector('#all-wrap .all-scroll');
   if(!sc)return;
-  sc.style.maxHeight='';
+  // جدول از محل شروع خودش تا انتهای صفحه گوشی ارتفاع می‌گیرد؛
+  // در صورت زیاد بودن مشتریان، اسکرول فقط داخل همین جدول انجام می‌شود.
+  var top=sc.getBoundingClientRect().top;
+  var viewport=(window.visualViewport&&window.visualViewport.height)
+    ?window.visualViewport.height:window.innerHeight;
+  var available=Math.max(180,Math.floor(viewport-top-8));
+  sc.style.height=available+'px';
+  sc.style.maxHeight=available+'px';
+  sc.style.minHeight='0';
   var firstHead=sc.querySelector('thead tr.ent-in')||sc.querySelector('thead tr');
   if(firstHead&&firstHead.offsetHeight)sc.style.setProperty('--allhh',firstHead.offsetHeight+'px');
 }
@@ -4582,6 +4607,8 @@ function render(){
   bootCloudAuth();
   try{
     window.addEventListener('resize',function(){try{limitAllRows();}catch(e){}});
+    if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){try{limitAllRows();}catch(e){}});
+    window.addEventListener('orientationchange',function(){setTimeout(function(){try{limitAllRows();}catch(e){}},120);});
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){try{limitAllRows();}catch(e){}});
   }catch(e){}
 })();
