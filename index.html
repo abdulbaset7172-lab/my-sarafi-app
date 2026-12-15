@@ -2347,13 +2347,10 @@ function activeCustId(){
 
 function matchesCust(query){
   var q=crNormalizeSearchText(String(query||'').trim());
-  if(!q)return S.cust.slice();
-  var starts=[],has=[];
-  S.cust.forEach(function(c){
-    var i=crNormalizeSearchText(c.n).indexOf(q);
-    if(i===0)starts.push(c);else if(i>0)has.push(c);
+  if(!q)return [];
+  return S.cust.filter(function(c){
+    return crNormalizeSearchText(c.n).indexOf(q)===0;
   });
-  return starts.concat(has);
 }
 
 function positionDrop(){
@@ -2512,7 +2509,7 @@ function renderMsgBox(){
 function entRowHtml(){
   var h='<tr class="in ent-in">'+
     '<td>＋</td>'+
-    '<td><div class="combo"><input id="fn-inp" class="f" autocomplete="off" placeholder="نام مشتری" value="'+esc(F.n)+'" onfocus="dropOpen=true;renderDrop()" oninput="F.n=this.value;dropOpen=true;renderDrop();prev();renderFoot()" onchange="F.n=this.value;prev();renderFoot()"><div id="fn-list" class="combo-list" style="display:none"></div></div></td>';
+    '<td><div class="combo"><input id="fn-inp" class="f" autocomplete="off" placeholder="نام مشتری" value="'+esc(F.n)+'" onfocus="dropOpen=false;renderDrop()" oninput="F.n=this.value;dropOpen=true;renderDrop();prev();renderFoot()" onchange="F.n=this.value;prev();renderFoot()"><div id="fn-list" class="combo-list" style="display:none"></div></div></td>';
   h+='<td><input id="fb-inp" class="f" inputmode="numeric" placeholder="برد" value="'+esc(groupedAmount(F.b))+'" oninput="amountInput(this,\'b\')" onblur="amountBlur(this)"></td>';
   h+='<td><input class="f" inputmode="numeric" placeholder="رسید" value="'+esc(groupedAmount(F.r))+'" oninput="amountInput(this,\'r\')" onblur="amountBlur(this)"></td>';
   h+='<td class="c" id="prev">'+previewBalance()+'</td>';
