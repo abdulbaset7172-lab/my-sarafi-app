@@ -2508,8 +2508,7 @@ function renderMsgBox(){
 // ردیف ثبت (حالا بالای جدول اصلی قرار دارد)
 function entRowHtml(){
   var h='<tr class="in ent-in">'+
-    '<td>＋</td>'+
-    '<td><div class="combo"><input id="fn-inp" class="f" autocomplete="off" placeholder="نام مشتری" value="'+esc(F.n)+'" onfocus="dropOpen=false;renderDrop()" oninput="F.n=this.value;dropOpen=true;renderDrop();prev();renderFoot()" onchange="F.n=this.value;prev();renderFoot()"><div id="fn-list" class="combo-list" style="display:none"></div></div></td>';
+    '<td colspan="2"><div class="combo"><input id="fn-inp" class="f" autocomplete="off" placeholder="نام مشتری" value="'+esc(F.n)+'" onfocus="dropOpen=false;renderDrop()" oninput="F.n=this.value;dropOpen=true;renderDrop();prev();renderFoot()" onchange="F.n=this.value;prev();renderFoot()"><div id="fn-list" class="combo-list" style="display:none"></div></div></td>';
   h+='<td><input id="fb-inp" class="f" inputmode="numeric" placeholder="برد" value="'+esc(groupedAmount(F.b))+'" oninput="amountInput(this,\'b\')" onblur="amountBlur(this)"></td>';
   h+='<td><input class="f" inputmode="numeric" placeholder="رسید" value="'+esc(groupedAmount(F.r))+'" oninput="amountInput(this,\'r\')" onblur="amountBlur(this)"></td>';
   h+='<td class="c" id="prev">'+previewBalance()+'</td>';
@@ -2622,13 +2621,13 @@ function renderAllBox(){
     '</div>'+
   '</div>'+
   '<div class="sc all-scroll"><table class="et"><colgroup>'+
-    '<col style="width:6%">'+
+    '<col style="width:5%">'+
     '<col style="width:17.5%">'+
-    '<col style="width:14%">'+
-    '<col style="width:14%">'+
-    '<col style="width:13%">'+
-    '<col style="width:10%">'+
-    '<col style="width:15.5%">'+
+    '<col style="width:13.5%">'+
+    '<col style="width:13.5%">'+
+    '<col style="width:11%">'+
+    '<col style="width:14.5%">'+
+    '<col style="width:15%">'+
     '<col style="width:10%">'+
     '</colgroup><thead><tr>'+
     '<th>ردیف</th>'+
