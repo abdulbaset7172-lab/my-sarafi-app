@@ -467,6 +467,33 @@ tr.cd-editable td{background:var(--tint-blue)}
 #all-wrap .et td.nm .cust-btn{display:block;width:100%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
 /* شماره ردیف: عدد سه‌رقمی در یک خط بماند */
 #all-wrap .et tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:first-child{white-space:nowrap;word-break:normal;font-size:9px;padding-left:0;padding-right:1px}
+
+/* ===== تب کردیت: دو بخش، فرم جمع‌وجور، جدول مشتریان کردیت ===== */
+.cr-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.cr-seg-btn{border:1.5px solid var(--bd);background:var(--card);color:var(--mut);border-radius:10px;padding:8px 4px;font:700 11px/1.3 "Vazirmatn",Tahoma,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:.15s}
+.cr-seg-btn.active{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-color:#15803d;box-shadow:0 2px 8px rgba(22,163,74,.28)}
+#crPanelForm .card{padding:7px 8px;margin-bottom:6px}
+#crPanelForm .card-title{margin-bottom:5px;padding-bottom:4px}
+#crPanelForm .cr-form-grid{gap:5px}
+#crPanelForm .cr-field{gap:2px}
+#crPanelForm .cr-input-box{padding:1px 6px}
+#crPanelForm .cr-input-box input,#crPanelForm .cr-input-box select{min-height:24px}
+#crPanelForm .cr-icon-btn{height:24px}
+#crPanelForm .cr-pay-btn{min-height:27px;padding:3px 6px}
+#crPanelForm .cr-submit-btn{padding:7px 10px}
+.crc-scroll{max-height:62vh;overflow:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+.crc-table th{font-size:9.5px;padding:7px 2px}
+.crc-table td{padding:6px 3px}
+.crc-name{border:0;background:none;color:var(--blue);font:700 11px/1.3 "Vazirmatn",Tahoma,sans-serif;cursor:pointer;text-align:right;width:100%;word-break:break-word;padding:2px}
+.crc-row.sel td{background:var(--tint-blue)}
+.crc-b{color:var(--gain);font-weight:700}
+.crc-r{color:var(--loss);font-weight:700}
+.crc-bal{font-weight:700;font-size:10px}
+.crc-bal.debt{color:var(--loss)}
+.crc-bal.cred{color:var(--gain)}
+.crc-bal.zero{color:var(--mut)}
+.crc-detail>td{background:var(--card);text-align:right!important;padding:6px!important}
+.crc-pay{display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:6px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -547,10 +574,15 @@ tr.cd-editable td{background:var(--tint-blue)}
 
 <div class="wrap">
   <section class="tab-panel active" id="tab-credit">
+    <div class="cr-seg">
+      <button type="button" class="cr-seg-btn active" id="crSegForm" onclick="crSetSection('form')">💳 ثبت و ارسال کردیت</button>
+      <button type="button" class="cr-seg-btn" id="crSegCust" onclick="crSetSection('cust')">📒 جدول مشتریان کردیت</button>
+    </div>
+    <div id="crPanelForm">
     <div class="card credit-accent">
       <div class="card-title">
         <h2>💳 ثبت و ارسال کردیت</h2>
-        <span style="font-size:9px;color:var(--mut)">ثبت هم‌زمان در صرافی</span>
+        <span style="font-size:9px;color:var(--mut)">حساب مستقل کردیت</span>
       </div>
 
       <div class="cr-form-grid">
@@ -632,7 +664,7 @@ tr.cd-editable td{background:var(--tint-blue)}
         </div>
 
         <div class="cr-field">
-          <span class="cr-lbl">💳 نوع پرداخت در صرافی</span>
+          <span class="cr-lbl">💳 نوع پرداخت</span>
           <div class="cr-pay-toggle">
             <button type="button" id="crBtnCash" class="cr-pay-btn" onclick="crSetPaymentType('نقد')">○ نقد (تسویه)</button>
             <button type="button" id="crBtnLoan" class="cr-pay-btn active-loan" onclick="crSetPaymentType('قرض')">✔ قرض (بردگی مشتری)</button>
@@ -640,8 +672,7 @@ tr.cd-editable td{background:var(--tint-blue)}
         </div>
 
         <button type="button" class="cr-submit-btn" onclick="crSubmitTransaction()">
-          <span>➤ ثبت در صرافی و ارسال کردیت</span>
-          <small>(باز شدن صفحه کلید تماس با کد کامل USSD)</small>
+          <span>➤ ثبت و ارسال کردیت</span>
         </button>
       </div>
     </div>
@@ -670,6 +701,18 @@ tr.cd-editable td{background:var(--tint-blue)}
           </select>
         </div>
         <div class="cr-hist-list" id="crHistList"></div>
+      </div>
+    </div>
+    </div>
+
+    <div id="crPanelCust" style="display:none">
+      <div class="card credit-accent">
+        <div class="card-title">
+          <h2>📒 جدول مشتریان کردیت</h2>
+          <span id="crcCount" style="font-size:9px;color:var(--mut)"></span>
+        </div>
+        <input type="search" id="crcSearch" class="cr-set-inp" style="padding:7px;margin-bottom:6px" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
+        <div id="crcWrap"></div>
       </div>
     </div>
   </section>
@@ -780,6 +823,41 @@ tr.cd-editable td{background:var(--tint-blue)}
     </div>
     <div id="plReasonBody"></div>
     <button type="button" class="go" onclick="closePlReasonModal()">فهمیدم</button>
+  </div>
+</div>
+
+<div class="cr-modal" id="crcRowModal" onclick="if(event.target===this) crcCloseMenu()">
+  <div class="cr-sheet">
+    <div class="cr-modal-title">
+      <span>تراکنش کردیت</span>
+      <button type="button" class="close-btn" onclick="crcCloseMenu()">✕</button>
+    </div>
+    <div id="crcRowInfo" style="font-size:10px;color:var(--mut)"></div>
+    <button type="button" class="row-opt-btn send" onclick="crcMenuSend()">📤 ارسال</button>
+    <button type="button" class="row-opt-btn send" onclick="crcMenuEdit()">✏️ ویرایش</button>
+    <button type="button" class="row-opt-btn del" onclick="crcMenuDelete()">🗑 حذف بشه</button>
+  </div>
+</div>
+
+<div class="cr-modal" id="crcEditModal" onclick="if(event.target===this) crcCloseEdit()">
+  <div class="cr-sheet">
+    <div class="cr-modal-title">
+      <span>✏️ ویرایش مشتری و تراکنش کردیت</span>
+      <button type="button" class="close-btn" onclick="crcCloseEdit()">✕</button>
+    </div>
+    <div><span class="cr-mini-lbl">نام مشتری</span><input type="text" id="crcEdName" class="cr-set-inp"></div>
+    <div style="font-size:9px;color:var(--mut);margin-top:-4px">تغییر نام، نام همه‌ی تراکنش‌های همین مشتری کردیت را عوض می‌کند.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <div><span class="cr-mini-lbl">برد مشتری</span><input type="text" id="crcEdB" class="cr-set-inp" inputmode="decimal" oninput="this.value=groupedAmount(this.value)"></div>
+      <div><span class="cr-mini-lbl">رسید مشتری</span><input type="text" id="crcEdR" class="cr-set-inp" inputmode="decimal" oninput="this.value=groupedAmount(this.value)"></div>
+      <div><span class="cr-mini-lbl">تاریخ (مثل 1405/09/20)</span><input type="text" id="crcEdDate" class="cr-set-inp" style="direction:ltr;text-align:center" inputmode="numeric"></div>
+      <div><span class="cr-mini-lbl">ساعت</span><input type="time" id="crcEdTime" class="cr-set-inp" style="direction:ltr;text-align:center"></div>
+      <div style="grid-column:1/-1"><span class="cr-mini-lbl">توضیحات</span><input type="text" id="crcEdDesc" class="cr-set-inp"></div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="go sec" onclick="crcCloseEdit()">انصراف</button>
+      <button type="button" class="go" style="background:#15803d" onclick="crcSaveEdit()">💾 ذخیره ویرایش</button>
+    </div>
   </div>
 </div>
 
@@ -1013,6 +1091,10 @@ if(!S.ent){
   });
 }
 delete S.tx;
+if(!Array.isArray(S.crCust))S.crCust=[];
+if(!Array.isArray(S.crEnt))S.crEnt=[];
+if(!S.crNid)S.crNid=1;
+crMigrateLegacy(S);
 
 // Supabase authentication and per-user cloud storage
 var SUPABASE_URL='https://ihttwdcystdzqiirhiab.supabase.co';
@@ -1021,8 +1103,41 @@ var CLOUD_TABLE='user_data'; // اگر نام جدول شما فرق دارد ف
 var cloudClient=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudAgain=false;
 var cloudUserId=null,cloudStamp=null,cloudPulling=false,authBusy=false,cloudLastError='',cloudChannel=null;
 var legacySarafiData=null;
-function emptySarafiData(){return {cust:[],ent:[],rep:[],nid:1,cashAfn:'',cashKal:'',cashTmn:'',cashTmnBank:'',cashCr:'',rt:'',rtBank:'',rk:'',cr:[],crContacts:[],exp:[],crSettings:crDefaultSettings(),showCapDetails:false};}
+function emptySarafiData(){return {cust:[],ent:[],rep:[],nid:1,crCust:[],crEnt:[],crNid:1,cashAfn:'',cashKal:'',cashTmn:'',cashTmnBank:'',cashCr:'',rt:'',rtBank:'',rk:'',cr:[],crContacts:[],exp:[],crSettings:crDefaultSettings(),showCapDetails:false};}
 try{var legacyRaw=localStorage.getItem('sarrafi2');if(legacyRaw)legacySarafiData=JSON.parse(legacyRaw);}catch(e){}
+
+// انتقال یک‌باره‌ی سوابق قدیمی کردیت (ردیف‌های دارای crId) از سوابق صرافی به دفتر مستقل کردیت.
+// هیچ سابقه‌ای حذف یا تغییر مبلغ/تاریخ نمی‌کند؛ فقط به دفتر کردیت منتقل می‌شود.
+function crMigrateLegacy(d){
+  if(!d||typeof d!=='object')return d;
+  if(!Array.isArray(d.crCust))d.crCust=[];
+  if(!Array.isArray(d.crEnt))d.crEnt=[];
+  if(!d.crNid)d.crNid=1;
+  if(!Array.isArray(d.ent)||!Array.isArray(d.cust))return d;
+  var legacy=d.ent.filter(function(x){return x&&x.crId!=null;});
+  if(!legacy.length)return d;
+  var idMap={};
+  legacy.forEach(function(x){
+    var key=String(x.c);
+    if(idMap[key]==null){
+      var old=d.cust.filter(function(c){return String(c.id)===key;})[0];
+      var nm=old?old.n:'مشتری عمومی';
+      var ex=d.crCust.filter(function(c){return c.n===nm;})[0];
+      if(!ex){ex={id:d.crNid++,n:nm};d.crCust.push(ex);}
+      idMap[key]=ex.id;
+    }
+    var e=Object.assign({},x);
+    e.c=idMap[key];
+    d.crEnt.push(e);
+  });
+  d.ent=d.ent.filter(function(x){return !(x&&x.crId!=null);});
+  Object.keys(idMap).forEach(function(key){
+    if(!d.ent.some(function(x){return String(x.c)===key;})){
+      d.cust=d.cust.filter(function(c){return String(c.id)!==key;});
+    }
+  });
+  return d;
+}
 
 // تکمیل فیلدهای ناقص داده‌ای که از ابر یا حافظه می‌آید (مثل ابتدای برنامه)
 function authNormalize(d){
@@ -1031,8 +1146,10 @@ function authNormalize(d){
  delete d.tx;
  var base=emptySarafiData();
  Object.keys(base).forEach(function(k){if(d[k]==null)d[k]=base[k];});
- ['cust','ent','rep','cr','crContacts','exp'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});
+ ['cust','ent','rep','cr','crContacts','exp','crCust','crEnt'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});
  if(!d.nid)d.nid=1;
+ if(!d.crNid)d.crNid=1;
+ crMigrateLegacy(d);
  if(typeof d.showCapDetails!=='boolean')d.showCapDetails=false;
  var defS=crDefaultSettings();
  if(!d.crSettings||typeof d.crSettings!=='object')d.crSettings=defS;
@@ -1421,8 +1538,6 @@ function renameCustomerEverywhere(custId,newName){
   if(!c)return false;
   var old=c.n;
   c.n=newName;
-  (S.cr||[]).forEach(function(r){if(r.name===old)r.name=newName;});
-  (S.crContacts||[]).forEach(function(ct){if(ct.name===old)ct.name=newName;});
   return true;
 }
 function saveEditTx(){
@@ -2214,6 +2329,7 @@ function openSendCrModal(crId){
 }
 
 function closeSendTxModal(){
+  activeSendCrcIdx=null;
   activeSendTxIdx=null;
   activeSendCrId=null;
   document.getElementById('sendTxModal').classList.remove('open');
@@ -2250,11 +2366,29 @@ function buildSendTxMessage(){
       (isReceipt?'مبلغ رسیده گی شما':'مبلغ برده گی شما')+' : '+fmt(item.amount)+' افغانی'
     ];
     if(incTotal && incTotal.checked){
-      var cObj=S.cust.filter(function(c){return c.n===item.name;})[0];
-      var totCr=cObj?totals('afn',cObj.id):{b:isReceipt?0:num(item.amount),r:isReceipt?num(item.amount):0};
+      var cObj=S.crCust.filter(function(c){return c.n===item.name;})[0];
+      var totCr=cObj?crcTotals(cObj.id):{b:isReceipt?0:num(item.amount),r:isReceipt?num(item.amount):0};
       linesCr.push(formatTotalBalanceLine(totCr.b, totCr.r, 'افغانی'));
     }
     return linesCr.join('\n');
+  }
+
+  if(activeSendCrcIdx!=null){
+    var cx=S.crEnt[activeSendCrcIdx];
+    if(!cx)return '';
+    var cbV=num(cx.b),crV=num(cx.r);
+    var cIsReceipt=crV>0&&cbV===0;
+    var cLines=[
+      'با تشکر از شما',
+      cIsReceipt?'رسیده گی شما ثبت گردید':'برده گی شما ثبت گردید',
+      'تاریخ و ساعت : '+shDate+' - '+timeNow,
+      (cIsReceipt?'مبلغ رسیده گی شما':'مبلغ برده گی شما')+' : '+fmt(cIsReceipt?crV:cbV)+' افغانی'
+    ];
+    if(incTotal && incTotal.checked){
+      var cTot=crcTotals(cx.c);
+      cLines.push(formatTotalBalanceLine(cTot.b, cTot.r, 'افغانی'));
+    }
+    return cLines.join('\n');
   }
 
   var x=S.ent[activeSendTxIdx];
@@ -2349,7 +2483,8 @@ function totals(cur,id){
 
 function signedBalanceByCur(cur){
   var t=totals(cur);
-  return num(t.b)-num(t.r);
+  // مانده خالص دفتر کردیت (مثبت→بردگی، منفی→رسیدگی) فقط یک‌بار و فقط در محاسبات گزارش کل
+  return num(t.b)-num(t.r)+(cur==='afn'?crReportBalance():0);
 }
 
 function activeCustId(){
@@ -3069,7 +3204,7 @@ function addEnt(){
 }
 
 // پنجره‌ی کوچک تأیید حذف یک تراکنش (برای صرافی و کردیت)
-function txConfirmDelete(){
+function txConfirmDelete(customMsg){
   return new Promise(function(resolve){
     var ov=document.createElement('div');
     ov.style.cssText='position:fixed;inset:0;z-index:10100;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Vazirmatn",Tahoma,sans-serif;direction:rtl';
@@ -3080,7 +3215,7 @@ function txConfirmDelete(){
     t.textContent='حذف تراکنش؟';
     var m=document.createElement('div');
     m.style.cssText='font-size:11px;line-height:1.9;color:#44506b;margin-bottom:12px';
-    m.appendChild(document.createTextNode('آیا از حذف این تراکنش از کردیت و صرافی مطمئن هستید؟'));
+    m.appendChild(document.createTextNode(customMsg||'آیا از حذف این تراکنش از کردیت و صرافی مطمئن هستید؟'));
     m.appendChild(document.createElement('br'));
     m.appendChild(document.createTextNode('فقط همین تراکنش حذف می‌شود و سایر سوابق مشتری محفوظ می‌ماند.'));
     var row=document.createElement('div');
@@ -3671,6 +3806,11 @@ function combinedBRBox(){
       if(net>0)bVal+=net;
       else if(net<0)rVal+=Math.abs(net);
     });
+    if(c==='afn'){
+      var crNet=crReportBalance();
+      if(crNet>0)bVal+=crNet;
+      else if(crNet<0)rVal+=Math.abs(crNet);
+    }
     bVal=Math.round(bVal*1e6)/1e6;
     rVal=Math.round(rVal*1e6)/1e6;
     var bal=Math.abs(bVal-rVal);
@@ -4294,12 +4434,13 @@ function crSubmitTransaction(){
     crSyncCash();
   }
 
-  var cObj=S.cust.filter(function(x){return x.n===custName;})[0];
+  if(!S.crNid)S.crNid=1;
+  var cObj=S.crCust.filter(function(x){return x.n===custName;})[0];
   if(!cObj){
-    cObj={id:S.nid++,n:custName};
-    S.cust.push(cObj);
+    cObj={id:S.crNid++,n:custName};
+    S.crCust.push(cObj);
   }
-  S.ent.push({
+  S.crEnt.push({
     c:cObj.id,
     b:amount+extra,
     r:crPaymentType==='نقد'?amount+extra:0,
@@ -4317,7 +4458,7 @@ function crSubmitTransaction(){
 
   save();
   render();
-  showToast('در صرافی ثبت شد و کد دستوری ارسال گردید ✔');
+  showToast('در حساب کردیت ثبت شد و کد دستوری ارسال گردید ✔');
   crOpenDialer(finalDialCode);
 
   nameInp.value='';
@@ -4346,7 +4487,7 @@ function crToggleRecordType(id){
     return item;
   });
   if(target){
-    S.ent=S.ent.map(function(x){
+    S.crEnt=S.crEnt.map(function(x){
       if(x.crId===id){
         x.r=target.type==='نقد'?x.b:0;
         x.d=crBuildCreditDesc(target.service, target.type, target.phone, target.extra);
@@ -4362,10 +4503,10 @@ function crToggleRecordType(id){
 async function crDeleteRecord(id){
   var rec=(S.cr||[]).find(function(r){return r.id===id;});
   if(!rec)return;
-  if(!(await txConfirmDelete()))return;
-  var linked=S.ent.filter(function(x){return x.crId===id;});
+  if(!(await txConfirmDelete('آیا از حذف این تراکنش از حساب کردیت مطمئن هستید؟')))return;
+  var linked=S.crEnt.filter(function(x){return x.crId===id;});
   if(linked.length){
-    linked.forEach(function(e){txDeleteEnt(e);});
+    linked.forEach(function(e){crcDeleteEnt(e);});
   }else{
     crRefundRecord(rec);
     S.cr=(S.cr||[]).filter(function(r){return r.id!==id;});
@@ -4466,7 +4607,7 @@ function crRenderDrop(){
       items.push({name:r.name,tel:r.phone||crExtractPhoneNumber(r.ussd)});
     }
   });
-  (S.cust||[]).forEach(function(c){
+  (S.crCust||[]).forEach(function(c){
     var key=crNormalizeSearchText(c.n);
     if(!key||seen[key])return;
     if(!q||key.indexOf(q)!==-1){
@@ -4591,7 +4732,7 @@ function crRenderContactList(){
   }
   (S.crContacts||[]).forEach(function(c){addC(c.name,c.tel);});
   (S.cr||[]).forEach(function(r){addC(r.name,r.phone||crExtractPhoneNumber(r.ussd));});
-  (S.cust||[]).forEach(function(c){addC(c.n,'');});
+  (S.crCust||[]).forEach(function(c){addC(c.n,'');});
 
   var matches=combined.filter(function(it){
     if(!q)return true;
@@ -4703,12 +4844,337 @@ function crResetSettings(){
   showToast('فرمول‌های اصلی به حالت پیش‌فرض برگشت (فرمول‌های اضافی حذف نشدند)');
 }
 
+// ===== دفتر مستقل کردیت (کاملاً جدا از سوابق صرافی) =====
+// مشتریان و تراکنش‌های کردیت فقط در S.crCust و S.crEnt نگه داشته می‌شوند.
+var crcSection='form',crcSel=null,crcQ='',crcPeriod='all',crcShowAll=false,crcEdit=false,crcMenuIdx=null,crcEditIdx=null,activeSendCrcIdx=null;
+
+function crcName(id){
+  var c=(S.crCust||[]).filter(function(x){return x.id===id;})[0];
+  return c?c.n:'؟';
+}
+function crcTotals(id){
+  var b=0,r=0;
+  (S.crEnt||[]).forEach(function(x){
+    if(id==null||x.c===id){b+=num(x.b);r+=num(x.r);}
+  });
+  return {b:b,r:r};
+}
+// مانده خالص کردیت = مجموع بردگی − مجموع رسیدگی (فقط برای محاسبه گزارش کل)
+function crReportBalance(){
+  var t=crcTotals(null);
+  return Math.round((t.b-t.r)*1e6)/1e6;
+}
+
+function crSetSection(w){
+  crcSection=w;
+  var f=document.getElementById('crPanelForm'),c=document.getElementById('crPanelCust');
+  if(f)f.style.display=(w==='form')?'':'none';
+  if(c)c.style.display=(w==='cust')?'':'none';
+  var bf=document.getElementById('crSegForm'),bc=document.getElementById('crSegCust');
+  if(bf)bf.classList.toggle('active',w==='form');
+  if(bc)bc.classList.toggle('active',w==='cust');
+  crDropOpen=false;
+  try{crRenderDrop();}catch(e){}
+  if(w==='cust')crcRender();
+}
+
+function crcRows(custId){
+  var out=[];
+  (S.crEnt||[]).forEach(function(x,idx){
+    if(x.c!==custId)return;
+    var j=cdParseJ(x.date),dn=null,wd='',jd='';
+    if(j){
+      var g=cdJ2G(j.y,j.m,j.d);
+      var ms=Date.UTC(g[0],g[1]-1,g[2]);
+      dn=ms/86400000;
+      wd=CD_WD[new Date(ms).getUTCDay()];
+      jd=j.y+'/'+cdPad(j.m)+'/'+cdPad(j.d);
+    }
+    var tm='';
+    if(x.ts){var t=new Date(x.ts);tm=cdPad(t.getHours())+':'+cdPad(t.getMinutes());}
+    [['b',num(x.b)],['r',num(x.r)]].forEach(function(p){
+      if(p[1]!==0)out.push({idx:idx,type:p[0],amt:p[1],dn:dn,j:j,wd:wd,jd:jd,tm:tm,ts:x.ts||0});
+    });
+  });
+  out.sort(function(a,b){
+    var da=a.dn||0,db=b.dn||0;
+    if(db!==da)return db-da;
+    if(b.ts!==a.ts)return b.ts-a.ts;
+    if(b.idx!==a.idx)return b.idx-a.idx;
+    return (a.type==='b'?0:1)-(b.type==='b'?0:1);
+  });
+  return out;
+}
+
+function crcOpen(id){
+  if(crcSel===id){crcSel=null;}
+  else{crcSel=id;crcPeriod='all';crcShowAll=false;crcEdit=false;}
+  crcRender();
+}
+function crcClose(){crcSel=null;crcEdit=false;crcRender();}
+function crcSetPeriod(v){crcPeriod=v;crcShowAll=false;crcRender();}
+function crcToggleAll(){crcShowAll=!crcShowAll;crcRender();}
+function crcToggleEdit(){crcEdit=!crcEdit;crcRender();}
+
+function crcDetailHtml(id){
+  var titleName=crcName(id);
+  var rows=crcRows(id).filter(function(r){return cdInPeriod(r,crcPeriod);});
+  var t=crcTotals(id);
+  var bal=t.b-t.r;
+  var opts=[['week','این هفته'],['lastweek','هفته پیش'],['month','این ماه'],['year','امسال'],['all','همه تراکنش‌ها']].map(function(o){
+    return '<option value="'+o[0]+'"'+(crcPeriod===o[0]?' selected':'')+'>'+o[1]+'</option>';
+  }).join('');
+  var h='<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2><button type="button" class="close-btn" onclick="crcClose()">بستن</button></div>'+
+    '<div class="cd-bar"><span class="cd-name">'+esc(titleName)+'</span>'+
+    '<button type="button" class="cd-edit-btn'+(crcEdit?' on':'')+'" onclick="crcToggleEdit()">'+(crcEdit?'✔ پایان':'✏️ ویرایش')+'</button>'+
+    '<select class="cd-sel" onchange="crcSetPeriod(this.value)">'+opts+'</select></div>'+
+    '<div class="crc-pay">'+
+      '<input id="crcPayAmt" class="cr-set-inp" inputmode="numeric" placeholder="مبلغ رسیدگی" oninput="this.value=groupedAmount(this.value)">'+
+      '<input id="crcPayDesc" class="cr-set-inp" placeholder="توضیحات">'+
+      '<button type="button" class="go" onclick="crcAddPayment('+id+')">ثبت رسیدگی</button>'+
+    '</div>'+
+    (crcEdit?'<div class="cd-edit-hint">روی تراکنشی که می‌خواهی ویرایش کنی بزن ✏️</div>':'')+
+    '<div class="cd-table-wrap'+(crcShowAll?' cd-all':'')+'"><table class="cd-table"><thead><tr>'+
+    '<th>روز</th><th>نوع</th><th>مبلغ</th><th>تاریخ</th><th>ساعت</th><th></th>'+
+    '</tr></thead><tbody>';
+  if(!rows.length){
+    h+='<tr><td colspan="6" style="padding:14px;color:var(--mut)">در این بازه تراکنشی نیست.</td></tr>';
+  }else{
+    (crcShowAll?rows:rows.slice(0,4)).forEach(function(r){
+      h+='<tr'+(crcEdit?' class="cd-editable" onclick="crcOpenEdit('+r.idx+')"':'')+'>'+
+        '<td>'+esc(r.wd||'—')+'</td>'+
+        '<td>'+(r.type==='b'?'<span class="cd-pill b">برد ↑</span>':'<span class="cd-pill r">رسید ↓</span>')+'</td>'+
+        '<td><div class="cd-amt">'+fmt(r.amt)+'</div><div class="cd-cur">'+esc(CUR.afn)+' · کردیت</div></td>'+
+        '<td>'+esc(r.jd||'—')+'</td>'+
+        '<td>'+esc(r.tm||'—')+'</td>'+
+        '<td>'+(crcEdit
+          ?'<button type="button" class="act-menu-btn" onclick="event.stopPropagation();crcOpenEdit('+r.idx+')" title="ویرایش">✏️</button>'
+          :'<button type="button" class="act-menu-btn" onclick="crcOpenMenu('+r.idx+')" title="ارسال یا حذف">⋮</button>')+'</td>'+
+      '</tr>';
+    });
+  }
+  h+='</tbody></table></div>';
+  if(rows.length>4){
+    h+='<div class="cd-more"><button type="button" class="cd-more-btn" onclick="crcToggleAll()">'+(crcShowAll?'🔼 فقط ۴ تراکنش آخر':'📜 نمایش همه سوابق ('+rows.length+')')+'</button></div>';
+  }
+  h+='<div class="cd-cards"><div class="cd-card"><div class="cl">جمع کل کردیت</div>'+
+    '<div class="cd-line"><span>برد:</span><span class="cb">↑ '+fmt(t.b)+'</span></div>'+
+    '<div class="cd-line"><span>رسید:</span><span class="cr">↓ '+fmt(t.r)+'</span></div>'+
+    '<div class="cd-line"><span>مانده:</span><span>'+fmt(Math.abs(bal))+(bal>0?' بدهکار':(bal<0?' طلبکار':''))+'</span></div></div></div>';
+  return h;
+}
+
+function crcRender(){
+  var box=document.getElementById('crcWrap');
+  if(!box)return;
+  var last={};
+  (S.crEnt||[]).forEach(function(x,i){last[x.c]=i;});
+  var nq=crNormalizeSearchText(crcQ||'');
+  var list=(S.crCust||[]).filter(function(c){
+    if(last[c.id]==null)return false;
+    return !nq||crNormalizeSearchText(c.n).indexOf(nq)>-1;
+  }).sort(function(a,b){return last[b.id]-last[a.id];});
+  if(crcSel!=null&&last[crcSel]==null)crcSel=null;
+  var cnt=document.getElementById('crcCount');
+  if(cnt)cnt.textContent=list.length+' مشتری';
+  if(!list.length){
+    box.innerHTML='<div style="text-align:center;color:var(--mut);padding:14px;font-size:10px">'+(nq?'مشتری با این نام پیدا نشد.':'هنوز مشتری کردیتی ثبت نشده.')+'</div>';
+    return;
+  }
+  var h='<div class="crc-scroll"><table class="cd-table crc-table"><thead><tr>'+
+    '<th>نام مشتری</th><th>مجموع بردگی</th><th>مجموع رسیدگی</th><th>مانده حساب</th></tr></thead><tbody>';
+  list.forEach(function(c){
+    var t=crcTotals(c.id),bal=Math.round((t.b-t.r)*1e6)/1e6;
+    var cls=bal>0?'debt':(bal<0?'cred':'zero');
+    var lbl=bal>0?' بدهکار':(bal<0?' طلبکار':'');
+    h+='<tr class="crc-row'+(crcSel===c.id?' sel':'')+'"><td class="crc-nm"><button type="button" class="crc-name" onclick="crcOpen('+c.id+')">'+esc(c.n)+'</button></td>'+
+      '<td class="crc-b">'+fmt(t.b)+'</td><td class="crc-r">'+fmt(t.r)+'</td>'+
+      '<td class="crc-bal '+cls+'">'+fmt(Math.abs(bal))+lbl+'</td></tr>';
+    if(crcSel===c.id){
+      h+='<tr class="crc-detail"><td colspan="4"><div>'+crcDetailHtml(c.id)+'</div></td></tr>';
+    }
+  });
+  box.innerHTML=h+'</tbody></table></div>';
+}
+
+// ثبت رسیدگی (دریافت از مشتری) در حساب همان مشتری کردیت
+function crcAddPayment(custId){
+  var amtEl=document.getElementById('crcPayAmt'),descEl=document.getElementById('crcPayDesc');
+  var amt=num(cleanAmount(amtEl?amtEl.value:''));
+  if(!amt||amt<=0){crShowAlert('مبلغ رسیدگی را بنویس.','رسیدگی');return;}
+  if(!(S.crCust||[]).some(function(c){return c.id===custId;}))return;
+  S.crEnt.push({
+    c:custId,
+    b:0,
+    r:amt,
+    cur:'afn',
+    d:descEl?descEl.value.trim():'',
+    date:today(),
+    ts:Date.now()
+  });
+  save();
+  render();
+  showToast('رسیدگی در حساب کردیت ثبت شد ✔');
+}
+
+// ---- منوی ردیف: ارسال / ویرایش / حذف ----
+function crcOpenMenu(idx){
+  var x=S.crEnt[idx];
+  if(!x)return;
+  crcMenuIdx=idx;
+  var bVal=num(x.b),rVal=num(x.r);
+  var amt=rVal>0&&bVal===0?rVal:bVal;
+  document.getElementById('crcRowInfo').textContent=crcName(x.c)+' — '+fmt(amt)+' '+CUR.afn;
+  document.getElementById('crcRowModal').classList.add('open');
+}
+function crcCloseMenu(){
+  crcMenuIdx=null;
+  document.getElementById('crcRowModal').classList.remove('open');
+}
+function crcMenuSend(){var i=crcMenuIdx;crcCloseMenu();if(i!=null)crcSend(i);}
+function crcMenuEdit(){var i=crcMenuIdx;crcCloseMenu();if(i!=null)crcOpenEdit(i);}
+function crcMenuDelete(){var i=crcMenuIdx;crcCloseMenu();if(i!=null)crcDelete(i);}
+
+function crcDeleteEnt(ent){
+  if(!ent)return;
+  var custId=ent.c,crId=ent.crId;
+  S.crEnt=S.crEnt.filter(function(x){return x!==ent;});
+  if(crId!=null){
+    S.crEnt=S.crEnt.filter(function(x){return x.crId!==crId;});
+    crRefundRecord((S.cr||[]).find(function(r){return r.id===crId;}));
+    S.cr=(S.cr||[]).filter(function(r){return r.id!==crId;});
+  }
+  if(custId!=null&&!S.crEnt.some(function(x){return x.c===custId;})){
+    S.crCust=S.crCust.filter(function(c){return c.id!==custId;});
+    if(crcSel===custId)crcSel=null;
+  }
+}
+async function crcDelete(idx){
+  var ent=S.crEnt[idx];
+  if(!ent)return;
+  if(!(await txConfirmDelete('آیا از حذف این تراکنش از حساب کردیت مطمئن هستید؟')))return;
+  if(S.crEnt.indexOf(ent)<0)return;
+  var linked=ent.crId!=null;
+  crcDeleteEnt(ent);
+  save();
+  render();
+  showToast(linked?'تراکنش حذف شد و مبلغ به موجودی برگشت ✔':'تراکنش حذف شد');
+}
+
+// ---- ویرایش ----
+function crcOpenEdit(idx){
+  var x=S.crEnt[idx];
+  if(!x)return;
+  crcEditIdx=idx;
+  document.getElementById('crcEdName').value=crcName(x.c);
+  document.getElementById('crcEdB').value=num(x.b)?groupedAmount(x.b):'';
+  document.getElementById('crcEdR').value=num(x.r)?groupedAmount(x.r):'';
+  var j=cdParseJ(x.date);
+  document.getElementById('crcEdDate').value=j?(j.y+'/'+cdPad(j.m)+'/'+cdPad(j.d)):String(x.date||'');
+  var tm='';
+  if(x.ts){var t=new Date(x.ts);tm=cdPad(t.getHours())+':'+cdPad(t.getMinutes());}
+  document.getElementById('crcEdTime').value=tm;
+  document.getElementById('crcEdDesc').value=x.d||'';
+  document.getElementById('crcEditModal').classList.add('open');
+}
+function crcCloseEdit(){
+  crcEditIdx=null;
+  document.getElementById('crcEditModal').classList.remove('open');
+  if(crcEdit){crcEdit=false;try{crcRender();}catch(e){}}
+}
+function crcRenameCustomer(custId,newName){
+  var c=(S.crCust||[]).filter(function(x){return String(x.id)===String(custId);})[0];
+  if(!c)return false;
+  var old=c.n;
+  c.n=newName;
+  (S.cr||[]).forEach(function(r){if(r.name===old)r.name=newName;});
+  (S.crContacts||[]).forEach(function(ct){if(ct.name===old)ct.name=newName;});
+  return true;
+}
+function crcSaveEdit(){
+  var x=S.crEnt[crcEditIdx];
+  if(!x){crcCloseEdit();return;}
+  var name=(document.getElementById('crcEdName').value||'').trim();
+  var b=num(cleanAmount(document.getElementById('crcEdB').value));
+  var r=num(cleanAmount(document.getElementById('crcEdR').value));
+  var dateRaw=crNormalizeAsciiDigits(document.getElementById('crcEdDate').value||'').trim();
+  var timeRaw=(document.getElementById('crcEdTime').value||'').trim();
+  var desc=document.getElementById('crcEdDesc').value||'';
+  if(!name){crShowAlert('نام مشتری را بنویس.','ویرایش');return;}
+  var nn=crNormalizeSearchText(name);
+  var dup=S.crCust.some(function(c){return c.id!==x.c&&crNormalizeSearchText(c.n)===nn;});
+  if(dup){crShowAlert('این اسم قبلاً برای مشتری دیگری وجود دارد. اسم دیگری انتخاب کن.','نام تکراری');return;}
+  if(!b&&!r){crShowAlert('مبلغ برد یا رسید را بنویس.','ویرایش');return;}
+  if(b<0||r<0){crShowAlert('مبلغ نمی‌تواند منفی باشد.','ویرایش');return;}
+  var m=dateRaw.match(/^(\d{4})\D(\d{1,2})\D(\d{1,2})$/);
+  if(!m){crShowAlert('تاریخ را مثل 1405/09/20 بنویس.','ویرایش');return;}
+  var jy=+m[1],jm=+m[2],jd=+m[3];
+  if(jm<1||jm>12||jd<1||jd>(jm<=6?31:30)){crShowAlert('تاریخ درست نیست.','ویرایش');return;}
+  var hh=null,mi=null;
+  if(timeRaw){
+    var tm=timeRaw.match(/^(\d{1,2}):(\d{2})$/);
+    if(!tm||+tm[1]>23||+tm[2]>59){crShowAlert('ساعت را مثل 14:30 بنویس.','ویرایش');return;}
+    hh=+tm[1];mi=+tm[2];
+  }
+  if(name!==crcName(x.c)){
+    if(!crcRenameCustomer(x.c,name)){
+      crShowAlert('نام مشتری ذخیره نشد؛ دوباره تلاش کن.','خطا در ویرایش نام');
+      return;
+    }
+  }
+  x.b=b;x.r=r;x.d=desc;
+  x.date=jy+'/'+jm+'/'+jd;
+  if(hh!==null){
+    var g=cdJ2G(jy,jm,jd);
+    x.ts=new Date(g[0],g[1]-1,g[2],hh,mi,0).getTime();
+  }else{
+    delete x.ts;
+  }
+  save();
+  crcCloseEdit();
+  render();
+  showToast('ویرایش ذخیره شد ✔');
+}
+
+// ---- ارسال رسید ----
+function crcFindPhone(custId,nameStr){
+  var pm=String(nameStr||'').match(/07\d{8}/);
+  if(pm)return pm[0];
+  var nn=crNormalizeSearchText(nameStr||'');
+  var fromCr=(S.cr||[]).find(function(r){return crNormalizeSearchText(r.name)===nn&&(r.phone||r.ussd);});
+  if(fromCr)return crExtractPhoneNumber(fromCr.phone||fromCr.ussd);
+  var fromCt=(S.crContacts||[]).find(function(c){return crNormalizeSearchText(c.name)===nn&&c.tel;});
+  if(fromCt)return crSanitizeAfghanMobileNumber(fromCt.tel);
+  for(var i=S.crEnt.length-1;i>=0;i--){
+    if(S.crEnt[i].c===custId){
+      var m=String(S.crEnt[i].d||'').match(/07\d{8}/);
+      if(m)return m[0];
+    }
+  }
+  return '';
+}
+function crcSend(idx){
+  var x=S.crEnt[idx];
+  if(!x)return;
+  activeSendCrcIdx=idx;
+  activeSendTxIdx=null;
+  activeSendCrId=null;
+  var isReceipt=num(x.r)>0&&num(x.b)===0;
+  document.getElementById('sendTxTitle').textContent=isReceipt?'ارسال رسیده گی کردیت':'ارسال برده گی کردیت';
+  document.getElementById('sendTxIncludeTotal').checked=true;
+  var ph=crcFindPhone(x.c,crcName(x.c));
+  document.getElementById('sendTxPhone').value=ph?'0'+ph:'';
+  refreshSendTxPreview();
+  document.getElementById('sendTxModal').classList.add('open');
+}
+
 function render(){
   renderEnt();
   renderAllBox();
   renderCustDetail();
   renderRep();
   crRender();
+  try{crcRender();}catch(e){}
   try{crBalRender();}catch(e){}
 }
 
