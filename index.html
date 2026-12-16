@@ -469,10 +469,7 @@ tr.cd-editable td{background:var(--tint-blue)}
 #all-wrap .et tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:first-child{white-space:nowrap;word-break:normal;font-size:9px;padding-left:0;padding-right:1px}
 
 /* ===== تب کردیت: دو بخش، فرم جمع‌وجور، جدول مشتریان کردیت ===== */
-.cr-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.cr-seg-btn{border:1.5px solid var(--bd);background:var(--card);color:var(--mut);border-radius:10px;padding:8px 4px;font:700 11px/1.3 "Vazirmatn",Tahoma,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:.15s}
-.cr-seg-btn.active{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-color:#15803d;box-shadow:0 2px 8px rgba(22,163,74,.28)}
-#crPanelForm .card{padding:7px 8px;margin-bottom:6px}
+#crPanelForm .card{padding:7px 8px 5px;margin-bottom:5px}
 #crPanelForm .card-title{margin-bottom:5px;padding-bottom:4px}
 #crPanelForm .cr-form-grid{gap:5px}
 #crPanelForm .cr-field{gap:2px}
@@ -480,7 +477,10 @@ tr.cd-editable td{background:var(--tint-blue)}
 #crPanelForm .cr-input-box input,#crPanelForm .cr-input-box select{min-height:24px}
 #crPanelForm .cr-icon-btn{height:24px}
 #crPanelForm .cr-pay-btn{min-height:27px;padding:3px 6px}
-#crPanelForm .cr-submit-btn{padding:7px 10px}
+.cr-actrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#crPanelForm .cr-submit-btn{padding:4px 6px;font-size:11px;line-height:1.2;min-height:28px;border-radius:9px;box-shadow:0 2px 6px rgba(22,163,74,.28)}
+.cr-tbl-btn{width:100%;min-height:28px;border:1.5px solid var(--bd);border-radius:9px;padding:4px 6px;background:var(--card);color:var(--blue);font:700 10.5px/1.2 "Vazirmatn",Tahoma,sans-serif;cursor:pointer}
+.cr-tbl-btn:active{transform:scale(.99)}
 .crc-scroll{max-height:62vh;overflow:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .crc-table th{font-size:9.5px;padding:7px 2px}
 .crc-table td{padding:6px 3px}
@@ -494,6 +494,22 @@ tr.cd-editable td{background:var(--tint-blue)}
 .crc-bal.zero{color:var(--mut)}
 .crc-detail>td{background:var(--card);text-align:right!important;padding:6px!important}
 .crc-pay{display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:6px}
+
+/* ===== جدول صرافی به سبک جدول کردیت (هدر و ردیف ثبت بدون تغییر) ===== */
+#all-wrap .all-scroll thead tr.exg-head{display:table-row}
+#all-wrap .all-scroll thead tr.exg-head th{top:var(--allhh,40px);padding:0!important}
+.exg{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.15fr;align-items:center;gap:2px}
+.exg-h{font-size:9.5px;font-weight:700;color:#fff;text-align:center;padding:7px 2px}
+.exg-h:first-child{text-align:center}
+#all-wrap .et tbody tr.exg-tr td{padding:0!important;border-bottom:1px solid var(--bd)!important;text-align:right}
+#all-wrap .et tbody tr.exg-tr.sel td{background:var(--tint-blue)!important}
+.exg-tr .exg{padding:5px 3px}
+.exg-c{text-align:center;font-weight:700;font-size:10.5px;line-height:1.5;white-space:nowrap}
+.exg-c i{font-style:normal;font-weight:400;font-size:8px;color:var(--mut);margin-left:3px}
+.exg-tr .crc-name{font-size:11px}
+.exg-m.debt{color:var(--loss)}
+.exg-m.cred{color:var(--gain)}
+.exg-m.zero{color:var(--mut)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -574,10 +590,6 @@ tr.cd-editable td{background:var(--tint-blue)}
 
 <div class="wrap">
   <section class="tab-panel active" id="tab-credit">
-    <div class="cr-seg">
-      <button type="button" class="cr-seg-btn active" id="crSegForm" onclick="crSetSection('form')">💳 ثبت و ارسال کردیت</button>
-      <button type="button" class="cr-seg-btn" id="crSegCust" onclick="crSetSection('cust')">📒 جدول مشتریان کردیت</button>
-    </div>
     <div id="crPanelForm">
     <div class="card credit-accent">
       <div class="card-title">
@@ -671,9 +683,12 @@ tr.cd-editable td{background:var(--tint-blue)}
           </div>
         </div>
 
-        <button type="button" class="cr-submit-btn" onclick="crSubmitTransaction()">
-          <span>➤ ثبت و ارسال کردیت</span>
-        </button>
+        <div class="cr-actrow">
+          <button type="button" class="cr-submit-btn" onclick="crSubmitTransaction()">
+            <span>➤ ثبت و ارسال کردیت</span>
+          </button>
+          <button type="button" class="cr-tbl-btn" onclick="crSetSection('cust')">📒 جدول مشتریان کردیت</button>
+        </div>
       </div>
     </div>
 
@@ -709,7 +724,10 @@ tr.cd-editable td{background:var(--tint-blue)}
       <div class="card credit-accent">
         <div class="card-title">
           <h2>📒 جدول مشتریان کردیت</h2>
-          <span id="crcCount" style="font-size:9px;color:var(--mut)"></span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span id="crcCount" style="font-size:9px;color:var(--mut)"></span>
+            <button type="button" class="close-btn" onclick="crSetSection('form')">↩ ثبت و ارسال کردیت</button>
+          </div>
         </div>
         <input type="search" id="crcSearch" class="cr-set-inp" style="padding:7px;margin-bottom:6px" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
         <div id="crcWrap"></div>
@@ -2808,6 +2826,27 @@ function openSortMenu(){
 function closeSortMenu(){var e=document.getElementById('sortMenu');if(e)e.remove();}
 function setAllSort(m){allSortMode=(allSortMode===m)?'':m;closeSortMenu();renderAllBox();}
 
+// ردیف مشتری در جدول صرافی (به سبک جدول کردیت؛ هر ارز جدا)
+function exCustRowHtml(cid){
+  var curs=ALL_CURS.filter(function(cu){return S.ent.some(function(x){return x.c===cid&&x.cur===cu;});});
+  var showLbl=curs.length>1||(curs.length===1&&curs[0]!=='afn');
+  var bl='',rl='',ml='';
+  curs.forEach(function(cu){
+    var t=totals(cu,cid),b=num(t.b),r=num(t.r);
+    var bal=Math.round((b-r)*1e6)/1e6;
+    var cls=bal>0?'debt':(bal<0?'cred':'zero');
+    var lbl=bal>0?' بدهکار':(bal<0?' طلبکار':'');
+    var tag=showLbl?'<i>'+esc(CUR[cu])+'</i>':'';
+    bl+='<div class="exg-c crc-b">'+tag+fmt(b)+'</div>';
+    rl+='<div class="exg-c crc-r">'+tag+fmt(r)+'</div>';
+    ml+='<div class="exg-c exg-m '+cls+'">'+tag+fmt(Math.abs(bal))+lbl+'</div>';
+  });
+  var nm=cname(cid);
+  return '<tr class="exg-tr'+(selectedCustId===cid?' sel':'')+'" data-nm="'+esc(nm)+'"><td colspan="8"><div class="exg">'+
+    '<div><button type="button" class="crc-name" onclick="openCustDetail('+cid+')">'+esc(nm)+'</button></div>'+
+    '<div>'+bl+'</div><div>'+rl+'</div><div>'+ml+'</div></div></td></tr>';
+}
+
 function renderAllBox(){
   var box=document.getElementById('all-wrap');
   if(!box)return;
@@ -2845,7 +2884,9 @@ function renderAllBox(){
     '<th>باقی مشتری</th>'+
     '<th>نوع ارز</th>'+
     '<th>توضیحات</th>'+
-    '<th></th></tr>'+entRowHtml()+'</thead><tbody>';
+    '<th></th></tr>'+entRowHtml()+
+    '<tr class="exg-head"><th colspan="8"><div class="exg"><div class="exg-h">نام مشتری</div><div class="exg-h">مجموع بردگی</div><div class="exg-h">مجموع رسیدگی</div><div class="exg-h">مانده حساب</div></div></th></tr>'+
+    '</thead><tbody>';
 
   if(!filtered.length){
     var emptyMsg=allFilterMode==='recent'&&latest.length
@@ -2854,7 +2895,7 @@ function renderAllBox(){
     h+='<tr><td colspan="8" style="padding:10px;color:var(--mut)">'+emptyMsg+'</td></tr>';
   } else {
     for(var k=0;k<filtered.length;k++){
-      h+=txRowHtml(k+1,filtered[k].idx,filtered[k].row,false)+custSumRowHtml(filtered[k].row.c);
+      h+=exCustRowHtml(filtered[k].row.c);
       if(selectedCustId===filtered[k].row.c){
         h+='<tr class="cust-inline-detail"><td colspan="8"><div id="cust-detail-inline"></div></td></tr>';
       }
@@ -2922,8 +2963,8 @@ function allSearchApply(){
     if(tr.classList.contains('all-noresult'))return;
     if(tr.classList.contains('all-sumrow')||tr.classList.contains('cust-inline-detail')){tr.style.display=lastHit?'':'none';return;}
     var cell=tr.cells&&tr.cells[1];
-    var name=cell?cell.textContent:'';
-    var hit=!nq||(cell&&crNormalizeSearchText(name).indexOf(nq)>-1);
+    var name=tr.getAttribute('data-nm')||(cell?cell.textContent:'');
+    var hit=!nq||((cell||tr.getAttribute('data-nm'))&&crNormalizeSearchText(name).indexOf(nq)>-1);
     tr.style.display=hit?'':'none';
     lastHit=hit;
     if(hit)shown++;
