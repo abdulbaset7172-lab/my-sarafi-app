@@ -3267,14 +3267,85 @@ function calcGL(){
   return {G:G,L:L,netToday:T};
 }
 
-function updateGLBoxes(){
+// ===== خلاصه سود و زیان (امروز و ماه جاری) پس از کسر مصارف =====
+// نتیجه خالص = فایده − ضرر − مصارف  (فقط نمایش؛ هیچ موجودی یا سرمایه‌ای تغییر نمی‌کند)
+function plSummary(){
   var gl=calcGL();
-  var gEl=document.getElementById('gain-val');
-  var lEl=document.getElementById('loss-val');
-  var netEl=document.getElementById('net-gl-val');
-  if(gEl)gEl.textContent=fmt(gl.G);
-  if(lEl)lEl.textContent=fmt(gl.L);
-  if(netEl)netEl.textContent=fmt(gl.netToday);
+  var r2=function(v){return Math.round(v*100)/100;};
+  var tStr=crNormalizeAsciiDigits(today()).trim();
+  // ضرر امروز: ضررِ ذخیره‌شده‌ی امروز + ضرر زنده نسبت به آخرین ذخیره (مثل فایده امروز)
+  var todayL=0;
+  (S.rep||[]).forEach(function(r){
+    if(crNormalizeAsciiDigits(String(r.date||'')).trim()!==tStr)return;
+    var d=num(r.d);
+    todayL+=(r.l!=null?num(r.l):(d<0?d:0));
+  });
+  var baseCap=lastSavedCap();
+  if(baseCap!==null){
+    var diff=Math.round((calcCapital()-baseCap)*100)/100;
+    if(diff<0)todayL+=diff;
+  }
+  todayL=Math.abs(r2(todayL));
+  // مصارف امروز و ماه: از سوابق ثبت‌شده؛ هر مصرف فقط یک بار شمرده می‌شود
+  var todayKey=crTodayDayKey(),todayE=0;
+  (S.exp||[]).forEach(function(e){if(e.dk===todayKey)todayE+=num(e.amount);});
+  todayE=r2(todayE);
+  var monthE=r2(finMonthExp().total);
+  var o={
+    todayG:r2(gl.netToday),todayL:todayL,todayE:todayE,
+    monthG:r2(gl.G),monthL:Math.abs(r2(gl.L)),monthE:monthE
+  };
+  // مصارف همیشه از نقده کم می‌شوند، پس افتِ آن‌ها از قبل در «ضرر» (تغییر سرمایه) آمده است
+  // و دوباره کسر نمی‌شوند. نتیجه خالص = فایده − ضرر.
+  o.todayNet=r2(o.todayG-o.todayL);
+  o.monthNet=r2(o.monthG-o.monthL);
+  // نتیجه معاملات پیش از مصارف (فقط برای اطلاع)
+  o.todayPre=r2(o.todayNet+o.todayE);
+  o.monthPre=r2(o.monthNet+o.monthE);
+  return o;
+}
+function plNetLabel(v,when){return v<0?('ضرر خالص '+when):('سود خالص '+when);}
+function plNetBox(v,when,id){
+  return '<div class="fin-net'+(v<0?' neg':'')+'" id="'+id+'-box"><span id="'+id+'-lbl">'+plNetLabel(v,when)+' (افغانی)</span><b id="'+id+'">'+fmt(Math.abs(v))+'</b></div>';
+}
+function plPreLine(v,id){
+  return '<div style="font-size:9.5px;color:var(--mut);text-align:center;margin-top:4px">پیش از مصارف: <b id="'+id+'" style="direction:ltr;display:inline-block">'+(v<0?'−':'')+fmt(Math.abs(v))+'</b></div>';
+}
+function plSummaryHtml(){
+  var P=plSummary();
+  var f='<div style="font-size:9px;color:var(--mut);text-align:center;margin-top:3px">نتیجه خالص = فایده − ضرر (مصارف از نقده کم شده و در ضرر آمده‌اند)</div>';
+  return '<div class="rep-sec-lbl">📅 سود و زیان امروز</div>'+
+    '<div class="rep-grid-3">'+
+      '<div class="k g">فایده امروز<b id="net-gl-val">'+fmt(P.todayG)+'</b></div>'+
+      '<div class="k l">ضرر امروز<b id="loss-today-val">'+fmt(P.todayL)+'</b></div>'+
+      '<div class="k">مصارف امروز<b id="exp-today-val">'+fmt(P.todayE)+'</b></div>'+
+    '</div>'+plNetBox(P.todayNet,'امروز','net-today-val')+plPreLine(P.todayPre,'pre-today-val')+f+
+    '<div class="rep-sec-lbl" style="margin-top:10px">🗓️ سود و زیان ماه جاری</div>'+
+    '<div class="rep-grid-3" style="margin-bottom:0">'+
+      '<div class="k g">مجموع فایده ماه<b id="gain-val">'+fmt(P.monthG)+'</b></div>'+
+      '<div class="k l">مجموع ضرر ماه<b id="loss-val">'+fmt(P.monthL)+'</b></div>'+
+      '<div class="k">مجموع مصارف ماه<b id="exp-month-val">'+fmt(P.monthE)+'</b></div>'+
+    '</div>'+plNetBox(P.monthNet,'ماه','net-month-val')+plPreLine(P.monthPre,'pre-month-val')+f;
+}
+
+function updateGLBoxes(){
+  var P=plSummary();
+  function setT(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
+  setT('gain-val',fmt(P.monthG));
+  setT('loss-val',fmt(P.monthL));
+  setT('net-gl-val',fmt(P.todayG));
+  setT('loss-today-val',fmt(P.todayL));
+  setT('exp-today-val',fmt(P.todayE));
+  setT('exp-month-val',fmt(P.monthE));
+  setT('pre-today-val',(P.todayPre<0?'−':'')+fmt(Math.abs(P.todayPre)));
+  setT('pre-month-val',(P.monthPre<0?'−':'')+fmt(Math.abs(P.monthPre)));
+  [['net-today-val',P.todayNet,'امروز'],['net-month-val',P.monthNet,'ماه']].forEach(function(a){
+    var b=document.getElementById(a[0]);if(!b)return;
+    b.textContent=fmt(Math.abs(a[1]));
+    setT(a[0]+'-lbl',plNetLabel(a[1],a[2])+' (افغانی)');
+    var box=document.getElementById(a[0]+'-box');
+    if(box){if(a[1]<0)box.classList.add('neg');else box.classList.remove('neg');}
+  });
 }
 
 function toggleCapDetails(){toggleRepSection('cap');}
@@ -3771,11 +3842,8 @@ function renderRep(){
   var sumBody=repOpen.sum?('<div style="margin-top:6px">'+combinedBRBox()+'</div>'):'';
   var capBody=repOpen.cap?(
     '<div style="margin-top:6px">'+
-      '<div class="rep-grid-3" style="margin-bottom:6px">'+
-        '<div class="k g">مجموع فایده ماه<b id="gain-val">'+fmt(G)+'</b></div>'+
-        '<div class="k l">مجموع ضرر ماه<b id="loss-val">'+fmt(L)+'</b></div>'+
-        '<div class="k">فایده امروز<b id="net-gl-val">'+fmt(netToday)+'</b></div>'+
-      '</div>'+
+      plSummaryHtml()+
+      '<div style="height:8px"></div>'+
       '<div class="k cap-card">سرمایه اصلی (معادل افغانی)<b id="cap-val">'+fmt(displayCapital())+'</b></div>'+
       '<div class="btn-row">'+
         '<button class="go" onclick="saveTodayCapital()">💾 ذخیره سرمایه امروز</button>'+
