@@ -3585,9 +3585,23 @@ function setRate(k,v){
 
 function combinedBRBox(){
   var rows=ALL_CURS.map(function(c){
-    var t=totals(c);
-    var bVal=num(t.b);
-    var rVal=num(t.r);
+    // محاسبه جداگانه برای هر مشتری: مانده = برد - رسید
+    // مانده مثبت -> به کل بردگی؛ مانده منفی (قدر مطلق) -> به کل رسید؛ صفر -> هیچ‌کدام
+    var perCust={};
+    S.ent.forEach(function(x){
+      if(x.cur!==c)return;
+      var key=String(x.c);
+      if(!perCust[key])perCust[key]=0;
+      perCust[key]+=num(x.b)-num(x.r);
+    });
+    var bVal=0,rVal=0;
+    Object.keys(perCust).forEach(function(key){
+      var net=Math.round(perCust[key]*1e6)/1e6;
+      if(net>0)bVal+=net;
+      else if(net<0)rVal+=Math.abs(net);
+    });
+    bVal=Math.round(bVal*1e6)/1e6;
+    rVal=Math.round(rVal*1e6)/1e6;
     var bal=Math.abs(bVal-rVal);
     var isDebt=rVal>bVal;
     return '<div class="combo-row">'+
