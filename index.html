@@ -3077,6 +3077,18 @@ function txConfirmDelete(){
   });
 }
 
+// برگرداندن مبلغ کردیت حذف‌شده به موجودی همان سرویس (حساب پی / ام حواله / اتوماپی)
+function crRefundRecord(rec){
+  if(!rec)return;
+  var amt=Number(rec.amount)||0;
+  var k=rec.service==='حساب پی'?'hp':(rec.service==='ام حواله'?'mh':(rec.service==='اتوماپی'?'au':''));
+  if(!k||amt<=0)return;
+  crBalEnsure();
+  S.crBal[k]=crBalRound(S.crBal[k]+amt);
+  crSyncCash();
+  try{crBalRender(true);}catch(e){}
+}
+
 // حذف دقیق یک تراکنش: فقط همان ردیف صرافی و (اگر از کردیت ثبت شده) همان سابقه‌ی کردیت
 function txDeleteEnt(ent){
   if(!ent)return;
@@ -3084,6 +3096,7 @@ function txDeleteEnt(ent){
   S.ent=S.ent.filter(function(x){return x!==ent;});
   if(crId!=null){
     S.ent=S.ent.filter(function(x){return x.crId!==crId;});
+    crRefundRecord((S.cr||[]).find(function(r){return r.id===crId;}));
     S.cr=(S.cr||[]).filter(function(r){return r.id!==crId;});
   }
   if(custId!=null&&!S.ent.some(function(x){return x.c===custId;})){
@@ -4251,11 +4264,12 @@ async function crDeleteRecord(id){
   if(linked.length){
     linked.forEach(function(e){txDeleteEnt(e);});
   }else{
+    crRefundRecord(rec);
     S.cr=(S.cr||[]).filter(function(r){return r.id!==id;});
   }
   save();
   render();
-  showToast('تراکنش حذف شد');
+  showToast('تراکنش حذف شد و مبلغ به موجودی برگشت ✔');
 }
 
 function crRender(){
