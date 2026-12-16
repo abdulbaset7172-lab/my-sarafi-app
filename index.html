@@ -458,6 +458,13 @@ tr.cd-editable td{background:var(--tint-blue)}
 #all-wrap tbody tr.all-sumrow:last-child td{border-bottom:0}
 #all-wrap .cust-inline-detail td{padding:7px!important;background:var(--stripe)!important;border-top:1px solid var(--bd);}
 #all-wrap .cust-inline-detail .cust-detail-head{margin-top:0}
+/* جستجو، فیلترها و سرتیتر جدول زیر نوار بالا ثابت می‌مانند */
+#all-wrap{position:sticky;top:var(--shellh,52px);z-index:30;background:var(--card);padding-top:4px}
+/* نام مشتری: همه از ابتدای (راست) یک خط شروع شوند؛ آخر اسم اگر بلند بود بریده می‌شود */
+#all-wrap .et tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td.nm{text-align:right;padding-right:4px}
+#all-wrap .et td.nm .cust-btn{display:block;width:100%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
+/* شماره ردیف: عدد سه‌رقمی در یک خط بماند */
+#all-wrap .et tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:first-child{white-space:nowrap;word-break:normal;font-size:9px;padding-left:0;padding-right:1px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2685,14 +2692,14 @@ function renderAllBox(){
     '<button type="button" class="all-sort-btn'+(allSortMode?' on':'')+'" onclick="openSortMenu()" title="مرتب‌سازی"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M14 6h7M14 12h5M14 18h3"/></svg></button>'+
   '</div>'+
   '<div class="sc all-scroll"><table class="et"><colgroup>'+
-    '<col style="width:5%">'+
-    '<col style="width:17.5%">'+
-    '<col style="width:13.5%">'+
-    '<col style="width:13.5%">'+
+    '<col style="width:7%">'+
+    '<col style="width:16.5%">'+
+    '<col style="width:13%">'+
+    '<col style="width:13%">'+
     '<col style="width:11%">'+
-    '<col style="width:14.5%">'+
+    '<col style="width:14%">'+
     '<col style="width:15%">'+
-    '<col style="width:10%">'+
+    '<col style="width:10.5%">'+
     '</colgroup><thead><tr>'+
     '<th>ردیف</th>'+
     '<th>نام مشتری</th>'+
@@ -2738,12 +2745,15 @@ function renderAllBox(){
 function limitAllRows(){
   var sc=document.querySelector('#all-wrap .all-scroll');
   if(!sc)return;
-  // جدول از محل شروع خودش تا انتهای صفحه گوشی ارتفاع می‌گیرد؛
-  // در صورت زیاد بودن مشتریان، اسکرول فقط داخل همین جدول انجام می‌شود.
-  var top=sc.getBoundingClientRect().top;
+  // ارتفاع نوار بالایی ثابت (برای چسبیدن جستجو و فیلترها زیر آن)
+  var shell=document.querySelector('.top-shell');
+  var shellH=shell?Math.ceil(shell.getBoundingClientRect().height):0;
+  document.documentElement.style.setProperty('--shellh',shellH+'px');
   var viewport=(window.visualViewport&&window.visualViewport.height)
     ?window.visualViewport.height:window.innerHeight;
-  var available=Math.max(180,Math.floor(viewport-top-8));
+  // جدول فقط فضای باقی‌مانده زیر نوار بالا + ردیف جستجو را پر می‌کند و داخل خودش اسکرول می‌شود
+  var offs=sc.offsetTop||0;
+  var available=Math.max(180,Math.floor(viewport-shellH-offs-8));
   sc.style.height=available+'px';
   sc.style.maxHeight=available+'px';
   sc.style.minHeight='0';
