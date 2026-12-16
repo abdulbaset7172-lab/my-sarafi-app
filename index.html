@@ -481,6 +481,7 @@ tr.cd-editable td{background:var(--tint-blue)}
 #crPanelForm .cr-submit-btn{padding:4px 6px;font-size:11px;line-height:1.2;min-height:28px;border-radius:9px;box-shadow:0 2px 6px rgba(22,163,74,.28)}
 .cr-tbl-btn{width:100%;min-height:28px;border:1.5px solid var(--bd);border-radius:9px;padding:4px 6px;background:var(--card);color:var(--blue);font:700 10.5px/1.2 "Vazirmatn",Tahoma,sans-serif;cursor:pointer}
 .cr-tbl-btn:active{transform:scale(.99)}
+.crc-sum{display:grid;grid-template-columns:1fr 1.5fr;gap:6px;margin-bottom:6px}
 .crc-scroll{max-height:62vh;overflow:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .crc-table th{font-size:9.5px;padding:7px 2px}
 .crc-table td{padding:6px 3px}
@@ -725,9 +726,12 @@ tr.cd-editable td{background:var(--tint-blue)}
         <div class="card-title">
           <h2>📒 جدول مشتریان کردیت</h2>
           <div style="display:flex;align-items:center;gap:6px">
-            <span id="crcCount" style="font-size:9px;color:var(--mut)"></span>
             <button type="button" class="close-btn" onclick="crSetSection('form')">↩ ثبت و ارسال کردیت</button>
           </div>
+        </div>
+        <div class="crc-sum">
+          <div class="cr-stat-pill">تعداد مشتریان<b id="crcCount">0</b></div>
+          <div class="cr-stat-pill">الباقی حساب مشتریان<b id="crcNet">0</b></div>
         </div>
         <input type="search" id="crcSearch" class="cr-set-inp" style="padding:7px;margin-bottom:6px" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
         <div id="crcWrap"></div>
@@ -5017,7 +5021,13 @@ function crcRender(){
   }).sort(function(a,b){return last[b.id]-last[a.id];});
   if(crcSel!=null&&last[crcSel]==null)crcSel=null;
   var cnt=document.getElementById('crcCount');
-  if(cnt)cnt.textContent=list.length+' مشتری';
+  if(cnt)cnt.textContent=(S.crCust||[]).filter(function(c){return last[c.id]!=null;}).length;
+  var netEl=document.getElementById('crcNet');
+  if(netEl){
+    var nb=crReportBalance();
+    netEl.textContent=fmt(Math.abs(nb))+(nb>0?' بدهکار':(nb<0?' طلبکار':''));
+    netEl.style.color=nb>0?'var(--loss)':(nb<0?'var(--gain)':'');
+  }
   if(!list.length){
     box.innerHTML='<div style="text-align:center;color:var(--mut);padding:14px;font-size:10px">'+(nq?'مشتری با این نام پیدا نشد.':'هنوز مشتری کردیتی ثبت نشده.')+'</div>';
     return;
