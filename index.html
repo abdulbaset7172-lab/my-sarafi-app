@@ -462,6 +462,8 @@ tr.cd-editable td{background:var(--tint-blue)}
 #all-wrap{position:sticky;top:var(--shellh,52px);z-index:30;background:var(--card);padding-top:4px}
 /* نام مشتری: همه از ابتدای (راست) یک خط شروع شوند؛ آخر اسم اگر بلند بود بریده می‌شود */
 #all-wrap .et tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td.nm{text-align:right;padding-right:4px}
+#all-wrap .et tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:nth-child(7){text-align:right}
+#all-wrap .et td.nm,#all-wrap .et td.nm .cust-btn{direction:rtl;vertical-align:middle;line-height:1.3}
 #all-wrap .et td.nm .cust-btn{display:block;width:100%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
 /* شماره ردیف: عدد سه‌رقمی در یک خط بماند */
 #all-wrap .et tbody tr:not(.all-sumrow):not(.del-row):not(.all-noresult) td:first-child{white-space:nowrap;word-break:normal;font-size:9px;padding-left:0;padding-right:1px}
@@ -2744,21 +2746,30 @@ function renderAllBox(){
 // جدول تا پایین فضای قابل‌مشاهده گوشی ادامه دارد؛ همه مشتریان با اسکرول دیده می‌شوند.
 function limitAllRows(){
   var sc=document.querySelector('#all-wrap .all-scroll');
-  if(!sc)return;
-  // ارتفاع نوار بالایی ثابت (برای چسبیدن جستجو و فیلترها زیر آن)
+  var box=document.getElementById('all-wrap');
+  if(!sc||!box)return;
   var shell=document.querySelector('.top-shell');
   var shellH=shell?Math.ceil(shell.getBoundingClientRect().height):0;
   document.documentElement.style.setProperty('--shellh',shellH+'px');
   var viewport=(window.visualViewport&&window.visualViewport.height)
     ?window.visualViewport.height:window.innerHeight;
-  // جدول فقط فضای باقی‌مانده زیر نوار بالا + ردیف جستجو را پر می‌کند و داخل خودش اسکرول می‌شود
+  var sy=window.pageYOffset||document.documentElement.scrollTop||0;
+  // موقعیت مطلق بالای باکس جدول در صفحه (مستقل از اسکرول فعلی)
+  var boxTop=box.getBoundingClientRect().top+sy;
   var offs=sc.offsetTop||0;
-  var available=Math.max(180,Math.floor(viewport-shellH-offs-8));
+  var card=box.parentElement;
+  var trailing=card?Math.max(0,card.getBoundingClientRect().bottom-box.getBoundingClientRect().bottom):0;
+  // کل کارت جستجو+جدول طوری جا می‌شود که صفحه اصلاً اسکرول نشود؛ فقط خود جدول اسکرول می‌شود
+  var available=Math.max(180,Math.floor(viewport-boxTop-offs-trailing-24));
   sc.style.height=available+'px';
   sc.style.maxHeight=available+'px';
   sc.style.minHeight='0';
   var firstHead=sc.querySelector('thead tr.ent-in')||sc.querySelector('thead tr');
   if(firstHead&&firstHead.offsetHeight)sc.style.setProperty('--allhh',firstHead.offsetHeight+'px');
+  // اگر صفحه بالا رفته بود، برگردان تا جستجو و سرتیتر کامل دیده شوند
+  if(sy>0&&document.getElementById('all-wrap').offsetParent!==null){
+    window.scrollTo(0,0);
+  }
 }
 // جست‌وجوی داخل جدول اصلی: فقط ردیف‌ها را پنهان/نمایان می‌کند؛ ترتیب و شماره ردیف‌ها عوض نمی‌شود
 function allSearchFilter(q){
