@@ -521,7 +521,8 @@ tr.cd-editable td{background:var(--tint-blue)}
 /* ===== جزئیات مشتری صرافی: صفحه‌ی کامل (جدول اصلی پنهان می‌شود) ===== */
 .exg-tr{cursor:pointer}
 #cust-detail-wrap .cust-detail-head{margin-top:0}
-#cust-detail-wrap .cd-table-wrap{max-height:none;overflow:visible}
+#cust-detail-wrap .cd-table-wrap{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#cust-detail-wrap .cd-more{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -3077,6 +3078,28 @@ function cdInPeriod(r,p){
   return true;
 }
 var cdHistPushed=false,cdScrollSave=null;
+function cdPushHistory(){
+  try{history.pushState({cd:1},'','#cd');}
+  catch(e){try{location.hash='cd';}catch(e2){}}
+}
+// دکمه برگشت گوشی: اگر جزئیات مشتری باز است آن را می‌بندد و true برمی‌گرداند
+function appHandleBack(){
+  if(selectedCustId==null)return false;
+  var m=document.querySelector('.cr-modal.open');
+  if(m){
+    var cb=m.querySelector('.close-btn');
+    if(cb)cb.click();else m.classList.remove('open');
+    return true;
+  }
+  closeCustDetail();
+  return true;
+}
+window.onBackPressed=appHandleBack;
+window.handleBackButton=appHandleBack;
+document.addEventListener('backbutton',function(e){if(appHandleBack()&&e&&e.preventDefault)e.preventDefault();},false);
+document.addEventListener('keydown',function(e){
+  if((e.key==='Escape'||e.key==='BrowserBack'||e.keyCode===4)&&appHandleBack()&&e.preventDefault)e.preventDefault();
+});
 function renderCustDetail(){
   renderCustDetailCore();
   var open=selectedCustId!=null;
@@ -3084,7 +3107,7 @@ function renderCustDetail(){
   if(aw&&aw.innerHTML!=='')aw.style.display=open?'none':'block';
   if(open){
     // یک مرحله به تاریخچه اضافه می‌شود تا دکمه برگشت گوشی به جدول اصلی برگردد
-    if(!cdHistPushed){cdHistPushed=true;try{history.pushState({cd:1},'');}catch(e){}try{window.scrollTo(0,0);}catch(e){}}
+    if(!cdHistPushed){cdHistPushed=true;cdPushHistory();try{window.scrollTo(0,0);}catch(e){}}
   }else{
     if(cdHistPushed){cdHistPushed=false;try{history.back();}catch(e){}}
     if(cdScrollSave){
@@ -3102,7 +3125,7 @@ window.addEventListener('popstate',function(){
   if(!cdHistPushed)return;
   var m=document.querySelector('.cr-modal.open');
   if(m){
-    try{history.pushState({cd:1},'');}catch(e){}
+    cdPushHistory();
     var cb=m.querySelector('.close-btn');
     if(cb)cb.click();else m.classList.remove('open');
     return;
@@ -3161,7 +3184,7 @@ function renderCustDetailCore(){
     h+='<tr><td colspan="6" style="padding:14px;color:var(--mut)">در این بازه تراکنشی نیست.</td></tr>';
   }else{
     var shownPend={};
-    (cdShowAll?rows:rows.slice(0,4)).forEach(function(r){
+    rows.forEach(function(r){
       if(pendIdx===r.idx&&S.ent[r.idx]&&!shownPend[r.idx]){
         shownPend[r.idx]=true;
         h+='<tr class="del-row"><td colspan="6"><div class="row-confirm"><span>پاک شود؟ ('+esc(titleName)+')</span><button type="button" class="c-yes" onclick="confirmDelEnt()">بلی</button><button type="button" class="c-no" onclick="cancelDelEnt()">خیر</button></div></td></tr>';
