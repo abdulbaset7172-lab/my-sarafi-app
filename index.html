@@ -523,6 +523,12 @@ tr.cd-editable td{background:var(--tint-blue)}
 #cust-detail-wrap .cust-detail-head{margin-top:0}
 #cust-detail-wrap .cd-table-wrap{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #cust-detail-wrap .cd-more{display:none}
+.cd-close-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:120;padding:10px 20px;border:0;border-radius:24px;background:var(--navy);color:#fff;font:700 12px/1.2 "Vazirmatn",Tahoma,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.cd-close-fab:active{transform:scale(.97)}
+#cust-detail-wrap,#crcDetail{padding-bottom:64px}
+#crcDetail .cd-table-wrap{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#crcDetail .cd-more{display:none}
+.crc-row{cursor:pointer}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -735,6 +741,7 @@ tr.cd-editable td{background:var(--tint-blue)}
 
     <div id="crPanelCust" style="display:none">
       <div class="card credit-accent">
+        <div id="crcMain">
         <div class="card-title">
           <h2>📒 جدول مشتریان کردیت</h2>
           <div style="display:flex;align-items:center;gap:6px">
@@ -747,6 +754,8 @@ tr.cd-editable td{background:var(--tint-blue)}
         </div>
         <input type="search" id="crcSearch" class="cr-set-inp" style="padding:7px;margin-bottom:6px" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
         <div id="crcWrap"></div>
+        </div>
+        <div id="crcDetail" style="display:none"></div>
       </div>
     </div>
   </section>
@@ -2128,6 +2137,7 @@ function save(){
 
 function switchTab(name){
   if(name!=='customers'&&selectedCustId!=null)closeCustDetail();
+  if(name!=='credit'&&crcSel!=null)crcClose();
   if(name!=='report'&&typeof repCloseAll==='function')repCloseAll();
   ['credit','customers','report'].forEach(function(t){
     var p=document.getElementById('tab-'+t);
@@ -3084,14 +3094,15 @@ function cdPushHistory(){
 }
 // دکمه برگشت گوشی: اگر جزئیات مشتری باز است آن را می‌بندد و true برمی‌گرداند
 function appHandleBack(){
-  if(selectedCustId==null)return false;
+  if(selectedCustId==null&&crcSel==null)return false;
   var m=document.querySelector('.cr-modal.open');
   if(m){
     var cb=m.querySelector('.close-btn');
     if(cb)cb.click();else m.classList.remove('open');
     return true;
   }
-  closeCustDetail();
+  if(selectedCustId!=null)closeCustDetail();
+  else crcClose();
   return true;
 }
 window.onBackPressed=appHandleBack;
@@ -3122,7 +3133,7 @@ function renderCustDetail(){
   }
 }
 window.addEventListener('popstate',function(){
-  if(!cdHistPushed)return;
+  if(!cdHistPushed&&!crcHistPushed)return;
   var m=document.querySelector('.cr-modal.open');
   if(m){
     cdPushHistory();
@@ -3130,8 +3141,8 @@ window.addEventListener('popstate',function(){
     if(cb)cb.click();else m.classList.remove('open');
     return;
   }
-  cdHistPushed=false;
-  closeCustDetail();
+  if(cdHistPushed){cdHistPushed=false;closeCustDetail();}
+  else{crcHistPushed=false;crcClose();}
 });
 function renderCustDetailCore(){
   var box=document.getElementById('cust-detail-wrap');
@@ -3171,7 +3182,7 @@ function renderCustDetailCore(){
     return '<option value="'+o[0]+'"'+(custPeriod===o[0]?' selected':'')+'>'+o[1]+'</option>';
   }).join('');
 
-  var h='<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2><button type="button" class="close-btn" onclick="closeCustDetail()">بستن</button></div>'+
+  var h='<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2></div>'+
     '<div class="cd-bar"><span class="cd-name">'+esc(titleName)+'</span>'+
     '<button type="button" class="cd-edit-btn'+(cdEditMode?' on':'')+'" onclick="cdToggleEdit()">'+(cdEditMode?'✔ پایان':'✏️ ویرایش')+'</button>'+
     '<select class="cd-sel" onchange="setCustPeriod(this.value)">'+opts+'</select></div>'+
@@ -3207,6 +3218,7 @@ function renderCustDetailCore(){
     h+='<div class="cd-more"><button type="button" class="cd-more-btn" onclick="cdToggleAll()">'+(cdShowAll?'🔼 فقط ۴ تراکنش آخر':'📜 نمایش همه سوابق ('+rows.length+')')+'</button></div>';
   }
   h+='<div class="cd-cards">'+cards+'</div>';
+  h+='<button type="button" class="cd-close-fab" onclick="closeCustDetail()">✕ بستن</button>';
   box.innerHTML=h;
   box.style.display='block';
   fit();
@@ -5021,9 +5033,16 @@ function crcRows(custId){
   return out;
 }
 
+var crcHistPushed=false,crcScrollSave=null;
 function crcOpen(id){
-  if(crcSel===id){crcSel=null;}
-  else{crcSel=id;crcPeriod='all';crcShowAll=false;crcEdit=false;}
+  // جزئیات فقط با دکمه «بستن» (یا برگشت گوشی) بسته می‌شود
+  if(crcSel!==id){
+    if(crcSel==null){
+      var scEl=document.querySelector('#crcWrap .crc-scroll');
+      crcScrollSave={y:window.pageYOffset||0,sc:scEl?scEl.scrollTop:0};
+    }
+    crcSel=id;crcPeriod='all';crcShowAll=false;crcEdit=false;
+  }
   crcRender();
 }
 function crcClose(){crcSel=null;crcEdit=false;crcRender();}
@@ -5039,7 +5058,7 @@ function crcDetailHtml(id){
   var opts=[['week','این هفته'],['lastweek','هفته پیش'],['month','این ماه'],['year','امسال'],['all','همه تراکنش‌ها']].map(function(o){
     return '<option value="'+o[0]+'"'+(crcPeriod===o[0]?' selected':'')+'>'+o[1]+'</option>';
   }).join('');
-  var h='<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2><button type="button" class="close-btn" onclick="crcClose()">بستن</button></div>'+
+  var h='<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2></div>'+
     '<div class="cd-bar"><span class="cd-name">'+esc(titleName)+'</span>'+
     '<button type="button" class="cd-edit-btn'+(crcEdit?' on':'')+'" onclick="crcToggleEdit()">'+(crcEdit?'✔ پایان':'✏️ ویرایش')+'</button>'+
     '<select class="cd-sel" onchange="crcSetPeriod(this.value)">'+opts+'</select></div>'+
@@ -5055,7 +5074,7 @@ function crcDetailHtml(id){
   if(!rows.length){
     h+='<tr><td colspan="6" style="padding:14px;color:var(--mut)">در این بازه تراکنشی نیست.</td></tr>';
   }else{
-    (crcShowAll?rows:rows.slice(0,4)).forEach(function(r){
+    rows.forEach(function(r){
       h+='<tr'+(crcEdit?' class="cd-editable" onclick="crcOpenEdit('+r.idx+')"':'')+'>'+
         '<td>'+esc(r.wd||'—')+'</td>'+
         '<td>'+(r.type==='b'?'<span class="cd-pill b">برد ↑</span>':'<span class="cd-pill r">رسید ↓</span>')+'</td>'+
@@ -5075,7 +5094,8 @@ function crcDetailHtml(id){
   h+='<div class="cd-cards"><div class="cd-card"><div class="cl">جمع کل کردیت</div>'+
     '<div class="cd-line"><span>برد:</span><span class="cb">↑ '+fmt(t.b)+'</span></div>'+
     '<div class="cd-line"><span>رسید:</span><span class="cr">↓ '+fmt(t.r)+'</span></div>'+
-    '<div class="cd-line"><span>مانده:</span><span>'+fmt(Math.abs(bal))+(bal>0?' بدهکار':(bal<0?' طلبکار':''))+'</span></div></div></div>';
+    '<div class="cd-line"><span>مانده:</span><span>'+fmt(Math.abs(bal))+(bal>0?' بدهکار':(bal<0?' طلبکار':''))+'</span></div></div></div>'+
+    '<button type="button" class="cd-close-fab" onclick="crcClose()">✕ بستن</button>';
   return h;
 }
 
@@ -5100,22 +5120,40 @@ function crcRender(){
   }
   if(!list.length){
     box.innerHTML='<div style="text-align:center;color:var(--mut);padding:14px;font-size:10px">'+(nq?'مشتری با این نام پیدا نشد.':'هنوز مشتری کردیتی ثبت نشده.')+'</div>';
-    return;
+  }else{
+    var h='<div class="crc-scroll"><table class="cd-table crc-table"><thead><tr>'+
+      '<th>نام مشتری</th><th>مجموع بردگی</th><th>مجموع رسیدگی</th><th>مانده حساب</th></tr></thead><tbody>';
+    list.forEach(function(c){
+      var t=crcTotals(c.id),bal=Math.round((t.b-t.r)*1e6)/1e6;
+      var cls=bal>0?'debt':(bal<0?'cred':'zero');
+      var lbl=bal>0?' بدهکار':(bal<0?' طلبکار':'');
+      h+='<tr class="crc-row" onclick="crcOpen('+c.id+')"><td class="crc-nm"><button type="button" class="crc-name">'+esc(c.n)+'</button></td>'+
+        '<td class="crc-b">'+fmt(t.b)+'</td><td class="crc-r">'+fmt(t.r)+'</td>'+
+        '<td class="crc-bal '+cls+'">'+fmt(Math.abs(bal))+lbl+'</td></tr>';
+    });
+    box.innerHTML=h+'</tbody></table></div>';
   }
-  var h='<div class="crc-scroll"><table class="cd-table crc-table"><thead><tr>'+
-    '<th>نام مشتری</th><th>مجموع بردگی</th><th>مجموع رسیدگی</th><th>مانده حساب</th></tr></thead><tbody>';
-  list.forEach(function(c){
-    var t=crcTotals(c.id),bal=Math.round((t.b-t.r)*1e6)/1e6;
-    var cls=bal>0?'debt':(bal<0?'cred':'zero');
-    var lbl=bal>0?' بدهکار':(bal<0?' طلبکار':'');
-    h+='<tr class="crc-row'+(crcSel===c.id?' sel':'')+'"><td class="crc-nm"><button type="button" class="crc-name" onclick="crcOpen('+c.id+')">'+esc(c.n)+'</button></td>'+
-      '<td class="crc-b">'+fmt(t.b)+'</td><td class="crc-r">'+fmt(t.r)+'</td>'+
-      '<td class="crc-bal '+cls+'">'+fmt(Math.abs(bal))+lbl+'</td></tr>';
-    if(crcSel===c.id){
-      h+='<tr class="crc-detail"><td colspan="4"><div>'+crcDetailHtml(c.id)+'</div></td></tr>';
+  // با باز شدن جزئیات، جدول اصلی پنهان و فقط جدول تراکنش‌های مشتری نمایش داده می‌شود
+  var main=document.getElementById('crcMain'),det=document.getElementById('crcDetail');
+  var open=crcSel!=null;
+  if(main)main.style.display=open?'none':'';
+  if(det){
+    det.style.display=open?'block':'none';
+    det.innerHTML=open?crcDetailHtml(crcSel):'';
+  }
+  if(open){
+    if(!crcHistPushed){crcHistPushed=true;cdPushHistory();try{window.scrollTo(0,0);}catch(e){}}
+  }else{
+    if(crcHistPushed){crcHistPushed=false;try{history.back();}catch(e){}}
+    if(crcScrollSave){
+      var sv=crcScrollSave;crcScrollSave=null;
+      setTimeout(function(){
+        var sc=document.querySelector('#crcWrap .crc-scroll');
+        if(sc)sc.scrollTop=sv.sc;
+        try{window.scrollTo(0,sv.y);}catch(e){}
+      },30);
     }
-  });
-  box.innerHTML=h+'</tbody></table></div>';
+  }
 }
 
 // ثبت رسیدگی (دریافت از مشتری) در حساب همان مشتری کردیت
