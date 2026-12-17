@@ -2734,12 +2734,12 @@ function entRowHtml(){
     '<td colspan="2"><div class="combo"><input id="fn-inp" class="f" autocomplete="off" placeholder="نام مشتری" value="'+esc(F.n)+'" onfocus="dropOpen=false;renderDrop()" oninput="F.n=this.value;dropOpen=true;renderDrop();prev();renderFoot()" onchange="F.n=this.value;prev();renderFoot()"><div id="fn-list" class="combo-list" style="display:none"></div></div></td>';
   h+='<td><input id="fb-inp" class="f" inputmode="numeric" placeholder="برد" value="'+esc(groupedAmount(F.b))+'" oninput="amountInput(this,\'b\')" onblur="amountBlur(this)"></td>';
   h+='<td><input class="f" inputmode="numeric" placeholder="رسید" value="'+esc(groupedAmount(F.r))+'" oninput="amountInput(this,\'r\')" onblur="amountBlur(this)"></td>';
-  h+='<td colspan="2"><select class="f" onchange="F.cur=this.value">';
+  h+='<td><select class="f" onchange="F.cur=this.value;renderAllBox()">';
   ALL_CURS.forEach(function(c){
     h+='<option value="'+c+'"'+(F.cur===c?' selected':'')+'>'+CUR[c]+'</option>';
   });
   h+='</select></td>';
-  h+='<td><input class="f" placeholder="توضیحات" value="'+esc(F.d)+'" onchange="F.d=this.value"></td><td><button type="button" class="go ent-go" onclick="addEnt()">ثبت</button></td></tr>';
+  h+='<td colspan="2"><input class="f" placeholder="توضیحات" value="'+esc(F.d)+'" onchange="F.d=this.value"></td><td><button type="button" class="go ent-go" onclick="addEnt()">ثبت</button></td></tr>';
   return h;
 }
 
@@ -2940,7 +2940,7 @@ function custDeleteAll(cid){
 
 // ردیف مشتری در جدول صرافی (به سبک جدول کردیت)؛ برای هر ارز یک ردیف جدا (افغانی و تومن با هم نمی‌آیند)
 function exCustRowHtml(cid){
-  var curs=ALL_CURS.filter(function(cu){return S.ent.some(function(x){return x.c===cid&&x.cur===cu;});});
+  var curs=ALL_CURS.filter(function(cu){return cu===F.cur&&S.ent.some(function(x){return x.c===cid&&x.cur===cu;});});
   var nm=cname(cid);
   var h='';
   curs.forEach(function(cu){
@@ -2982,6 +2982,8 @@ function renderAllBox(){
   var filtered=allFilterMode==='recent'?latest.filter(function(item){return customerHasRecentActivity(item.row.c);}):latest;
 
   filtered=sortAllRows(filtered);
+  // نوع ارز انتخاب‌شده در ردیف ثبت: فقط مشتریان و تراکنش‌های همان ارز نمایش داده می‌شوند
+  filtered=filtered.filter(function(item){return S.ent.some(function(x){return x.c===item.row.c&&x.cur===F.cur;});});
   var h='<div style="display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:5px">'+
     '<input id="allSearchInp" type="search" class="all-search-mini" placeholder="🔍 جستجو" autocomplete="off" value="'+esc(allSearchQ)+'" oninput="allSearchFilter(this.value)">'+
     '<div class="filter-pills" style="margin:0">'+
@@ -2996,9 +2998,9 @@ function renderAllBox(){
     '<col style="width:16.5%">'+
     '<col style="width:13%">'+
     '<col style="width:13%">'+
-    '<col style="width:11%">'+
     '<col style="width:14%">'+
-    '<col style="width:15%">'+
+    '<col style="width:12%">'+
+    '<col style="width:14%">'+
     '<col style="width:10.5%">'+
     '</colgroup><thead><tr>'+
     '<th>ردیف</th>'+
@@ -3015,7 +3017,7 @@ function renderAllBox(){
   if(!filtered.length){
     var emptyMsg=allFilterMode==='recent'&&latest.length
       ?'امروز و دیروز هیچ برد و رسیدی ثبت نشده؛ برای دیدن روزهای قبل دکمه «همه روزها» را بزنید.'
-      :'هنوز چیزی ثبت نشده.';
+      :(latest.length?'برای این ارز هنوز تراکنشی ثبت نشده.':'هنوز چیزی ثبت نشده.');
     h+='<tr><td colspan="8" style="padding:10px;color:var(--mut)">'+emptyMsg+'</td></tr>';
   } else {
     for(var k=0;k<filtered.length;k++){
