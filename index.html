@@ -529,6 +529,10 @@ tr.cd-editable td{background:var(--tint-blue)}
 #crcDetail .cd-table-wrap{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #crcDetail .cd-more{display:none}
 .crc-row{cursor:pointer}
+#crcMain{padding-bottom:56px}
+.crc-search{padding:3px 8px!important;margin-bottom:4px!important;font-size:10px!important;min-height:0!important;height:26px}
+.crc-entry{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:5px;margin-bottom:6px}
+.crc-entry .cr-set-inp{padding:4px 6px;font-size:11px;height:30px;min-width:0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -744,16 +748,19 @@ tr.cd-editable td{background:var(--tint-blue)}
         <div id="crcMain">
         <div class="card-title">
           <h2>📒 جدول مشتریان کردیت</h2>
-          <div style="display:flex;align-items:center;gap:6px">
-            <button type="button" class="close-btn" onclick="crSetSection('form')">↩ ثبت و ارسال کردیت</button>
-          </div>
         </div>
         <div class="crc-sum">
           <div class="cr-stat-pill">تعداد مشتریان<b id="crcCount">0</b></div>
           <div class="cr-stat-pill">الباقی حساب مشتریان<b id="crcNet">0</b></div>
         </div>
-        <input type="search" id="crcSearch" class="cr-set-inp" style="padding:7px;margin-bottom:6px" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
+        <input type="search" id="crcSearch" class="cr-set-inp crc-search" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
+        <div class="crc-entry" id="crcEntry">
+          <input type="text" id="crcEnName" class="cr-set-inp" placeholder="نام مشتری" autocomplete="off" onkeydown="if(event.key==='Enter')crcAutoSave()">
+          <input type="text" id="crcEnB" class="cr-set-inp" placeholder="بردگی" inputmode="numeric" autocomplete="off" oninput="this.value=groupedAmount(this.value)" onkeydown="if(event.key==='Enter')crcAutoSave()">
+          <input type="text" id="crcEnR" class="cr-set-inp" placeholder="رسیدگی" inputmode="numeric" autocomplete="off" oninput="this.value=groupedAmount(this.value)" onkeydown="if(event.key==='Enter')crcAutoSave()">
+        </div>
         <div id="crcWrap"></div>
+        <button type="button" class="cd-close-fab" onclick="crSetSection('form')">✕ بستن</button>
         </div>
         <div id="crcDetail" style="display:none"></div>
       </div>
@@ -5155,6 +5162,38 @@ function crcRender(){
     }
   }
 }
+
+// ثبت خودکار از ردیف «نام / بردگی / رسیدگی» بالای جدول: با کلیک روی هر جای صفحه (بیرون از این سه کادر) ثبت می‌شود
+function crcAutoSave(){
+  var nEl=document.getElementById('crcEnName'),bEl=document.getElementById('crcEnB'),rEl=document.getElementById('crcEnR');
+  if(!nEl||!bEl||!rEl)return;
+  var name=(nEl.value||'').trim();
+  var b=num(cleanAmount(bEl.value)),r=num(cleanAmount(rEl.value));
+  if(!name||(!(b>0)&&!(r>0)))return;
+  var nn=crNormalizeSearchText(name);
+  var cObj=(S.crCust||[]).filter(function(c){return crNormalizeSearchText(c.n)===nn;})[0];
+  if(!cObj){
+    if(!S.crNid)S.crNid=1;
+    cObj={id:S.crNid++,n:name};
+    S.crCust.push(cObj);
+  }
+  S.crEnt.push({c:cObj.id,b:b>0?b:0,r:r>0?r:0,cur:'afn',d:'',date:today(),ts:Date.now()});
+  nEl.value='';bEl.value='';rEl.value='';
+  crcQ='';
+  var se=document.getElementById('crcSearch');
+  if(se)se.value='';
+  save();
+  render();
+  var sc=document.querySelector('#crcWrap .crc-scroll');
+  if(sc)sc.scrollTop=0;
+  showToast('در حساب کردیت ثبت شد ✔');
+}
+document.addEventListener('pointerdown',function(e){
+  var ent=document.getElementById('crcEntry');
+  if(!ent||crcSection!=='cust'||crcSel!=null)return;
+  if(ent.contains(e.target))return;
+  crcAutoSave();
+},true);
 
 // ثبت رسیدگی (دریافت از مشتری) در حساب همان مشتری کردیت
 function crcAddPayment(custId){
