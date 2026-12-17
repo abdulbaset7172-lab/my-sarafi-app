@@ -2734,9 +2734,8 @@ function setCustDetailFilterMode(mode){
 }
 
 function openCustDetail(custId){
-  if(selectedCustId===custId){
-    selectedCustId=null;
-  }else{
+  // جزئیات فقط با دکمه «بستن» بسته می‌شود؛ زدن دوباره روی نام یا اسکرول آن را نمی‌بندد.
+  if(selectedCustId!==custId){
     selectedCustId=custId;
     custPeriod='all';
     cdShowAll=false;
@@ -2929,17 +2928,6 @@ function renderAllBox(){
   renderDrop();
   fit();
   allSearchApply();
-  // با شروع اسکرول جدول مشتریان، جزئیات بازشده همان لحظه جمع می‌شود.
-  var detailScroll=document.querySelector('#all-wrap .all-scroll');
-  if(detailScroll){
-    detailScroll.addEventListener('scroll',function(){
-      if(selectedCustId==null)return;
-      selectedCustId=null;
-      cdEditMode=false;
-      var detailRow=detailScroll.querySelector('.cust-inline-detail');
-      if(detailRow)detailRow.remove();
-    },{passive:true});
-  }
   renderFoot();
 }
 // جدول تا پایین فضای قابل‌مشاهده گوشی ادامه دارد؛ همه مشتریان با اسکرول دیده می‌شوند.
