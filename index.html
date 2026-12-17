@@ -532,6 +532,10 @@ tr.cd-editable td{background:var(--tint-blue)}
 #crcDetail .cd-more{display:none}
 .crc-row{cursor:pointer}
 #crcMain{padding-bottom:56px}
+.crc-fab-row{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:120;display:flex;direction:rtl;gap:8px}
+.crc-fab-row .cd-close-fab{position:static}
+.crc-save-btn{padding:10px 20px;border:0;border-radius:24px;background:#15803d;color:#fff;font:700 12px/1.2 "Vazirmatn",Tahoma,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.crc-save-btn:active{transform:scale(.97)}
 .crc-search{padding:3px 8px!important;margin-bottom:4px!important;font-size:10px!important;min-height:0!important;height:26px}
 .crc-entry{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:5px;margin-bottom:6px}
 .crc-entry .cr-set-inp{padding:4px 6px;font-size:11px;height:30px;min-width:0}
@@ -753,7 +757,6 @@ tr.cd-editable td{background:var(--tint-blue)}
         </div>
         <div class="crc-sum">
           <div class="cr-stat-pill">تعداد مشتریان<b id="crcCount">0</b></div>
-          <div class="cr-stat-pill">الباقی حساب مشتریان<b id="crcNet">0</b></div>
         </div>
         <input type="search" id="crcSearch" class="cr-set-inp crc-search" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
         <div class="crc-entry" id="crcEntry">
@@ -762,7 +765,10 @@ tr.cd-editable td{background:var(--tint-blue)}
           <input type="text" id="crcEnR" class="cr-set-inp" placeholder="رسیدگی" inputmode="numeric" autocomplete="off" oninput="this.value=groupedAmount(this.value)" onkeydown="if(event.key==='Enter')crcAutoSave()">
         </div>
         <div id="crcWrap"></div>
-        <button type="button" class="cd-close-fab" onclick="crSetSection('form')">✕ بستن</button>
+        <div class="crc-fab-row">
+          <button type="button" class="cd-close-fab" onclick="crSetSection('form')">✕ بستن</button>
+          <button type="button" class="crc-save-btn" onclick="crcSaveBtn()">✔ ثبت</button>
+        </div>
         </div>
         <div id="crcDetail" style="display:none"></div>
       </div>
@@ -5129,13 +5135,18 @@ function crcToggleEdit(){crcEdit=!crcEdit;crcRender();}
 
 function crcDetailHtml(id){
   var titleName=crcName(id);
+  var noteTxt='';
+  for(var ni=0;ni<S.crEnt.length;ni++){
+    if(S.crEnt[ni].c===id){if(S.crEnt[ni].crId==null)noteTxt=String(S.crEnt[ni].d||'').trim();break;}
+  }
+  var noteHtml=noteTxt?'<div class="cd-note">'+esc(noteTxt)+'</div>':'';
   var rows=crcRows(id).filter(function(r){return cdInPeriod(r,crcPeriod);});
   var t=crcTotals(id);
   var bal=t.b-t.r;
   var opts=[['week','این هفته'],['lastweek','هفته پیش'],['month','این ماه'],['year','امسال'],['all','همه تراکنش‌ها']].map(function(o){
     return '<option value="'+o[0]+'"'+(crcPeriod===o[0]?' selected':'')+'>'+o[1]+'</option>';
   }).join('');
-  var h='<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2></div>'+
+  var h=noteHtml+'<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2></div>'+
     '<div class="cd-bar"><span class="cd-name">'+esc(titleName)+'</span>'+
     '<button type="button" class="cd-edit-btn'+(crcEdit?' on':'')+'" onclick="crcToggleEdit()">'+(crcEdit?'✔ پایان':'✏️ ویرایش')+'</button>'+
     '<select class="cd-sel" onchange="crcSetPeriod(this.value)">'+opts+'</select></div>'+
@@ -5204,7 +5215,7 @@ function crcRender(){
       var t=crcTotals(c.id),bal=Math.round((t.b-t.r)*1e6)/1e6;
       var cls=bal>0?'debt':(bal<0?'cred':'zero');
       var lbl=bal>0?' بدهکار':(bal<0?' طلبکار':'');
-      h+='<tr class="crc-row" onclick="crcOpen('+c.id+')"><td class="crc-nm"><button type="button" class="crc-name">'+esc(c.n)+'</button></td>'+
+      h+='<tr class="crc-row" onclick="if(crcLpBlocked())return;crcOpen('+c.id+')"><td class="crc-nm"><button type="button" class="crc-name exg-lp" onpointerdown="crcLpStart(event,'+c.id+')" onpointermove="crcLpMove(event)" onpointerup="crcLpEnd()" onpointercancel="crcLpEnd()" onpointerleave="crcLpEnd()" oncontextmenu="return false">'+esc(c.n)+'</button></td>'+
         '<td class="crc-b">'+fmt(t.b)+'</td><td class="crc-r">'+fmt(t.r)+'</td>'+
         '<td class="crc-bal '+cls+'">'+fmt(Math.abs(bal))+lbl+'</td></tr>';
     });
@@ -5262,8 +5273,72 @@ document.addEventListener('pointerdown',function(e){
   var ent=document.getElementById('crcEntry');
   if(!ent||crcSection!=='cust'||crcSel!=null)return;
   if(ent.contains(e.target))return;
+  if(e.target&&e.target.closest&&e.target.closest('.crc-save-btn'))return;
   crcAutoSave();
 },true);
+
+// ===== فشار طولانی روی نام مشتری کردیت → حذف مشتری =====
+var crcLpTimer=null,crcLpFiredAt=0,crcLpX=0,crcLpY=0;
+function crcLpStart(e,id){
+  crcLpEnd();
+  crcLpX=e.clientX||0;crcLpY=e.clientY||0;
+  crcLpTimer=setTimeout(function(){
+    crcLpTimer=null;
+    crcLpFiredAt=Date.now();
+    crcLongPressMenu(id);
+  },600);
+}
+function crcLpMove(e){
+  if(crcLpTimer&&(Math.abs((e.clientX||0)-crcLpX)>10||Math.abs((e.clientY||0)-crcLpY)>10))crcLpEnd();
+}
+function crcLpEnd(){if(crcLpTimer){clearTimeout(crcLpTimer);crcLpTimer=null;}}
+function crcLpBlocked(){return Date.now()-crcLpFiredAt<700;}
+function crcLongPressMenu(id){
+  var d=custDlgBase();
+  var t=document.createElement('div');
+  t.style.cssText='font-size:13px;font-weight:700;margin-bottom:10px';
+  t.textContent='👤 '+crcName(id);
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;gap:8px';
+  row.appendChild(custDlgBtn('بستن','#eaf0fb','#193264',function(){d.ov.remove();}));
+  row.appendChild(custDlgBtn('🗑 حذف مشتری','#b91c1c','#fff',function(){d.ov.remove();crcDeleteConfirm(id);}));
+  d.box.appendChild(t);d.box.appendChild(row);
+  d.ov.onclick=function(e){if(e.target===d.ov)d.ov.remove();};
+  document.body.appendChild(d.ov);
+}
+function crcDeleteConfirm(id){
+  var d=custDlgBase();
+  var m=document.createElement('div');
+  m.style.cssText='font-size:12px;line-height:2;color:#44506b;margin-bottom:12px';
+  m.textContent='آیا از حذف مشتری و تمام تراکنش‌هایش مطمئن هستید؟';
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;gap:8px';
+  row.appendChild(custDlgBtn('خیر','#eaf0fb','#193264',function(){d.ov.remove();}));
+  row.appendChild(custDlgBtn('بلی','#b91c1c','#fff',function(){d.ov.remove();crcDeleteAll(id);}));
+  d.box.appendChild(m);d.box.appendChild(row);
+  document.body.appendChild(d.ov);
+}
+// حذف فقط همین مشتری کردیت و تراکنش‌هایش (مثل حذف تک‌تک تراکنش‌ها، مبلغ کردیت‌های فروخته‌شده به موجودی برمی‌گردد)
+function crcDeleteAll(id){
+  S.crEnt.filter(function(x){return x.c===id;}).forEach(function(e){
+    if(S.crEnt.indexOf(e)>-1)crcDeleteEnt(e);
+  });
+  S.crCust=S.crCust.filter(function(c){return c.id!==id;});
+  if(crcSel===id)crcSel=null;
+  save();
+  render();
+  showToast('مشتری و تراکنش‌هایش حذف شد');
+}
+
+// دکمه «ثبت» کنار «بستن»: ثبت نام مشتری با بردگی یا رسیدگی
+function crcSaveBtn(){
+  var name=((document.getElementById('crcEnName')||{}).value||'').trim();
+  var b=num(cleanAmount((document.getElementById('crcEnB')||{}).value||''));
+  var r=num(cleanAmount((document.getElementById('crcEnR')||{}).value||''));
+  if(!name){crShowAlert('نام مشتری را بنویس.','ثبت');return;}
+  if(!(b>0)&&!(r>0)){crShowAlert('مبلغ بردگی یا رسیدگی را بنویس.','ثبت');return;}
+  crcAutoSave();
+}
 
 // ثبت رسیدگی (دریافت از مشتری) در حساب همان مشتری کردیت
 function crcAddPayment(custId){
