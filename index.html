@@ -757,6 +757,7 @@ tr.cd-editable td{background:var(--tint-blue)}
         </div>
         <div class="crc-sum">
           <div class="cr-stat-pill">تعداد مشتریان<b id="crcCount">0</b></div>
+          <div class="cr-stat-pill">الباقی حساب مشتریان<b id="crcNet">0</b></div>
         </div>
         <input type="search" id="crcSearch" class="cr-set-inp crc-search" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
         <div class="crc-entry" id="crcEntry">
@@ -2733,9 +2734,7 @@ function entRowHtml(){
     '<td colspan="2"><div class="combo"><input id="fn-inp" class="f" autocomplete="off" placeholder="نام مشتری" value="'+esc(F.n)+'" onfocus="dropOpen=false;renderDrop()" oninput="F.n=this.value;dropOpen=true;renderDrop();prev();renderFoot()" onchange="F.n=this.value;prev();renderFoot()"><div id="fn-list" class="combo-list" style="display:none"></div></div></td>';
   h+='<td><input id="fb-inp" class="f" inputmode="numeric" placeholder="برد" value="'+esc(groupedAmount(F.b))+'" oninput="amountInput(this,\'b\')" onblur="amountBlur(this)"></td>';
   h+='<td><input class="f" inputmode="numeric" placeholder="رسید" value="'+esc(groupedAmount(F.r))+'" oninput="amountInput(this,\'r\')" onblur="amountBlur(this)"></td>';
-  var pv=previewBalance();
-  h+='<td><div id="prev" class="f prev-box'+(pv==='الباقی'?'':' has')+'">'+pv+'</div></td>';
-  h+='<td><select class="f" onchange="F.cur=this.value">';
+  h+='<td colspan="2"><select class="f" onchange="F.cur=this.value">';
   ALL_CURS.forEach(function(c){
     h+='<option value="'+c+'"'+(F.cur===c?' selected':'')+'>'+CUR[c]+'</option>';
   });
@@ -2957,9 +2956,18 @@ function exCustRowHtml(cid){
   return h;
 }
 
-// تعداد مشتریان بالای جدول صرافی
+// تعداد مشتریان و الباقی حساب‌ها (به تفکیک ارز) بالای جدول صرافی
 function exSummaryHtml(count){
-  return '<div class="exg-sum"><div class="cr-stat-pill">تعداد مشتریان<b>'+count+'</b></div></div>';
+  var parts=[];
+  ALL_CURS.forEach(function(cu){
+    if(!S.ent.some(function(x){return x.cur===cu;}))return;
+    var t=totals(cu),bal=Math.round((num(t.b)-num(t.r))*1e6)/1e6;
+    var cls=bal>0?'debt':(bal<0?'cred':'zero');
+    var lbl=bal>0?' بدهکار':(bal<0?' طلبکار':'');
+    parts.push('<span class="exg-m '+cls+'"><i>'+esc(CUR[cu])+'</i> <b>'+fmt(Math.abs(bal))+'</b>'+lbl+'</span>');
+  });
+  return '<div class="exg-sum"><div class="cr-stat-pill">تعداد مشتریان<b>'+count+'</b></div>'+
+    '<div class="cr-stat-pill">الباقی حساب‌ها<div class="exg-sum-l">'+(parts.length?parts.join(''):'<b>0</b>')+'</div></div></div>';
 }
 
 function renderAllBox(){
