@@ -518,6 +518,10 @@ tr.cd-editable td{background:var(--tint-blue)}
 .exg-sum-l span{white-space:nowrap}
 .exg-sum-l i{font-style:normal;color:var(--mut);font-size:8.5px}
 .exg-sum-l b{display:inline;font-size:11px;margin:0}
+/* ===== جزئیات مشتری صرافی: صفحه‌ی کامل (جدول اصلی پنهان می‌شود) ===== */
+.exg-tr{cursor:pointer}
+#cust-detail-wrap .cust-detail-head{margin-top:0}
+#cust-detail-wrap .cd-table-wrap{max-height:none;overflow:visible}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2122,6 +2126,7 @@ function save(){
 }
 
 function switchTab(name){
+  if(name!=='customers'&&selectedCustId!=null)closeCustDetail();
   if(name!=='report'&&typeof repCloseAll==='function')repCloseAll();
   ['credit','customers','report'].forEach(function(t){
     var p=document.getElementById('tab-'+t);
@@ -2736,6 +2741,10 @@ function setCustDetailFilterMode(mode){
 function openCustDetail(custId){
   // جزئیات فقط با دکمه «بستن» بسته می‌شود؛ زدن دوباره روی نام یا اسکرول آن را نمی‌بندد.
   if(selectedCustId!==custId){
+    if(selectedCustId==null){
+      var scEl=document.querySelector('#all-wrap .all-scroll');
+      cdScrollSave={y:window.pageYOffset||0,sc:scEl?scEl.scrollTop:0};
+    }
     selectedCustId=custId;
     custPeriod='all';
     cdShowAll=false;
@@ -2846,8 +2855,8 @@ function exCustRowHtml(cid){
     var bal=Math.round((b-r)*1e6)/1e6;
     var cls=bal>0?'debt':(bal<0?'cred':'zero');
     var lbl=bal>0?' بدهکار':(bal<0?' طلبکار':'');
-    h+='<tr class="exg-tr'+(selectedCustId===cid?' sel':'')+'" data-nm="'+esc(nm)+'"><td colspan="8"><div class="exg">'+
-      '<div><button type="button" class="crc-name" onclick="openCustDetail('+cid+')">'+esc(nm)+'</button><small class="exg-cur">'+esc(CUR[cu])+'</small></div>'+
+    h+='<tr class="exg-tr'+(selectedCustId===cid?' sel':'')+'" data-nm="'+esc(nm)+'" onclick="openCustDetail('+cid+')"><td colspan="8"><div class="exg">'+
+      '<div><button type="button" class="crc-name">'+esc(nm)+'</button><small class="exg-cur">'+esc(CUR[cu])+'</small></div>'+
       '<div class="exg-c crc-b">'+fmt(b)+'</div><div class="exg-c crc-r">'+fmt(r)+'</div>'+
       '<div class="exg-c exg-m '+cls+'">'+fmt(Math.abs(bal))+lbl+'</div></div></td></tr>';
   });
@@ -2918,13 +2927,10 @@ function renderAllBox(){
   } else {
     for(var k=0;k<filtered.length;k++){
       h+=exCustRowHtml(filtered[k].row.c);
-      if(selectedCustId===filtered[k].row.c){
-        h+='<tr class="cust-inline-detail"><td colspan="8"><div id="cust-detail-inline"></div></td></tr>';
-      }
     }
   }
   box.innerHTML=h+'</tbody></table></div>';
-  box.style.display='block';
+  box.style.display=selectedCustId!=null?'none':'block';
   renderDrop();
   fit();
   allSearchApply();
@@ -3070,8 +3076,42 @@ function cdInPeriod(r,p){
   if(p==='year')return !!tj&&r.j.y===tj.y;
   return true;
 }
+var cdHistPushed=false,cdScrollSave=null;
 function renderCustDetail(){
-  var box=document.getElementById('cust-detail-inline')||document.getElementById('cust-detail-wrap');
+  renderCustDetailCore();
+  var open=selectedCustId!=null;
+  var aw=document.getElementById('all-wrap');
+  if(aw&&aw.innerHTML!=='')aw.style.display=open?'none':'block';
+  if(open){
+    // یک مرحله به تاریخچه اضافه می‌شود تا دکمه برگشت گوشی به جدول اصلی برگردد
+    if(!cdHistPushed){cdHistPushed=true;try{history.pushState({cd:1},'');}catch(e){}try{window.scrollTo(0,0);}catch(e){}}
+  }else{
+    if(cdHistPushed){cdHistPushed=false;try{history.back();}catch(e){}}
+    if(cdScrollSave){
+      var sv=cdScrollSave;cdScrollSave=null;
+      try{limitAllRows();}catch(e){}
+      setTimeout(function(){
+        var sc=document.querySelector('#all-wrap .all-scroll');
+        if(sc)sc.scrollTop=sv.sc;
+        try{window.scrollTo(0,sv.y);}catch(e){}
+      },30);
+    }
+  }
+}
+window.addEventListener('popstate',function(){
+  if(!cdHistPushed)return;
+  var m=document.querySelector('.cr-modal.open');
+  if(m){
+    try{history.pushState({cd:1},'');}catch(e){}
+    var cb=m.querySelector('.close-btn');
+    if(cb)cb.click();else m.classList.remove('open');
+    return;
+  }
+  cdHistPushed=false;
+  closeCustDetail();
+});
+function renderCustDetailCore(){
+  var box=document.getElementById('cust-detail-wrap');
   if(!box)return;
   if(selectedCustId==null){
     box.style.display='none';
