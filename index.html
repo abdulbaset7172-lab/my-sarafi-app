@@ -511,6 +511,13 @@ tr.cd-editable td{background:var(--tint-blue)}
 .exg-m.debt{color:var(--loss)}
 .exg-m.cred{color:var(--gain)}
 .exg-m.zero{color:var(--mut)}
+.exg-cur{display:block;font-size:8px;color:var(--mut);padding-right:2px}
+.exg-sum{display:grid;grid-template-columns:1fr 2fr;gap:6px;margin-bottom:5px}
+.exg-sum .cr-stat-pill{padding:4px}
+.exg-sum-l{display:flex;flex-direction:column;gap:1px;margin-top:2px;font-size:9.5px;font-weight:400}
+.exg-sum-l span{white-space:nowrap}
+.exg-sum-l i{font-style:normal;color:var(--mut);font-size:8.5px}
+.exg-sum-l b{display:inline;font-size:11px;margin:0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2830,25 +2837,36 @@ function openSortMenu(){
 function closeSortMenu(){var e=document.getElementById('sortMenu');if(e)e.remove();}
 function setAllSort(m){allSortMode=(allSortMode===m)?'':m;closeSortMenu();renderAllBox();}
 
-// ردیف مشتری در جدول صرافی (به سبک جدول کردیت؛ هر ارز جدا)
+// ردیف مشتری در جدول صرافی (به سبک جدول کردیت)؛ برای هر ارز یک ردیف جدا (افغانی و تومن با هم نمی‌آیند)
 function exCustRowHtml(cid){
   var curs=ALL_CURS.filter(function(cu){return S.ent.some(function(x){return x.c===cid&&x.cur===cu;});});
-  var showLbl=curs.length>1||(curs.length===1&&curs[0]!=='afn');
-  var bl='',rl='',ml='';
+  var nm=cname(cid);
+  var h='';
   curs.forEach(function(cu){
     var t=totals(cu,cid),b=num(t.b),r=num(t.r);
     var bal=Math.round((b-r)*1e6)/1e6;
     var cls=bal>0?'debt':(bal<0?'cred':'zero');
     var lbl=bal>0?' بدهکار':(bal<0?' طلبکار':'');
-    var tag=showLbl?'<i>'+esc(CUR[cu])+'</i>':'';
-    bl+='<div class="exg-c crc-b">'+tag+fmt(b)+'</div>';
-    rl+='<div class="exg-c crc-r">'+tag+fmt(r)+'</div>';
-    ml+='<div class="exg-c exg-m '+cls+'">'+tag+fmt(Math.abs(bal))+lbl+'</div>';
+    h+='<tr class="exg-tr'+(selectedCustId===cid?' sel':'')+'" data-nm="'+esc(nm)+'"><td colspan="8"><div class="exg">'+
+      '<div><button type="button" class="crc-name" onclick="openCustDetail('+cid+')">'+esc(nm)+'</button><small class="exg-cur">'+esc(CUR[cu])+'</small></div>'+
+      '<div class="exg-c crc-b">'+fmt(b)+'</div><div class="exg-c crc-r">'+fmt(r)+'</div>'+
+      '<div class="exg-c exg-m '+cls+'">'+fmt(Math.abs(bal))+lbl+'</div></div></td></tr>';
   });
-  var nm=cname(cid);
-  return '<tr class="exg-tr'+(selectedCustId===cid?' sel':'')+'" data-nm="'+esc(nm)+'"><td colspan="8"><div class="exg">'+
-    '<div><button type="button" class="crc-name" onclick="openCustDetail('+cid+')">'+esc(nm)+'</button></div>'+
-    '<div>'+bl+'</div><div>'+rl+'</div><div>'+ml+'</div></div></td></tr>';
+  return h;
+}
+
+// تعداد مشتریان و الباقی حساب‌ها (به تفکیک ارز) بالای جدول صرافی
+function exSummaryHtml(count){
+  var parts=[];
+  ALL_CURS.forEach(function(cu){
+    if(!S.ent.some(function(x){return x.cur===cu;}))return;
+    var t=totals(cu),bal=Math.round((num(t.b)-num(t.r))*1e6)/1e6;
+    var cls=bal>0?'debt':(bal<0?'cred':'zero');
+    var lbl=bal>0?' بدهکار':(bal<0?' طلبکار':'');
+    parts.push('<span class="exg-m '+cls+'"><i>'+esc(CUR[cu])+'</i> <b>'+fmt(Math.abs(bal))+'</b>'+lbl+'</span>');
+  });
+  return '<div class="exg-sum"><div class="cr-stat-pill">تعداد مشتریان<b>'+count+'</b></div>'+
+    '<div class="cr-stat-pill">الباقی حساب‌ها<div class="exg-sum-l">'+(parts.length?parts.join(''):'<b>0</b>')+'</div></div></div>';
 }
 
 function renderAllBox(){
@@ -2871,6 +2889,7 @@ function renderAllBox(){
     '</div>'+
     '<button type="button" class="all-sort-btn'+(allSortMode?' on':'')+'" onclick="openSortMenu()" title="مرتب‌سازی"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M14 6h7M14 12h5M14 18h3"/></svg></button>'+
   '</div>'+
+  exSummaryHtml(latest.length)+
   '<div class="sc all-scroll"><table class="et"><colgroup>'+
     '<col style="width:7%">'+
     '<col style="width:16.5%">'+
