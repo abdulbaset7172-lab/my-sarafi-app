@@ -548,6 +548,7 @@ tr.cd-editable td{background:var(--tint-blue)}
 .cr-tbl-arrow{display:inline-block;transform:scaleX(-1)}
 #all-wrap .exg-sum{position:fixed;left:0;right:0;bottom:0;z-index:110;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);border-radius:14px 14px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.12);grid-template-columns:1fr 2fr;align-items:center;gap:8px}
 #all-wrap{padding-bottom:84px}
+.cd-name-inp{flex:1;min-width:0;border:1.5px solid var(--blue);border-radius:8px;padding:4px 8px;background:var(--fld);color:var(--tx);font:700 12px/1.2 "Vazirmatn",Tahoma,sans-serif}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -980,6 +981,7 @@ tr.cd-editable td{background:var(--tint-blue)}
       <button type="button" class="set-item" onclick="setOpenView('account')"><span>🔐 حساب کاربری و رمز</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" onclick="setOpenView('bio')"><span>🔒 قفل اثر انگشت</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" onclick="setOpenView('sim')"><span>📞 سیم‌کارت اجرای کد</span><span class="chev">‹</span></button>
+      <button type="button" class="set-item" onclick="setOpenView('lang')"><span>🌐 زبان / Language</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" onclick="setOpenView('backup')"><span>💾 پشتیبان‌گیری و بازیابی</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" style="color:var(--loss);border-color:var(--loss)" onclick="crCloseSettings();authSignOut()"><span>🚪 خروج از حساب</span><span class="chev">‹</span></button>
     </div>
@@ -1034,6 +1036,13 @@ tr.cd-editable td{background:var(--tint-blue)}
       <button type="button" class="go sec" onclick="crResetSettings()">بازگردانی پیش‌فرض</button>
       <button type="button" class="go" style="background:#15803d" onclick="crSaveSettings()">💾 ذخیره تنظیمات</button>
     </div>
+    </div>
+    <div class="set-view" id="setView-lang">
+      <div class="cr-set-box">
+        <h3>🌐 زبان برنامه / App language</h3>
+        <label class="set-radio"><input type="radio" name="appLang" value="fa" onchange="langSet(this.value)"><span>فارسی</span></label>
+        <label class="set-radio"><input type="radio" name="appLang" value="en" onchange="langSet(this.value)"><span>English</span></label>
+      </div>
     </div>
     <div class="set-view" id="setView-account">
       <div class="cr-set-box">
@@ -1411,7 +1420,7 @@ function appChoose(msg,options){
 }
 
 // ===== صفحه تنظیمات به‌صورت لیست =====
-var SET_TITLES={credit:'💳 فرمول‌های کردیت',account:'🔐 حساب کاربری و رمز',bio:'🔒 قفل اثر انگشت',sim:'📞 سیم‌کارت اجرای کد',backup:'💾 پشتیبان‌گیری'};
+var SET_TITLES={lang:'🌐 زبان / Language',credit:'💳 فرمول‌های کردیت',account:'🔐 حساب کاربری و رمز',bio:'🔒 قفل اثر انگشت',sim:'📞 سیم‌کارت اجرای کد',backup:'💾 پشتیبان‌گیری'};
 var setViewNow='menu';
 function setShowMenu(){
  setViewNow='menu';
@@ -1427,6 +1436,7 @@ function setOpenView(v){
  var t=document.getElementById('setTitle');if(t)t.textContent=SET_TITLES[v]||'تنظیمات';
  var b=document.getElementById('setBackBtn');if(b)b.textContent='‹ بازگشت';
  if(v==='account'||v==='bio'||v==='sim')try{accInit();simInit();}catch(e){}
+ if(v==='lang')try{langInitRadios();}catch(e){}
 }
 function setBack(){
  if(setViewNow==='menu'){crCloseSettings();return;}
@@ -3283,7 +3293,27 @@ var CD_WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','�
 function setCustPeriod(v){custPeriod=v;cdShowAll=false;renderCustDetail();}
 function setCustCur(v){custCur=v;renderCustDetail();}
 function cdToggleAll(){cdShowAll=!cdShowAll;renderCustDetail();}
-function cdToggleEdit(){cdEditMode=!cdEditMode;renderCustDetail();}
+var cdNameDirty=false;
+function cdRenameInline(inp){
+  var id=selectedCustId;
+  if(id==null)return;
+  var name=(inp.value||'').trim();
+  if(!name){crShowAlert('نام مشتری را بنویس.','ویرایش');inp.value=cname(id);return;}
+  if(name===cname(id))return;
+  var nn=crNormalizeSearchText(name);
+  var dup=S.cust.some(function(c){return c.id!==id&&crNormalizeSearchText(c.n)===nn;});
+  if(dup){crShowAlert('این اسم قبلاً برای مشتری دیگری وجود دارد. اسم دیگری انتخاب کن.','نام تکراری');inp.value=cname(id);return;}
+  if(!renameCustomerEverywhere(id,name)){crShowAlert('نام مشتری ذخیره نشد؛ دوباره تلاش کن.','خطا در ویرایش نام');return;}
+  save();cdNameDirty=true;
+  showToast('نام ذخیره شد ✔');
+}
+function cdToggleEdit(){
+  cdEditMode=!cdEditMode;
+  var ni=document.getElementById('cdNameInp');
+  if(!cdEditMode&&ni&&cdNameDirty===false&&(ni.value||'').trim()!==cname(selectedCustId))cdRenameInline(ni);
+  renderCustDetail();
+  if(!cdEditMode&&cdNameDirty){cdNameDirty=false;render();}
+}
 function cdPad(n){return (n<10?'0':'')+n;}
 function cdParseJ(str){
   var m=crNormalizeAsciiDigits(String(str||'')).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
@@ -3460,7 +3490,7 @@ function renderCustDetailCore(){
     return '<option value="'+o[0]+'"'+(custCur===o[0]?' selected':'')+'>'+o[1]+'</option>';
   }).join('');
   var h=noteHtml+'<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2></div>'+
-    '<div class="cd-bar"><span class="cd-name">'+esc(titleName)+'</span>'+
+    '<div class="cd-bar">'+(cdEditMode?'<input type="text" id="cdNameInp" class="cd-name cd-name-inp" value="'+esc(titleName)+'" autocomplete="off" onchange="cdRenameInline(this)" onkeydown="if(event.key===\'Enter\'){this.blur();}">':'<span class="cd-name">'+esc(titleName)+'</span>')+
     '<button type="button" class="cd-edit-btn'+(cdEditMode?' on':'')+'" onclick="cdToggleEdit()">'+(cdEditMode?'✔ پایان':'✏️ ویرایش')+'</button>'+
     '<select class="cd-sel" onchange="setCustCur(this.value)">'+curOpts+'</select>'+
     '<select class="cd-sel" onchange="setCustPeriod(this.value)">'+opts+'</select></div>'+
@@ -5325,7 +5355,24 @@ function crcOpen(id){
 function crcClose(){crcSel=null;crcEdit=false;crcRender();}
 function crcSetPeriod(v){crcPeriod=v;crcShowAll=false;crcRender();}
 function crcToggleAll(){crcShowAll=!crcShowAll;crcRender();}
-function crcToggleEdit(){crcEdit=!crcEdit;crcRender();}
+var crcNameDirty=false;
+function crcRenameInline(inp,id){
+  var name=(inp.value||'').trim();
+  if(!name){crShowAlert('نام مشتری را بنویس.','ویرایش');inp.value=crcName(id);return;}
+  if(name===crcName(id))return;
+  var nn=crNormalizeSearchText(name);
+  var dup=S.crCust.some(function(c){return c.id!==id&&crNormalizeSearchText(c.n)===nn;});
+  if(dup){crShowAlert('این اسم قبلاً برای مشتری دیگری وجود دارد. اسم دیگری انتخاب کن.','نام تکراری');inp.value=crcName(id);return;}
+  if(!crcRenameCustomer(id,name)){crShowAlert('نام مشتری ذخیره نشد؛ دوباره تلاش کن.','خطا در ویرایش نام');return;}
+  save();crcNameDirty=true;
+  showToast('نام ذخیره شد ✔');
+}
+function crcToggleEdit(){
+  var ni=document.getElementById('crcNameInp');
+  if(crcEdit&&ni&&!crcNameDirty&&crcSel!=null&&(ni.value||'').trim()!==crcName(crcSel))crcRenameInline(ni,crcSel);
+  crcEdit=!crcEdit;crcRender();
+  if(!crcEdit&&crcNameDirty){crcNameDirty=false;render();}
+}
 
 function crcDetailHtml(id){
   var titleName=crcName(id);
@@ -5341,7 +5388,7 @@ function crcDetailHtml(id){
     return '<option value="'+o[0]+'"'+(crcPeriod===o[0]?' selected':'')+'>'+o[1]+'</option>';
   }).join('');
   var h=noteHtml+'<div class="cust-detail-head"><h2>👤 جزئیات تراکنش‌های مشتری</h2></div>'+
-    '<div class="cd-bar"><span class="cd-name">'+esc(titleName)+'</span>'+
+    '<div class="cd-bar">'+(crcEdit?'<input type="text" id="crcNameInp" class="cd-name cd-name-inp" value="'+esc(titleName)+'" autocomplete="off" onchange="crcRenameInline(this,'+id+')" onkeydown="if(event.key===\'Enter\'){this.blur();}">':'<span class="cd-name">'+esc(titleName)+'</span>')+
     '<button type="button" class="cd-edit-btn'+(crcEdit?' on':'')+'" onclick="crcToggleEdit()">'+(crcEdit?'✔ پایان':'✏️ ویرایش')+'</button>'+
     '<select class="cd-sel" onchange="crcSetPeriod(this.value)">'+opts+'</select></div>'+
     '<div class="crc-pay">'+
@@ -5731,6 +5778,39 @@ function render(){
     window.addEventListener('orientationchange',function(){setTimeout(function(){try{limitAllRows();}catch(e){}},120);});
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){try{limitAllRows();}catch(e){}});
   }catch(e){}
+})();
+</script>
+<script>
+/* ===== زبان برنامه: فارسی / English ===== */
+var APP_LANG='fa';
+try{APP_LANG=localStorage.getItem('sarrafi_lang')||'fa';}catch(e){}
+function langInitRadios(){document.querySelectorAll('input[name="appLang"]').forEach(function(r){r.checked=(r.value===APP_LANG);});}
+function langSet(v){try{localStorage.setItem('sarrafi_lang',v);}catch(e){}location.reload();}
+(function(){
+  if(APP_LANG!=='en')return;
+  var D={"سیستم حسابداری صرافی و کردیت": "Exchange & Credit Accounting System", "گزارش کل و روزانه صرافی": "Exchange Total & Daily Report", "گزارش کل": "Total Report", "صرافی": "Exchange", "کردیت": "Credit", "همگام‌سازی شد": "Synced", "تنظیمات": "Settings", "بستن": "Close", "بازگشت": "Back", "ثبت و ارسال کردیت": "Register & Send Credit", "حساب مستقل کردیت": "Independent credit account", "نام مشتری": "Customer name", "انتخاب از مخاطبین یا نام مشتری...": "Pick from contacts or customer name...", "شماره / کد دستوری": "Number / USSD code", "فقط اعداد (0-9)، ستاره (*) و مربع (#) — تشخیص خودکار شبکه و فیصدی": "Digits (0-9), star (*) and hash (#) only — network and percent auto-detected", "مقدار کردیت": "Credit amount", "مقدار...": "Amount...", "فیصدی": "Percent", "نوع سرویس": "Service type", "فایده فیصدی این کردیت:": "Profit of this credit:", "فایده فیصدی": "Percent profit", "مبلغ اضافی": "Extra amount", "موجودی": "Balance", "اتوما پی": "Automa Pay", "حساب پی": "Hesab Pay", "ام حواله": "M Hawala", "پولم": "Pulum", "اتوماپی": "Automa Pay", "نوع پرداخت": "Payment type", "نقد (تسویه)": "Cash (settled)", "قرض (بردگی مشتری)": "Loan (customer debit)", "خلاصه کردیت امروز": "Today's credit summary", "عملیات امروز": "Today's operations", "فروش امروز": "Today's sales", "قرض امروز": "Today's loans", "نمایش سوابق": "Show records", "بستن سوابق": "Hide records", "همه سرویس‌ها": "All services", "جستجوی نام یا شماره در سوابق کردیت...": "Search name or number in credit records...", "سابقه‌ای برای نمایش یافت نشد.": "No records to show.", "جدول مشتریان کردیت": "Credit customers table", "تعداد مشتریان": "Number of customers", "الباقی حساب مشتریان": "Customers' remaining balance", "الباقی حساب‌ها": "Remaining balances", "جستجوی مشتری...": "Search customer...", "جستجو": "Search", "بردگی": "Debit", "رسیدگی": "Credit received", "ثبت رسیدگی": "Add receipt", "مبلغ رسیدگی": "Receipt amount", "توضیحات": "Notes", "ثبت": "Save", "فقط امروز و دیروز": "Today & yesterday only", "همه روزها": "All days", "ردیف": "No.", "برد مشتری": "Customer debit", "رسید مشتری": "Customer receipt", "باقی مشتری": "Customer balance", "نوع ارز": "Currency", "مجموع بردگی": "Total debit", "مجموع رسیدگی": "Total credit", "مانده حساب": "Balance", "جزئیات تراکنش‌های مشتری": "Customer transaction details", "ویرایش": "Edit", "پایان": "Done", "روی تراکنشی که می‌خواهی ویرایش کنی بزن": "Tap the transaction you want to edit", "در این بازه تراکنشی نیست.": "No transactions in this period.", "نمایش همه سوابق": "Show all records", "فقط ۴ تراکنش آخر": "Last 4 transactions only", "همه تراکنش‌ها": "All transactions", "این هفته": "This week", "هفته پیش": "Last week", "این ماه": "This month", "امسال": "This year", "روز": "Day", "نوع": "Type", "مبلغ": "Amount", "تاریخ": "Date", "ساعت": "Time", "جمع کل": "Total", "برد:": "Debit:", "رسید:": "Receipt:", "مانده:": "Balance:", "برد": "Debit", "رسید": "Receipt", "مانده": "Balance", "بدهکار": "debtor", "طلبکار": "creditor", "تومان بانکی": "Bank Toman", "تومان": "Toman", "افغانی": "Afghani", "کالدار": "Kaldar", "کلدار": "Kaldar", "جمعه": "Friday", "شنبه": "Saturday", "یکشنبه": "Sunday", "دوشنبه": "Monday", "سه‌شنبه": "Tuesday", "چهارشنبه": "Wednesday", "پنجشنبه": "Thursday", "پاک شود؟": "Delete?", "بلی": "Yes", "خیر": "No", "انصراف": "Cancel", "تأیید": "Confirm", "باشه": "OK", "فهمیدم": "Got it", "توجه": "Notice", "ویرایش مشتری و تراکنش کردیت": "Edit credit customer & transaction", "ویرایش مشتری و تراکنش": "Edit customer & transaction", "ذخیره ویرایش": "Save edit", "ذخیره تنظیمات": "Save settings", "بازگردانی پیش‌فرض": "Reset to default", "تغییر نام، نام همه‌ی تراکنش‌های همین مشتری را عوض می‌کند.": "Renaming changes the name on all this customer's transactions.", "تغییر نام، نام همه‌ی تراکنش‌های همین مشتری کردیت را عوض می‌کند.": "Renaming changes the name on all this credit customer's transactions.", "تاریخ (مثل 1405/09/20)": "Date (e.g. 1405/09/20)", "نام ذخیره شد": "Name saved", "ویرایش ذخیره شد": "Edit saved", "ارسال رسید": "Send receipt", "ارسال یا حذف؟": "Send or delete?", "ارسال": "Send", "حذف": "Delete", "ذخیره": "Save", "فرمول‌های کردیت": "Credit formulas", "حساب کاربری و رمز": "Account & password", "حساب کاربری": "Account", "قفل اثر انگشت": "Fingerprint lock", "سیم‌کارت اجرای کد": "SIM for running codes", "پشتیبان‌گیری و بازیابی": "Backup & restore", "پشتیبان‌گیری": "Backup", "خروج از حساب": "Sign out", "زبان برنامه": "App language", "فارسی": "Persian", "تغییر رمز ورود": "Change login password", "رمز جدید (حداقل ۶ حرف)": "New password (min. 6 chars)", "تکرار رمز جدید": "Repeat new password", "قفل برنامه با اثر انگشت": "Lock app with fingerprint", "کد دستوری (کردیت) با کدام سیم‌کارت اجرا شود؟": "Which SIM should run the credit USSD code?", "همیشه بپرس": "Always ask", "همیشه سیم ۱": "Always SIM 1", "همیشه سیم ۲": "Always SIM 2", "صفحه‌کلید گوشی (مثل قبل)": "Phone keypad (as before)", "ذخیره پشتیبان در گوشی": "Save backup on phone", "بازیابی از فایل پشتیبان": "Restore from backup file", "پشتیبان‌گیری از اطلاعات": "Back up data", "افزودن فرمول جدید": "Add new formula", "فرمول‌های اضافی (شبکه یا محدوده کد جدید)": "Extra formulas (new network or code range)", "پیش‌کد USSD": "USSD prefix", "فیصدی (%)": "Percent (%)", "سرویس": "Service", "انتخاب": "Select", "رمز پایان کد دستوری (PIN)": "USSD end PIN", "ورود به حساب": "Sign in", "ساخت حساب جدید": "Create new account", "رمز عبور را فراموش کرده‌ام": "I forgot my password", "بازیابی رمز عبور": "Password recovery", "بازگشت به ورود": "Back to sign in", "ارسال کد بازیابی": "Send recovery code", "کد بازیابی": "Recovery code", "تغییر رمز": "Change password", "ورود به سیستم صرافی": "Sign in to the exchange system", "اتصال امن به فضای ابری": "Secure cloud connection", "برنامه قفل است": "App is locked", "باز کردن با اثر انگشت": "Unlock with fingerprint", "برای ورود، اثر انگشت خود را تأیید کنید.": "Confirm your fingerprint to enter.", "اثر انگشت کار نمی‌کند؟ خروج از حساب": "Fingerprint not working? Sign out", "اعلانات امروز": "Today's notifications", "نمایش رمز": "Show password", "تغییر ظاهر روشن/تاریک": "Toggle light/dark theme", "تحلیل دقیق فایده و ضرر": "Detailed profit & loss analysis", "خلاصه": "Summary", "شماره مشتری (واتساپ)": "Customer number (WhatsApp)", "انتخاب از مخاطبین": "Pick from contacts", "باز کردن دفترچه تلفن گوشی": "Open phone contacts", "پاک کردن": "Clear", "هنوز چیزی ثبت نشده.": "Nothing recorded yet.", "نام مشتری را بنویس.": "Enter the customer name.", "نام تکراری": "Duplicate name", "این اسم قبلاً برای مشتری دیگری وجود دارد. اسم دیگری انتخاب کن.": "This name already belongs to another customer. Choose a different name.", "مبلغ برد یا رسید را بنویس.": "Enter a debit or receipt amount.", "تاریخ درست نیست.": "The date is not valid.", "خطا در ویرایش نام": "Error renaming", "نام مشتری ذخیره نشد؛ دوباره تلاش کن.": "Customer name was not saved; try again.", "مبلغ نمی‌تواند منفی باشد.": "Amount cannot be negative."};
+  var keys=Object.keys(D).sort(function(a,b){return b.length-a.length;});
+  var FA=/[\u0600-\u06FF]/;
+  function tr(t){
+    if(!FA.test(t))return t;
+    for(var i=0;i<keys.length;i++){var k=keys[i];if(t.indexOf(k)>=0)t=t.split(k).join(D[k]);}
+    return t;
+  }
+  function walk(n){
+    if(n.nodeType===3){var v=n.nodeValue,r=tr(v);if(r!==v)n.nodeValue=r;return;}
+    if(n.nodeType!==1)return;
+    var tg=n.tagName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA')return;
+    ['placeholder','title','aria-label'].forEach(function(a){
+      if(n.hasAttribute&&n.hasAttribute(a)){var v=n.getAttribute(a),r=tr(v);if(r!==v)n.setAttribute(a,r);}
+    });
+    for(var c=n.firstChild;c;c=c.nextSibling)walk(c);
+  }
+  var pend=false;
+  function run(){pend=false;try{walk(document.body);}catch(e){}}
+  function sched(){if(pend)return;pend=true;(window.requestAnimationFrame||setTimeout)(run);}
+  document.documentElement.lang='en';
+  new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']});
+  run();
 })();
 </script>
 </body>
