@@ -779,10 +779,6 @@ tr.cd-editable td{background:var(--tint-blue)}
         <div class="card-title">
           <h2>📒 جدول مشتریان کردیت</h2>
         </div>
-        <div class="crc-sum">
-          <div class="cr-stat-pill">تعداد مشتریان<b id="crcCount">0</b></div>
-          <div class="cr-stat-pill">الباقی حساب مشتریان<b id="crcNet">0</b></div>
-        </div>
         <div style="display:flex;align-items:flex-start;gap:6px">
           <input type="search" id="crcSearch" class="cr-set-inp crc-search" style="flex:1;min-width:0" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
           <button type="button" id="crcSortBtn" class="all-sort-btn" style="height:26px;margin-inline-start:0" onclick="crcOpenSortMenu()" title="مرتب‌سازی"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M14 6h7M14 12h5M14 18h3"/></svg></button>
@@ -793,6 +789,10 @@ tr.cd-editable td{background:var(--tint-blue)}
           <input type="text" id="crcEnR" class="cr-set-inp" placeholder="رسیدگی" inputmode="numeric" autocomplete="off" oninput="this.value=groupedAmount(this.value)" onkeydown="if(event.key==='Enter')crcAutoSave()">
         </div>
         <div id="crcWrap"></div>
+        <div class="crc-sum" style="margin-top:6px;margin-bottom:64px">
+          <div class="cr-stat-pill">تعداد مشتریان<b id="crcCount">0</b></div>
+          <div class="cr-stat-pill">الباقی حساب مشتریان<b id="crcNet">0</b></div>
+        </div>
         <div class="crc-fab-row">
           <button type="button" class="cd-close-fab" onclick="crSetSection('form')">✕ بستن</button>
           <button type="button" class="crc-save-btn" onclick="crcSaveBtn()">✔ ثبت</button>
