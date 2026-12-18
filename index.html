@@ -539,6 +539,15 @@ tr.cd-editable td{background:var(--tint-blue)}
 .crc-search{padding:3px 8px!important;margin-bottom:4px!important;font-size:10px!important;min-height:0!important;height:26px}
 .crc-entry{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:5px;margin-bottom:6px}
 .crc-entry .cr-set-inp{padding:4px 6px;font-size:11px;height:30px;min-width:0}
+
+/* ===== نوارهای پایین صفحه (ثابت در پایین) ===== */
+.cr-actrow{grid-template-columns:1fr}
+#crPanelForm{padding-bottom:56px}
+.cr-tbl-bar{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:110;display:flex;align-items:center;justify-content:space-between;gap:8px;direction:rtl;padding:13px 16px;border:0;border-radius:14px;background:var(--navy);color:#fff;font:700 13px/1.2 "Vazirmatn",Tahoma,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.cr-tbl-bar:active{transform:scale(.99)}
+.cr-tbl-arrow{display:inline-block;transform:scaleX(-1)}
+#all-wrap .exg-sum{position:fixed;left:0;right:0;bottom:0;z-index:110;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);border-radius:14px 14px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.12);grid-template-columns:1fr 2fr;align-items:center;gap:8px}
+#all-wrap{padding-bottom:84px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -716,7 +725,6 @@ tr.cd-editable td{background:var(--tint-blue)}
           <button type="button" class="cr-submit-btn" onclick="crSubmitTransaction()">
             <span>➤ ثبت و ارسال کردیت</span>
           </button>
-          <button type="button" class="cr-tbl-btn" onclick="crSetSection('cust')">📒 جدول مشتریان کردیت</button>
         </div>
       </div>
     </div>
@@ -747,6 +755,7 @@ tr.cd-editable td{background:var(--tint-blue)}
         <div class="cr-hist-list" id="crHistList"></div>
       </div>
     </div>
+    <button type="button" class="cr-tbl-bar" onclick="crSetSection('cust')"><span>📒 جدول مشتریان کردیت</span><span class="cr-tbl-arrow">➜</span></button>
     </div>
 
     <div id="crPanelCust" style="display:none">
