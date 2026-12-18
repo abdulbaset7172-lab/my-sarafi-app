@@ -3811,8 +3811,11 @@ function calcCapital(){
   var rk=parseKaldarRate(S.rk);
   var rt=num(S.rt);
   var rtBank=num(S.rtBank);
+  // طلب مشتریان کردیت (بردگی − رسیدگی در دفتر کردیت) جزو دارایی است
+  var crReceivable=crReportBalance();
   return afnVal
     + crCashVal
+    + crReceivable
     + (kalVal * rk)
     + (rt ? (tmnVal / rt) : 0)
     + (rtBank ? (tmnBankVal / rtBank) : 0);
