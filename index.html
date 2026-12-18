@@ -783,7 +783,10 @@ tr.cd-editable td{background:var(--tint-blue)}
           <div class="cr-stat-pill">تعداد مشتریان<b id="crcCount">0</b></div>
           <div class="cr-stat-pill">الباقی حساب مشتریان<b id="crcNet">0</b></div>
         </div>
-        <input type="search" id="crcSearch" class="cr-set-inp crc-search" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
+        <div style="display:flex;align-items:flex-start;gap:6px">
+          <input type="search" id="crcSearch" class="cr-set-inp crc-search" style="flex:1;min-width:0" placeholder="🔍 جستجوی مشتری..." autocomplete="off" oninput="crcQ=this.value;crcRender()">
+          <button type="button" id="crcSortBtn" class="all-sort-btn" style="height:26px;margin-inline-start:0" onclick="crcOpenSortMenu()" title="مرتب‌سازی"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M14 6h7M14 12h5M14 18h3"/></svg></button>
+        </div>
         <div class="crc-entry" id="crcEntry">
           <input type="text" id="crcEnName" class="cr-set-inp" placeholder="نام مشتری" autocomplete="off" onkeydown="if(event.key==='Enter')crcAutoSave()">
           <input type="text" id="crcEnB" class="cr-set-inp" placeholder="بردگی" inputmode="numeric" autocomplete="off" oninput="this.value=groupedAmount(this.value)" onkeydown="if(event.key==='Enter')crcAutoSave()">
@@ -5337,6 +5340,7 @@ function crResetSettings(){
 
 // ===== دفتر مستقل کردیت (کاملاً جدا از سوابق صرافی) =====
 // مشتریان و تراکنش‌های کردیت فقط در S.crCust و S.crEnt نگه داشته می‌شوند.
+var crcSortMode='';
 var crcSection='form',crcSel=null,crcQ='',crcPeriod='all',crcShowAll=false,crcEdit=false,crcMenuIdx=null,crcEditIdx=null,activeSendCrcIdx=null;
 
 function crcName(id){
@@ -5485,6 +5489,41 @@ function crcDetailHtml(id){
   return h;
 }
 
+function crcSortList(list){
+  var m=crcSortMode;
+  if(!m)return list;
+  var order={},net={},lastB={},lastR={};
+  (S.crCust||[]).forEach(function(c,i){order[c.id]=i;});
+  (S.crEnt||[]).forEach(function(x,i){
+    net[x.c]=(net[x.c]||0)+num(x.b)-num(x.r);
+    if(num(x.b)>0)lastB[x.c]=i;
+    if(num(x.r)>0)lastR[x.c]=i;
+  });
+  function lastKey(map,c){return map[c]!=null?-map[c]:Infinity;}
+  function key(c){
+    var id=c.id;
+    if(m==='debtor')return -(net[id]||0);
+    if(m==='creditor')return (net[id]||0);
+    if(m==='old')return order[id]!=null?order[id]:Infinity;
+    if(m==='new')return order[id]!=null?-order[id]:Infinity;
+    if(m==='sale'||m==='pay')return lastKey(lastB,id);
+    if(m==='buy'||m==='recv')return lastKey(lastR,id);
+    return 0;
+  }
+  var out=list.slice();
+  if(m==='alpha')out.sort(function(a,b){return String(a.n).localeCompare(String(b.n),'fa');});
+  else out.sort(function(a,b){var x=key(a),y=key(b);return x===y?0:(x<y?-1:1);});
+  return out;
+}
+function crcOpenSortMenu(){
+  closeSortMenu();
+  var h='<div id="sortMenu" class="sort-ov" onclick="if(event.target===this)closeSortMenu()"><div class="sort-pn"><div class="sort-ic">⇅</div>';
+  SORT_OPTS.forEach(function(o){
+    h+='<button type="button" class="sort-it'+(crcSortMode===o[0]?' on':'')+'" onclick="crcSetSort(\''+o[0]+'\')">'+o[1]+'</button>';
+  });
+  document.body.insertAdjacentHTML('beforeend',h+'</div></div>');
+}
+function crcSetSort(m){crcSortMode=(crcSortMode===m)?'':m;closeSortMenu();crcRender();}
 function crcRender(){
   var box=document.getElementById('crcWrap');
   if(!box)return;
@@ -5495,6 +5534,9 @@ function crcRender(){
     if(last[c.id]==null)return false;
     return !nq||crNormalizeSearchText(c.n).indexOf(nq)>-1;
   }).sort(function(a,b){return last[b.id]-last[a.id];});
+  list=crcSortList(list);
+  var sbtn=document.getElementById('crcSortBtn');
+  if(sbtn)sbtn.classList.toggle('on',!!crcSortMode);
   if(crcSel!=null&&last[crcSel]==null)crcSel=null;
   var cnt=document.getElementById('crcCount');
   if(cnt)cnt.textContent=(S.crCust||[]).filter(function(c){return last[c.id]!=null;}).length;
