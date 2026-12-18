@@ -549,6 +549,14 @@ tr.cd-editable td{background:var(--tint-blue)}
 #all-wrap .exg-sum{position:fixed;left:0;right:0;bottom:0;z-index:110;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);border-radius:14px 14px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.12);grid-template-columns:1fr 2fr;align-items:center;gap:8px}
 #all-wrap{padding-bottom:84px}
 .cd-name-inp{flex:1;min-width:0;border:1.5px solid var(--blue);border-radius:8px;padding:4px 8px;background:var(--fld);color:var(--tx);font:700 12px/1.2 "Vazirmatn",Tahoma,sans-serif}
+.capf-ops{display:flex;gap:6px;margin:6px 0}
+.capf-ops button{flex:1;min-height:34px;border:1.5px solid var(--bd);border-radius:9px;background:var(--card);color:var(--blue);font:700 15px/1 "Vazirmatn",Tahoma,sans-serif;cursor:pointer}
+.capf-res{margin:6px 0;padding:8px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--tint-blue);font-size:11px;font-weight:700;line-height:1.8;direction:rtl;text-align:right;word-break:break-word}
+.capf-res.err{background:var(--lossbg);color:var(--loss);border-color:var(--loss)}
+.capf-res.ok{background:var(--gainbg);color:var(--gain);border-color:var(--gain)}
+.capf-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:5px;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--fld);color:var(--tx);font:600 10.5px/1.4 "Vazirmatn",Tahoma,sans-serif;cursor:pointer;direction:rtl;text-align:right}
+.capf-chip b{color:var(--blue);direction:ltr;white-space:nowrap}
+.capf-chip small{display:block;color:var(--mut);font-weight:400;font-size:8.5px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -981,6 +989,7 @@ tr.cd-editable td{background:var(--tint-blue)}
       <button type="button" class="set-item" onclick="setOpenView('account')"><span>🔐 حساب کاربری و رمز</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" onclick="setOpenView('bio')"><span>🔒 قفل اثر انگشت</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" onclick="setOpenView('sim')"><span>📞 سیم‌کارت اجرای کد</span><span class="chev">‹</span></button>
+      <button type="button" class="set-item" onclick="setOpenView('capf')"><span>🧮 فرمول‌ساز سرمایه اصلی</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" onclick="setOpenView('lang')"><span>🌐 زبان / Language</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" onclick="setOpenView('backup')"><span>💾 پشتیبان‌گیری و بازیابی</span><span class="chev">‹</span></button>
       <button type="button" class="set-item" style="color:var(--loss);border-color:var(--loss)" onclick="crCloseSettings();authSignOut()"><span>🚪 خروج از حساب</span><span class="chev">‹</span></button>
@@ -1036,6 +1045,31 @@ tr.cd-editable td{background:var(--tint-blue)}
       <button type="button" class="go sec" onclick="crResetSettings()">بازگردانی پیش‌فرض</button>
       <button type="button" class="go" style="background:#15803d" onclick="crSaveSettings()">💾 ذخیره تنظیمات</button>
     </div>
+    </div>
+    <div class="set-view" id="setView-capf">
+      <div class="cr-set-box">
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700"><span>✔ استفاده از فرمول من برای «سرمایه اصلی»</span><input type="checkbox" id="capfOn" onchange="capfToggle(this)" style="width:22px;height:22px"></label>
+        <div style="font-size:9.5px;color:var(--mut);line-height:1.8">تیک خاموش: فرمول فعلی برنامه. تیک روشن: دقیقاً فرمولی که پایین نوشته‌اید (هیچ چیز دیگری به آن اضافه نمی‌شود).</div>
+      </div>
+      <div class="cr-set-box">
+        <h3>🧮 فرمول من</h3>
+        <textarea id="capfText" class="cr-set-inp" rows="4" dir="rtl" spellcheck="false" autocomplete="off" placeholder="[افغانی] + [کلدار] * [نرخ کلدار]" oninput="capfInput()" style="min-height:84px;resize:vertical;line-height:1.9"></textarea>
+        <div class="capf-ops">
+          <button type="button" onclick="capfInsert('+')">+</button>
+          <button type="button" onclick="capfInsert('-')">−</button>
+          <button type="button" onclick="capfInsert('*')">×</button>
+          <button type="button" onclick="capfInsert('/')">÷</button>
+          <button type="button" onclick="capfInsert('(')">(</button>
+          <button type="button" onclick="capfInsert(')')">)</button>
+        </div>
+        <div id="capfRes" class="capf-res"></div>
+        <button type="button" class="go sec" onclick="capfClear()">پاک کردن فرمول</button>
+      </div>
+      <div class="cr-set-box">
+        <h3>📋 فیلدها (برای افزودن به فرمول بزنید)</h3>
+        <div style="font-size:9.5px;color:var(--mut);line-height:1.8">نام فیلد را داخل کروشه بنویسید، مثل [نرخ کلدار]. فیلد خالی = صفر. «حساب مشتریان» = جمع بردگی − جمع رسیدگی (مثبت یعنی مشتری‌ها بدهکارند).</div>
+        <div id="capfList"></div>
+      </div>
     </div>
     <div class="set-view" id="setView-lang">
       <div class="cr-set-box">
@@ -1420,7 +1454,7 @@ function appChoose(msg,options){
 }
 
 // ===== صفحه تنظیمات به‌صورت لیست =====
-var SET_TITLES={lang:'🌐 زبان / Language',credit:'💳 فرمول‌های کردیت',account:'🔐 حساب کاربری و رمز',bio:'🔒 قفل اثر انگشت',sim:'📞 سیم‌کارت اجرای کد',backup:'💾 پشتیبان‌گیری'};
+var SET_TITLES={capf:'🧮 فرمول‌ساز سرمایه اصلی',lang:'🌐 زبان / Language',credit:'💳 فرمول‌های کردیت',account:'🔐 حساب کاربری و رمز',bio:'🔒 قفل اثر انگشت',sim:'📞 سیم‌کارت اجرای کد',backup:'💾 پشتیبان‌گیری'};
 var setViewNow='menu';
 function setShowMenu(){
  setViewNow='menu';
@@ -1437,6 +1471,7 @@ function setOpenView(v){
  var b=document.getElementById('setBackBtn');if(b)b.textContent='‹ بازگشت';
  if(v==='account'||v==='bio'||v==='sim')try{accInit();simInit();}catch(e){}
  if(v==='lang')try{langInitRadios();}catch(e){}
+ if(v==='capf')try{capfInit();}catch(e){}
 }
 function setBack(){
  if(setViewNow==='menu'){crCloseSettings();return;}
@@ -4188,7 +4223,7 @@ function updateNetBoxes(){
     else el.classList.remove('neg');
   });
   var capEl=document.getElementById('cap-val');
-  if(capEl)capEl.textContent=fmt(displayCapital());
+  if(capEl)capEl.textContent=capShowText();
   updateGLBoxes();
 }
 
@@ -4207,7 +4242,7 @@ function clearRateOnFocus(el,k){
     hint.textContent='اعشاری: 0';
   }
   var capEl=document.getElementById('cap-val');
-  if(capEl)capEl.textContent=fmt(displayCapital());
+  if(capEl)capEl.textContent=capShowText();
   updateGLBoxes();
 }
 
@@ -4219,7 +4254,7 @@ function setRate(k,v){
     hint.textContent='اعشاری: '+fmt(parseKaldarRate(S.rk));
   }
   var capEl=document.getElementById('cap-val');
-  if(capEl)capEl.textContent=fmt(displayCapital());
+  if(capEl)capEl.textContent=capShowText();
   updateGLBoxes();
 }
 
@@ -4418,7 +4453,7 @@ function renderRep(){
     '<div style="margin-top:6px">'+
       plSummaryHtml()+
       '<div style="height:8px"></div>'+
-      '<div class="k cap-card">سرمایه اصلی (معادل افغانی)<b id="cap-val">'+fmt(displayCapital())+'</b></div>'+
+      '<div class="k cap-card">سرمایه اصلی (معادل افغانی)<b id="cap-val">'+capShowText()+'</b></div>'+
       '<div class="btn-row">'+
         '<button class="go" onclick="saveTodayCapital()">💾 ذخیره سرمایه امروز</button>'+
         '<button class="go warn" onclick="showProfitLossReason()">❓ دلیل فایده / ضرر</button>'+
@@ -5788,7 +5823,7 @@ function langInitRadios(){document.querySelectorAll('input[name="appLang"]').for
 function langSet(v){try{localStorage.setItem('sarrafi_lang',v);}catch(e){}location.reload();}
 (function(){
   if(APP_LANG!=='en')return;
-  var D={"سیستم حسابداری صرافی و کردیت": "Exchange & Credit Accounting System", "گزارش کل و روزانه صرافی": "Exchange Total & Daily Report", "گزارش کل": "Total Report", "صرافی": "Exchange", "کردیت": "Credit", "همگام‌سازی شد": "Synced", "تنظیمات": "Settings", "بستن": "Close", "بازگشت": "Back", "ثبت و ارسال کردیت": "Register & Send Credit", "حساب مستقل کردیت": "Independent credit account", "نام مشتری": "Customer name", "انتخاب از مخاطبین یا نام مشتری...": "Pick from contacts or customer name...", "شماره / کد دستوری": "Number / USSD code", "فقط اعداد (0-9)، ستاره (*) و مربع (#) — تشخیص خودکار شبکه و فیصدی": "Digits (0-9), star (*) and hash (#) only — network and percent auto-detected", "مقدار کردیت": "Credit amount", "مقدار...": "Amount...", "فیصدی": "Percent", "نوع سرویس": "Service type", "فایده فیصدی این کردیت:": "Profit of this credit:", "فایده فیصدی": "Percent profit", "مبلغ اضافی": "Extra amount", "موجودی": "Balance", "اتوما پی": "Automa Pay", "حساب پی": "Hesab Pay", "ام حواله": "M Hawala", "پولم": "Pulum", "اتوماپی": "Automa Pay", "نوع پرداخت": "Payment type", "نقد (تسویه)": "Cash (settled)", "قرض (بردگی مشتری)": "Loan (customer debit)", "خلاصه کردیت امروز": "Today's credit summary", "عملیات امروز": "Today's operations", "فروش امروز": "Today's sales", "قرض امروز": "Today's loans", "نمایش سوابق": "Show records", "بستن سوابق": "Hide records", "همه سرویس‌ها": "All services", "جستجوی نام یا شماره در سوابق کردیت...": "Search name or number in credit records...", "سابقه‌ای برای نمایش یافت نشد.": "No records to show.", "جدول مشتریان کردیت": "Credit customers table", "تعداد مشتریان": "Number of customers", "الباقی حساب مشتریان": "Customers' remaining balance", "الباقی حساب‌ها": "Remaining balances", "جستجوی مشتری...": "Search customer...", "جستجو": "Search", "بردگی": "Debit", "رسیدگی": "Credit received", "ثبت رسیدگی": "Add receipt", "مبلغ رسیدگی": "Receipt amount", "توضیحات": "Notes", "ثبت": "Save", "فقط امروز و دیروز": "Today & yesterday only", "همه روزها": "All days", "ردیف": "No.", "برد مشتری": "Customer debit", "رسید مشتری": "Customer receipt", "باقی مشتری": "Customer balance", "نوع ارز": "Currency", "مجموع بردگی": "Total debit", "مجموع رسیدگی": "Total credit", "مانده حساب": "Balance", "جزئیات تراکنش‌های مشتری": "Customer transaction details", "ویرایش": "Edit", "پایان": "Done", "روی تراکنشی که می‌خواهی ویرایش کنی بزن": "Tap the transaction you want to edit", "در این بازه تراکنشی نیست.": "No transactions in this period.", "نمایش همه سوابق": "Show all records", "فقط ۴ تراکنش آخر": "Last 4 transactions only", "همه تراکنش‌ها": "All transactions", "این هفته": "This week", "هفته پیش": "Last week", "این ماه": "This month", "امسال": "This year", "روز": "Day", "نوع": "Type", "مبلغ": "Amount", "تاریخ": "Date", "ساعت": "Time", "جمع کل": "Total", "برد:": "Debit:", "رسید:": "Receipt:", "مانده:": "Balance:", "برد": "Debit", "رسید": "Receipt", "مانده": "Balance", "بدهکار": "debtor", "طلبکار": "creditor", "تومان بانکی": "Bank Toman", "تومان": "Toman", "افغانی": "Afghani", "کالدار": "Kaldar", "کلدار": "Kaldar", "جمعه": "Friday", "شنبه": "Saturday", "یکشنبه": "Sunday", "دوشنبه": "Monday", "سه‌شنبه": "Tuesday", "چهارشنبه": "Wednesday", "پنجشنبه": "Thursday", "پاک شود؟": "Delete?", "بلی": "Yes", "خیر": "No", "انصراف": "Cancel", "تأیید": "Confirm", "باشه": "OK", "فهمیدم": "Got it", "توجه": "Notice", "ویرایش مشتری و تراکنش کردیت": "Edit credit customer & transaction", "ویرایش مشتری و تراکنش": "Edit customer & transaction", "ذخیره ویرایش": "Save edit", "ذخیره تنظیمات": "Save settings", "بازگردانی پیش‌فرض": "Reset to default", "تغییر نام، نام همه‌ی تراکنش‌های همین مشتری را عوض می‌کند.": "Renaming changes the name on all this customer's transactions.", "تغییر نام، نام همه‌ی تراکنش‌های همین مشتری کردیت را عوض می‌کند.": "Renaming changes the name on all this credit customer's transactions.", "تاریخ (مثل 1405/09/20)": "Date (e.g. 1405/09/20)", "نام ذخیره شد": "Name saved", "ویرایش ذخیره شد": "Edit saved", "ارسال رسید": "Send receipt", "ارسال یا حذف؟": "Send or delete?", "ارسال": "Send", "حذف": "Delete", "ذخیره": "Save", "فرمول‌های کردیت": "Credit formulas", "حساب کاربری و رمز": "Account & password", "حساب کاربری": "Account", "قفل اثر انگشت": "Fingerprint lock", "سیم‌کارت اجرای کد": "SIM for running codes", "پشتیبان‌گیری و بازیابی": "Backup & restore", "پشتیبان‌گیری": "Backup", "خروج از حساب": "Sign out", "زبان برنامه": "App language", "فارسی": "Persian", "تغییر رمز ورود": "Change login password", "رمز جدید (حداقل ۶ حرف)": "New password (min. 6 chars)", "تکرار رمز جدید": "Repeat new password", "قفل برنامه با اثر انگشت": "Lock app with fingerprint", "کد دستوری (کردیت) با کدام سیم‌کارت اجرا شود؟": "Which SIM should run the credit USSD code?", "همیشه بپرس": "Always ask", "همیشه سیم ۱": "Always SIM 1", "همیشه سیم ۲": "Always SIM 2", "صفحه‌کلید گوشی (مثل قبل)": "Phone keypad (as before)", "ذخیره پشتیبان در گوشی": "Save backup on phone", "بازیابی از فایل پشتیبان": "Restore from backup file", "پشتیبان‌گیری از اطلاعات": "Back up data", "افزودن فرمول جدید": "Add new formula", "فرمول‌های اضافی (شبکه یا محدوده کد جدید)": "Extra formulas (new network or code range)", "پیش‌کد USSD": "USSD prefix", "فیصدی (%)": "Percent (%)", "سرویس": "Service", "انتخاب": "Select", "رمز پایان کد دستوری (PIN)": "USSD end PIN", "ورود به حساب": "Sign in", "ساخت حساب جدید": "Create new account", "رمز عبور را فراموش کرده‌ام": "I forgot my password", "بازیابی رمز عبور": "Password recovery", "بازگشت به ورود": "Back to sign in", "ارسال کد بازیابی": "Send recovery code", "کد بازیابی": "Recovery code", "تغییر رمز": "Change password", "ورود به سیستم صرافی": "Sign in to the exchange system", "اتصال امن به فضای ابری": "Secure cloud connection", "برنامه قفل است": "App is locked", "باز کردن با اثر انگشت": "Unlock with fingerprint", "برای ورود، اثر انگشت خود را تأیید کنید.": "Confirm your fingerprint to enter.", "اثر انگشت کار نمی‌کند؟ خروج از حساب": "Fingerprint not working? Sign out", "اعلانات امروز": "Today's notifications", "نمایش رمز": "Show password", "تغییر ظاهر روشن/تاریک": "Toggle light/dark theme", "تحلیل دقیق فایده و ضرر": "Detailed profit & loss analysis", "خلاصه": "Summary", "شماره مشتری (واتساپ)": "Customer number (WhatsApp)", "انتخاب از مخاطبین": "Pick from contacts", "باز کردن دفترچه تلفن گوشی": "Open phone contacts", "پاک کردن": "Clear", "هنوز چیزی ثبت نشده.": "Nothing recorded yet.", "نام مشتری را بنویس.": "Enter the customer name.", "نام تکراری": "Duplicate name", "این اسم قبلاً برای مشتری دیگری وجود دارد. اسم دیگری انتخاب کن.": "This name already belongs to another customer. Choose a different name.", "مبلغ برد یا رسید را بنویس.": "Enter a debit or receipt amount.", "تاریخ درست نیست.": "The date is not valid.", "خطا در ویرایش نام": "Error renaming", "نام مشتری ذخیره نشد؛ دوباره تلاش کن.": "Customer name was not saved; try again.", "مبلغ نمی‌تواند منفی باشد.": "Amount cannot be negative."};
+  var D={"فرمول‌ساز سرمایه اصلی":"Main capital formula builder","استفاده از فرمول من برای":"Use my formula for","سرمایه اصلی":"Main capital","فرمول من":"My formula","پاک کردن فرمول":"Clear formula","فیلدها (برای افزودن به فرمول بزنید)":"Fields (tap to add to formula)","نتیجه:":"Result:","خطا:":"Error:","سیستم حسابداری صرافی و کردیت": "Exchange & Credit Accounting System", "گزارش کل و روزانه صرافی": "Exchange Total & Daily Report", "گزارش کل": "Total Report", "صرافی": "Exchange", "کردیت": "Credit", "همگام‌سازی شد": "Synced", "تنظیمات": "Settings", "بستن": "Close", "بازگشت": "Back", "ثبت و ارسال کردیت": "Register & Send Credit", "حساب مستقل کردیت": "Independent credit account", "نام مشتری": "Customer name", "انتخاب از مخاطبین یا نام مشتری...": "Pick from contacts or customer name...", "شماره / کد دستوری": "Number / USSD code", "فقط اعداد (0-9)، ستاره (*) و مربع (#) — تشخیص خودکار شبکه و فیصدی": "Digits (0-9), star (*) and hash (#) only — network and percent auto-detected", "مقدار کردیت": "Credit amount", "مقدار...": "Amount...", "فیصدی": "Percent", "نوع سرویس": "Service type", "فایده فیصدی این کردیت:": "Profit of this credit:", "فایده فیصدی": "Percent profit", "مبلغ اضافی": "Extra amount", "موجودی": "Balance", "اتوما پی": "Automa Pay", "حساب پی": "Hesab Pay", "ام حواله": "M Hawala", "پولم": "Pulum", "اتوماپی": "Automa Pay", "نوع پرداخت": "Payment type", "نقد (تسویه)": "Cash (settled)", "قرض (بردگی مشتری)": "Loan (customer debit)", "خلاصه کردیت امروز": "Today's credit summary", "عملیات امروز": "Today's operations", "فروش امروز": "Today's sales", "قرض امروز": "Today's loans", "نمایش سوابق": "Show records", "بستن سوابق": "Hide records", "همه سرویس‌ها": "All services", "جستجوی نام یا شماره در سوابق کردیت...": "Search name or number in credit records...", "سابقه‌ای برای نمایش یافت نشد.": "No records to show.", "جدول مشتریان کردیت": "Credit customers table", "تعداد مشتریان": "Number of customers", "الباقی حساب مشتریان": "Customers' remaining balance", "الباقی حساب‌ها": "Remaining balances", "جستجوی مشتری...": "Search customer...", "جستجو": "Search", "بردگی": "Debit", "رسیدگی": "Credit received", "ثبت رسیدگی": "Add receipt", "مبلغ رسیدگی": "Receipt amount", "توضیحات": "Notes", "ثبت": "Save", "فقط امروز و دیروز": "Today & yesterday only", "همه روزها": "All days", "ردیف": "No.", "برد مشتری": "Customer debit", "رسید مشتری": "Customer receipt", "باقی مشتری": "Customer balance", "نوع ارز": "Currency", "مجموع بردگی": "Total debit", "مجموع رسیدگی": "Total credit", "مانده حساب": "Balance", "جزئیات تراکنش‌های مشتری": "Customer transaction details", "ویرایش": "Edit", "پایان": "Done", "روی تراکنشی که می‌خواهی ویرایش کنی بزن": "Tap the transaction you want to edit", "در این بازه تراکنشی نیست.": "No transactions in this period.", "نمایش همه سوابق": "Show all records", "فقط ۴ تراکنش آخر": "Last 4 transactions only", "همه تراکنش‌ها": "All transactions", "این هفته": "This week", "هفته پیش": "Last week", "این ماه": "This month", "امسال": "This year", "روز": "Day", "نوع": "Type", "مبلغ": "Amount", "تاریخ": "Date", "ساعت": "Time", "جمع کل": "Total", "برد:": "Debit:", "رسید:": "Receipt:", "مانده:": "Balance:", "برد": "Debit", "رسید": "Receipt", "مانده": "Balance", "بدهکار": "debtor", "طلبکار": "creditor", "تومان بانکی": "Bank Toman", "تومان": "Toman", "افغانی": "Afghani", "کالدار": "Kaldar", "کلدار": "Kaldar", "جمعه": "Friday", "شنبه": "Saturday", "یکشنبه": "Sunday", "دوشنبه": "Monday", "سه‌شنبه": "Tuesday", "چهارشنبه": "Wednesday", "پنجشنبه": "Thursday", "پاک شود؟": "Delete?", "بلی": "Yes", "خیر": "No", "انصراف": "Cancel", "تأیید": "Confirm", "باشه": "OK", "فهمیدم": "Got it", "توجه": "Notice", "ویرایش مشتری و تراکنش کردیت": "Edit credit customer & transaction", "ویرایش مشتری و تراکنش": "Edit customer & transaction", "ذخیره ویرایش": "Save edit", "ذخیره تنظیمات": "Save settings", "بازگردانی پیش‌فرض": "Reset to default", "تغییر نام، نام همه‌ی تراکنش‌های همین مشتری را عوض می‌کند.": "Renaming changes the name on all this customer's transactions.", "تغییر نام، نام همه‌ی تراکنش‌های همین مشتری کردیت را عوض می‌کند.": "Renaming changes the name on all this credit customer's transactions.", "تاریخ (مثل 1405/09/20)": "Date (e.g. 1405/09/20)", "نام ذخیره شد": "Name saved", "ویرایش ذخیره شد": "Edit saved", "ارسال رسید": "Send receipt", "ارسال یا حذف؟": "Send or delete?", "ارسال": "Send", "حذف": "Delete", "ذخیره": "Save", "فرمول‌های کردیت": "Credit formulas", "حساب کاربری و رمز": "Account & password", "حساب کاربری": "Account", "قفل اثر انگشت": "Fingerprint lock", "سیم‌کارت اجرای کد": "SIM for running codes", "پشتیبان‌گیری و بازیابی": "Backup & restore", "پشتیبان‌گیری": "Backup", "خروج از حساب": "Sign out", "زبان برنامه": "App language", "فارسی": "Persian", "تغییر رمز ورود": "Change login password", "رمز جدید (حداقل ۶ حرف)": "New password (min. 6 chars)", "تکرار رمز جدید": "Repeat new password", "قفل برنامه با اثر انگشت": "Lock app with fingerprint", "کد دستوری (کردیت) با کدام سیم‌کارت اجرا شود؟": "Which SIM should run the credit USSD code?", "همیشه بپرس": "Always ask", "همیشه سیم ۱": "Always SIM 1", "همیشه سیم ۲": "Always SIM 2", "صفحه‌کلید گوشی (مثل قبل)": "Phone keypad (as before)", "ذخیره پشتیبان در گوشی": "Save backup on phone", "بازیابی از فایل پشتیبان": "Restore from backup file", "پشتیبان‌گیری از اطلاعات": "Back up data", "افزودن فرمول جدید": "Add new formula", "فرمول‌های اضافی (شبکه یا محدوده کد جدید)": "Extra formulas (new network or code range)", "پیش‌کد USSD": "USSD prefix", "فیصدی (%)": "Percent (%)", "سرویس": "Service", "انتخاب": "Select", "رمز پایان کد دستوری (PIN)": "USSD end PIN", "ورود به حساب": "Sign in", "ساخت حساب جدید": "Create new account", "رمز عبور را فراموش کرده‌ام": "I forgot my password", "بازیابی رمز عبور": "Password recovery", "بازگشت به ورود": "Back to sign in", "ارسال کد بازیابی": "Send recovery code", "کد بازیابی": "Recovery code", "تغییر رمز": "Change password", "ورود به سیستم صرافی": "Sign in to the exchange system", "اتصال امن به فضای ابری": "Secure cloud connection", "برنامه قفل است": "App is locked", "باز کردن با اثر انگشت": "Unlock with fingerprint", "برای ورود، اثر انگشت خود را تأیید کنید.": "Confirm your fingerprint to enter.", "اثر انگشت کار نمی‌کند؟ خروج از حساب": "Fingerprint not working? Sign out", "اعلانات امروز": "Today's notifications", "نمایش رمز": "Show password", "تغییر ظاهر روشن/تاریک": "Toggle light/dark theme", "تحلیل دقیق فایده و ضرر": "Detailed profit & loss analysis", "خلاصه": "Summary", "شماره مشتری (واتساپ)": "Customer number (WhatsApp)", "انتخاب از مخاطبین": "Pick from contacts", "باز کردن دفترچه تلفن گوشی": "Open phone contacts", "پاک کردن": "Clear", "هنوز چیزی ثبت نشده.": "Nothing recorded yet.", "نام مشتری را بنویس.": "Enter the customer name.", "نام تکراری": "Duplicate name", "این اسم قبلاً برای مشتری دیگری وجود دارد. اسم دیگری انتخاب کن.": "This name already belongs to another customer. Choose a different name.", "مبلغ برد یا رسید را بنویس.": "Enter a debit or receipt amount.", "تاریخ درست نیست.": "The date is not valid.", "خطا در ویرایش نام": "Error renaming", "نام مشتری ذخیره نشد؛ دوباره تلاش کن.": "Customer name was not saved; try again.", "مبلغ نمی‌تواند منفی باشد.": "Amount cannot be negative."};
   var keys=Object.keys(D).sort(function(a,b){return b.length-a.length;});
   var FA=/[\u0600-\u06FF]/;
   function tr(t){
@@ -5799,7 +5834,7 @@ function langSet(v){try{localStorage.setItem('sarrafi_lang',v);}catch(e){}locati
   function walk(n){
     if(n.nodeType===3){var v=n.nodeValue,r=tr(v);if(r!==v)n.nodeValue=r;return;}
     if(n.nodeType!==1)return;
-    var tg=n.tagName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA')return;
+    var tg=n.tagName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA')return;if(n.classList&&n.classList.contains('nt'))return;
     ['placeholder','title','aria-label'].forEach(function(a){
       if(n.hasAttribute&&n.hasAttribute(a)){var v=n.getAttribute(a),r=tr(v);if(r!==v)n.setAttribute(a,r);}
     });
@@ -5863,6 +5898,222 @@ function langSet(v){try{localStorage.setItem('sarrafi_lang',v);}catch(e){}locati
     if(document.hidden){try{switchTab('credit');}catch(e){}}
   });
 })();
+</script>
+<script>
+/* ===== فرمول‌ساز آزاد سرمایه اصلی (بدون eval) ===== */
+var CAPF_KEY='sarrafi_capformula';
+function capfLoad(){
+  try{var o=JSON.parse(localStorage.getItem(CAPF_KEY)||'{}');return {on:!!o.on,text:String(o.text||'')};}
+  catch(e){return {on:false,text:''};}
+}
+function capfStore(o){try{localStorage.setItem(CAPF_KEY,JSON.stringify(o));}catch(e){}}
+function capfNorm(n){
+  return String(n==null?'':n)
+    .replace(/[\u200c\u200f\u200e\s_]+/g,'')
+    .replace(/[۰-۹]/g,function(d){return String(d.charCodeAt(0)-1776);})
+    .replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632);})
+    .replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ۀ/g,'ه')
+    .replace(/تومان/g,'تومن').replace(/کالدار/g,'کلدار')
+    .toLowerCase();
+}
+function capfExpToday(){
+  var k=crTodayDayKey(),t=0;
+  (S.exp||[]).forEach(function(e){if(e.dk===k)t+=num(e.amount);});
+  return t;
+}
+function capfExpAll(){var t=0;(S.exp||[]).forEach(function(e){t+=num(e.amount);});return t;}
+var CAPF_FIELDS=[
+  ['افغانی',function(){return capNet('afn','cashAfn');},'حساب مشتریان + نقده'],
+  ['کلدار',function(){return capNet('kal','cashKal');},'حساب مشتریان + نقده'],
+  ['تومان',function(){return capNet('tmn','cashTmn');},'حساب مشتریان + نقده'],
+  ['تومان بانکی',function(){return capNet('tmnBank','cashTmnBank');},'حساب مشتریان + نقده'],
+  ['حساب مشتریان افغانی',function(){return capBalanceByCur('afn');},'بدون فروش کردیت'],
+  ['حساب مشتریان کلدار',function(){return capBalanceByCur('kal');},''],
+  ['حساب مشتریان تومان',function(){return capBalanceByCur('tmn');},''],
+  ['حساب مشتریان تومان بانکی',function(){return capBalanceByCur('tmnBank');},''],
+  ['نقده افغانی',function(){return num(S.cashAfn);},''],
+  ['نقده کلدار',function(){return num(S.cashKal);},''],
+  ['نقده تومان',function(){return num(S.cashTmn);},''],
+  ['نقده تومان بانکی',function(){return num(S.cashTmnBank);},''],
+  ['نرخ کلدار',function(){return parseKaldarRate(S.rk);},''],
+  ['نرخ تومان',function(){return num(S.rt);},''],
+  ['نرخ تومان بانکی',function(){return num(S.rtBank);},''],
+  ['نقده کردیت',function(){return crCashTotal();},'جمع حساب پی + ام حواله + اتوما پی'],
+  ['موجودی حساب پی',function(){crBalEnsure();return num(S.crBal.hp);},''],
+  ['موجودی ام حواله',function(){crBalEnsure();return num(S.crBal.mh);},''],
+  ['موجودی اتوما پی',function(){crBalEnsure();return num(S.crBal.au);},''],
+  ['فایده کردیت',function(){return creditProfitTotal();},''],
+  ['حساب مشتریان کردیت',function(){return crReportBalance();},'بردگی − رسیدگی'],
+  ['مصارف امروز',function(){return capfExpToday();},''],
+  ['مصارف کل',function(){return capfExpAll();},''],
+  ['سرمایه پیش‌فرض',function(){return displayCapital();},'فرمول فعلی برنامه']
+];
+function capfMap(){
+  var m={};
+  CAPF_FIELDS.forEach(function(f){m[capfNorm(f[0])]=f;});
+  return m;
+}
+function capfTokens(src){
+  var t=[],i=0,s=String(src==null?'':src);
+  while(i<s.length){
+    var c=s.charAt(i);
+    if(/[\s\u200c\u200f\u200e]/.test(c)){i++;continue;}
+    if(c==='['){
+      var j=s.indexOf(']',i+1);
+      if(j<0)throw 'کروشه بسته نشده است (کاراکتر "]" کم است)';
+      var nm=s.slice(i+1,j);
+      if(nm.indexOf('[')>=0)throw 'کروشه تو در تو مجاز نیست';
+      if(!capfNorm(nm))throw 'داخل کروشه نام فیلد ننوشته‌اید';
+      t.push({k:'n',v:nm});i=j+1;continue;
+    }
+    if(c===']')throw 'کاراکتر "]" بدون "[" است';
+    if(/[0-9۰-۹٠-٩.٫]/.test(c)){
+      var j2=i,raw='';
+      while(j2<s.length&&/[0-9۰-۹٠-٩.٫]/.test(s.charAt(j2))){raw+=s.charAt(j2);j2++;}
+      raw=raw.replace(/[۰-۹]/g,function(d){return String(d.charCodeAt(0)-1776);}).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632);}).replace(/٫/g,'.');
+      if(!/^(\d+\.?\d*|\.\d+)$/.test(raw))throw 'عدد نامعتبر: '+raw;
+      t.push({k:'num',v:parseFloat(raw)});i=j2;continue;
+    }
+    if(c==='+'){t.push({k:'op',v:'+'});i++;continue;}
+    if(c==='-'||c==='−'||c==='–'){t.push({k:'op',v:'-'});i++;continue;}
+    if(c==='*'||c==='×'){t.push({k:'op',v:'*'});i++;continue;}
+    if(c==='/'||c==='÷'){t.push({k:'op',v:'/'});i++;continue;}
+    if(c==='('||c===')'){t.push({k:'op',v:c});i++;continue;}
+    throw 'کاراکتر نامعتبر: "'+c+'"';
+  }
+  return t;
+}
+function capfEval(src){
+  try{
+    var tk=capfTokens(src);
+    if(!tk.length)return {ok:false,err:'فرمول خالی است.'};
+    var map=capfMap(),pos=0,cache={};
+    function peek(){return tk[pos];}
+    function isOp(v){var x=tk[pos];return x&&x.k==='op'&&x.v===v;}
+    function field(name){
+      var key=capfNorm(name);
+      if(cache.hasOwnProperty(key))return cache[key];
+      var f=map[key];
+      if(!f)throw 'فیلد ناشناخته: ['+name+']';
+      var v=Number(f[1]());
+      if(!isFinite(v))v=0;
+      cache[key]=v;return v;
+    }
+    function expr(){
+      var v=term();
+      while(isOp('+')||isOp('-')){
+        var o=tk[pos++].v,r=term();
+        v=(o==='+')?v+r:v-r;
+      }
+      return v;
+    }
+    function term(){
+      var v=unary();
+      while(isOp('*')||isOp('/')){
+        var o=tk[pos++].v,r=unary();
+        if(o==='*')v=v*r;
+        else{if(r===0)throw 'تقسیم بر صفر';v=v/r;}
+      }
+      return v;
+    }
+    function unary(){
+      if(isOp('-')){pos++;return -unary();}
+      if(isOp('+')){pos++;return unary();}
+      return primary();
+    }
+    function primary(){
+      var x=peek();
+      if(!x)throw 'فرمول ناقص است (بعد از آخرین عملگر چیزی ننوشته‌اید)';
+      if(x.k==='num'){pos++;return x.v;}
+      if(x.k==='n'){pos++;return field(x.v);}
+      if(x.k==='op'&&x.v==='('){
+        pos++;
+        var v=expr();
+        if(!isOp(')'))throw 'پرانتز بسته نشده است';
+        pos++;return v;
+      }
+      if(x.k==='op'&&x.v===')')throw 'پرانتز ")" بدون "(" است';
+      throw 'عملگر "'+x.v+'" جای درست نیست';
+    }
+    var res=expr();
+    if(pos<tk.length){
+      var y=tk[pos];
+      if(y.k==='op'&&y.v===')')throw 'پرانتز ")" بدون "(" است';
+      throw 'بین دو مقدار عملگر (+ - × ÷) نگذاشته‌اید';
+    }
+    if(!isFinite(res))return {ok:false,err:'نتیجه عدد معتبر نیست.'};
+    return {ok:true,value:res};
+  }catch(e){
+    return {ok:false,err:(typeof e==='string')?e:'خطا در فرمول'};
+  }
+}
+// متن «سرمایه اصلی» گزارش کل: با تیک روشن فرمول کاربر، وگرنه فرمول فعلی برنامه
+function capShowText(){
+  var c=capfLoad();
+  if(!c.on)return fmt(displayCapital());
+  var r=capfEval(c.text);
+  return r.ok?fmt(r.value):'⚠ خطا در فرمول';
+}
+function capfRefreshCard(){
+  var el=document.getElementById('cap-val');
+  if(el)el.textContent=capShowText();
+}
+function capfShowResult(){
+  var box=document.getElementById('capfRes');if(!box)return;
+  var txt=(document.getElementById('capfText')||{}).value||'';
+  var r=capfEval(txt);
+  if(!String(txt).trim()){box.className='capf-res';box.textContent='فرمول را بنویسید؛ نتیجه همین‌جا فوراً نشان داده می‌شود.';return;}
+  if(r.ok){box.className='capf-res ok';box.textContent='نتیجه: '+fmt(r.value);}
+  else{box.className='capf-res err';box.textContent='خطا: '+r.err;}
+}
+function capfRenderList(){
+  var box=document.getElementById('capfList');if(!box)return;
+  var h='';
+  CAPF_FIELDS.forEach(function(f){
+    var v=0;try{v=Number(f[1]());}catch(e){}
+    if(!isFinite(v))v=0;
+    h+='<button type="button" class="capf-chip" data-n="'+esc(f[0])+'" onclick="capfInsert(\'[\'+this.getAttribute(\'data-n\')+\']\')"><span class="nt">['+esc(f[0])+']'+(f[2]?'<small>'+esc(f[2])+'</small>':'')+'</span><b class="nt">'+fmt(v)+'</b></button>';
+  });
+  box.innerHTML=h;
+}
+function capfInit(){
+  var c=capfLoad();
+  var on=document.getElementById('capfOn'),tx=document.getElementById('capfText');
+  if(on)on.checked=c.on;
+  if(tx)tx.value=c.text;
+  capfRenderList();
+  capfShowResult();
+}
+function capfInput(){
+  var c=capfLoad();
+  c.text=(document.getElementById('capfText')||{}).value||'';
+  capfStore(c);
+  capfShowResult();
+  capfRefreshCard();
+}
+function capfToggle(cb){
+  var c=capfLoad();
+  c.on=!!cb.checked;
+  c.text=(document.getElementById('capfText')||{}).value||c.text;
+  capfStore(c);
+  capfShowResult();
+  capfRefreshCard();
+}
+function capfInsert(str){
+  var tx=document.getElementById('capfText');if(!tx)return;
+  var a=tx.selectionStart,b=tx.selectionEnd;
+  if(typeof a!=='number'){a=b=tx.value.length;}
+  var padL=(str.charAt(0)==='['&&a>0&&!/\s$/.test(tx.value.slice(0,a)))?' ':'';
+  var ins=padL+str;
+  tx.value=tx.value.slice(0,a)+ins+tx.value.slice(b);
+  var np=a+ins.length;
+  try{tx.focus();tx.setSelectionRange(np,np);}catch(e){}
+  capfInput();
+}
+function capfClear(){
+  var tx=document.getElementById('capfText');if(tx)tx.value='';
+  capfInput();
+}
 </script>
 </body>
 </html>
