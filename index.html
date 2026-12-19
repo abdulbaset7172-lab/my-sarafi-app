@@ -3863,7 +3863,8 @@ function monthCreditProfit(){
     var p=String(r.dayKey||'').split('-');
     if(p.length!==3)return;
     var dn=Date.UTC(+p[0],+p[1]-1,+p[2])/86400000;
-    if(dn>=st)t+=num(r.profit);
+    var cn=plCutNum();
+    if(dn>=st&&(cn===null||dn>=cn))t+=num(r.profit);
   });
   return Math.round(t*1000)/1000;
 }
@@ -4016,6 +4017,38 @@ function saveTodayCapital(){
   renderRep();
 }
 
+// ===== صفر کردن یک‌باره‌ی فایده/ضرر/مصارف (سرمایه دست‌نخورده) =====
+// تاریخ شروع حساب فایده و مصارف؛ چیزی قبل از آن در فایده‌ی امروز/ماه و مصارف ماه شمرده نمی‌شود
+function plCutNum(){
+  var k=(typeof S==='object'&&S)?S.plFromKey:null;
+  if(!k)return null;
+  var n=finDayNum(k);
+  return n===null?null:n;
+}
+function plResetOnce(){
+  if(S.plReset1)return;
+  if(!Array.isArray(S.rep))S.rep=[];
+  // سوابق قبلی: عدد اصلی نگه داشته می‌شود (g0/l0/d0) ولی فایده و ضرر آن‌ها صفر می‌شود؛ سرمایه‌ی هر ردیف دست نمی‌خورد
+  S.rep.forEach(function(r){
+    if(r.g0===undefined)r.g0=r.g;
+    if(r.l0===undefined)r.l0=r.l;
+    if(r.d0===undefined)r.d0=r.d;
+    r.g=0;r.l=0;r.d=0;
+  });
+  // ردیف پایه‌ی امروز با سرمایه‌ی فعلی تا فایده و ضرر امروز از صفر شروع شود
+  S.rep.push({
+    date:crNormalizeAsciiDigits(today()).trim(),cap:Math.round(calcCapital()*100)/100,d:0,g:0,l:0,auto:true,
+    cashAfn:num(S.cashAfn),cashKal:num(S.cashKal),cashTmn:num(S.cashTmn),cashTmnBank:num(S.cashTmnBank),
+    cashCr:crCashTotal(),
+    balAfn:signedBalanceByCur('afn'),balKal:signedBalanceByCur('kal'),
+    balTmn:signedBalanceByCur('tmn'),balTmnBank:signedBalanceByCur('tmnBank'),
+    rt:num(S.rt),rtBank:num(S.rtBank),rk:parseKaldarRate(S.rk)
+  });
+  S.plFromKey=crTodayDayKey();
+  S.rolledFor=crNormalizeAsciiDigits(today()).trim();
+  S.plReset1=true;
+}
+
 // ===== شروع دوباره‌ی فایده در ساعت ۱۲ شب =====
 // با عوض‌شدن تاریخ، سرمایه‌ی همان لحظه به‌عنوان پایه‌ی روز جدید ذخیره می‌شود
 // و فایده‌ی روز قبل در سوابق روز قبل می‌ماند (در فایده‌ی ماه حساب می‌شود، نه امروز).
@@ -4024,6 +4057,7 @@ function autoDayRollover(){
     if(typeof cloudReady!=='undefined'&&!cloudReady)return;
     if(!S||typeof S!=='object')return;
     if(!Array.isArray(S.rep))S.rep=[];
+    if(!S.plReset1){plResetOnce();save();try{renderRep();}catch(e){}try{updateNetBoxes();}catch(e){}return;}
     var tdN=crNormalizeAsciiDigits(today()).trim();
     if(S.rolledFor===tdN)return;
     var rows=S.rep;
@@ -4378,6 +4412,7 @@ function finMonthStart(){var tj=cdParseJ(today());if(!tj)return 0;var g=cdJ2G(tj
 function finParseAmt(v){return parseFloat(crNormalizeAsciiDigits(String(v||'')).replace(/[,٬\s]/g,''))||0;}
 function finMonthExp(){
   var st=finMonthStart(),by={};FIN_CATS.forEach(function(c){by[c]=0;});var tot=0;
+  var cn=plCutNum();if(cn!==null&&cn>st)st=cn;
   (S.exp||[]).forEach(function(e){
     var dn=finDayNum(e.dk);
     if(dn!==null&&dn>=st){var a=num(e.amount);by[e.cat]=(by[e.cat]||0)+a;tot+=a;}
