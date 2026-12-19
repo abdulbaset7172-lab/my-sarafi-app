@@ -4835,11 +4835,13 @@ function crBalAdd(k){
     ov.remove();
     if(n>0){
       S.crBal[k]=crBalRound(S.crBal[k]+n);
+      S.cashAfn=String(crBalRound(num(S.cashAfn)-n));
       crSyncCash();
       save();
       crBalRender(true);
       try{renderRep();}catch(e){}
-      showToast('به موجودی '+info.label+' اضافه شد ✔');
+      try{updateNetBoxes();}catch(e){}
+      showToast('به موجودی '+info.label+' اضافه شد و از افغانی نقده کم شد ✔');
     }
   }));
   row.appendChild(mk('انصراف','#eaf0fb','#193264',function(){ov.remove();}));
